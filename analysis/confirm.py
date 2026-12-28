@@ -1857,6 +1857,14 @@ def outcome_rows(res):
           for n, s in res.studies.items() if home(res, n) == family))]
 
 
+def repaired_since(c, then):
+    """{episode: decision}: those above their bound under the first closing note of which a decision has made the run, or hindsight's on that pair, stale
+    since (10.6). They do not take the outcomes of that state away, which 10.3 and 4.5 have printed: there `above_bound` names them (D44)."""
+    over, stale = {*held_to_the_bound(then)["above"]}, c.log.config["stale"]
+    runs = {R.show(k): (r["run_id"], then.records["hindsight", *k[1:3], None]["run_id"]) for k, r in then.records.items() if R.show(k) in over}
+    return {x: stale[run] for x, both in runs.items() for run in both if run in stale}
+
+
 def under_first_note(c, res, more=()):
     """10.3: what the same run would have found at the first closing note of each block that has more than one, with the records checked as they stood
     then. None if no block that it reads has; in words if nothing was computed then."""
@@ -1864,6 +1872,7 @@ def under_first_note(c, res, more=()):
         if not (log := R.at_first_closing(c.log, tuple(c.closed))):
             return None
         then = R.check(log, tuple(c.closed))
+        log.config["above_bound"] = repaired_since(c, then) | log.config.get("above_bound", {})
         found = results(then, tuple(res.verdicts), res.sens)
         found.first = True
         for add in more:
@@ -1878,8 +1887,11 @@ def tables_of(res, c):
     def hows(x):
         return [(h, o) for h, o in ((How("second seed"), x.second), *((h, x.reruns.get(h.name)) for h in RERUNS)) if o]
 
+    def waits(*arms):
+        return {"not_yet": words} if (words := not_yet(c, *arms)) else {}
+
     def noted(rows):
-        return [r | ({"not_yet": words} if (words := not_yet(c, r.get("first", ""), r.get("second", ""))) else {}) for r in rows]
+        return [r | waits(r.get("first", ""), r.get("second", "")) for r in rows]
     curves = [x for found in res.curves.values() for x in found.values()]
     both = [(n, s) for n, s in res.studies.items()] + [(f"H4 {x.data.b} {x.key}", x) for x in curves]
     return dict(
@@ -1895,9 +1907,19 @@ def tables_of(res, c):
         pairs_with_fewer_seeds=[{"comparison": n} | r for n, s in both for r in s.fewer_seeds],
         training_seeds=[
             {"comparison": n, "what": what, **{str(k): num(t, 4 if "slope" in what else 3) for k, t in zip(R.PPO_SEEDS, v, strict=True)},
-             "above_zero": int((v > 0).sum()) if what.startswith("T_k") else ""}
+             "above_zero": int((v > 0).sum()) if what.startswith("T_k") else "", **waits(s.data.b)}
             for n, s in both if s.data.a == "ppo" and s.main.n for what, v in s.seed_values().items()],
-        records_not_used=unused_records(fallback(of_closed_blocks(c))), **res.tables)
+        records_not_used=[r | waits(r["episode"]) for r in unused_records(fallback(of_closed_blocks(c)))], **res.tables)
+
+
+def sentence_claims(said):
+    """13.2: the fields of a sentence are filled from claims, so each sentence is one as a whole (D45). The key: its place, where it stands and its number there."""
+    out, n = {}, Counter()
+    for x in said:
+        stem = f"sentences.{x['place'].replace(' ', '.')}.{x['where']}"
+        n[stem] += 1
+        out[f"{stem}.{n[stem]}"] = x["text"]
+    return out
 
 
 def write(res, c, inputs, out, constructed=False, more=()):
@@ -1915,12 +1937,17 @@ def write(res, c, inputs, out, constructed=False, more=()):
     then, at_the_time = before if isinstance(before, tuple) else (Results(), None)
     confirmatory = {f for f, v in res.verdicts.items() if is_judged(v)}
 
-    claims = {}
+    claims, late, sentences = {}, {}, res.sentences
     for family, words in res.verdicts.items():
         own = {name: s for name, s in res.studies.items() if home(res, name) == family}
-        waits = {name for name, s in own.items() if not_yet(c, s.data.a, s.data.b)}  # 12.9, row 67
-        claims |= {} if waits else {f"{family}.verdict": words}
-        for name, s in ((name, s) for name, s in own.items() if name not in waits):
+        if waits := not_yet(c, *(arm for s in own.values() for arm in (s.data.a, s.data.b))):  # 12.9, row 67
+            late[family] = waits
+            sentences = [x | ({"not_yet": waits} if x["place"].split()[0] == family else {}) for x in sentences]
+        else:
+            claims |= {f"{family}.verdict": words, **sentence_claims(x for x in sentences if x["place"].split()[0] == family)}
+        for name, s in own.items():
+            if not_yet(c, s.data.a, s.data.b):
+                continue
             claims |= {f"{name}.pairs": str(s.main.n)}
             if s.main.n:
                 claims |= {f"{name}.difference": num(s.main.estimate), f"{name}.interval": span(s.main.ends), f"{name}.level": level(s.alpha),
@@ -1942,11 +1969,11 @@ def write(res, c, inputs, out, constructed=False, more=()):
 
     made = [s for n, s in res.studies.items() if s.main.n and (f"H{n[1]}" in confirmatory or n[1] == "2")]
     tested = [x for x in res.curves.get("heuristic", {}).values() if x.main.n]  # H4a and H4b each
-    files = {"sentences": res.sentences, "claims": dict(**claims, **res.claims),
+    files = {"sentences": sentences, "claims": dict(**claims, **res.claims),
              "checks": R.report(c, expected(c)) | {"held_to_the_bound": held_to_the_bound(c)},
              "result": {"metrics": {"comparisons_with_a_test": len(made) + 2 * len(tested), "tests_made": tests_made(made + tested)},
                         "planned": planned(len(config["h1"]), 0 if res.verdicts.keys() - confirmatory >= {"H3"} else len(config["h3"]), "H5" in confirmatory),
-                        "verdicts": res.verdicts, "title": res.title, "last_event": c.log.last, "inputs": sorted(inputs)}}
+                        "verdicts": res.verdicts, **({"not_yet": late} if late else {}), "title": res.title, "last_event": c.log.last, "inputs": sorted(inputs)}}
     for name in ("groups", "blobs/closed"):  # D-0307: blobs/ holds what may not be public
         now, early = (getattr(x, Path(name).name) for x in (res, then))
         files |= {name: now | ({"first_closing_note": early} if early else {})} if now or early else {}
