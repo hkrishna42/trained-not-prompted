@@ -9,9 +9,28 @@ Always under ./h run exec --kind analysis --inputs R-...,R-... --config <file>.j
   python -m analysis.confirm sensitivity --ledger <events.jsonl> --runs <folder> --families H2
 checks prints no score. tests refuses while a stop is open or a block that it reads is not closed, and then writes nothing.
 
-Not here: S1 to S3 and S6 to S14, 7.3's descriptive summaries, 7.4's second list, 13.5's pilot sentences, 8.6's sentences on
-held inputs, on the books' elasticity and on labels, 8.4's other figures for each level (the hindsight bound's, the ceiling's),
-5.4's fallback, its small-gap pairs and what D is made of, and figures.
+What this code cannot see, and a person checks before a run of it is cited:
+  - that each decision the configuration names says what the configuration takes from it, with the reviews and the approval of Hari that
+    7.1 and 10.6 ask for: the stops, the stale and the standing runs (all of them), the numbers of T4.3, 8.2 and 8.7, and the cuts, which
+    are family-directions and a descriptive H3; and that each cut came in time (10.9);
+  - that `models` holds the frozen hashes, and which pairs the lists hold (10.10);
+  - that the integrity-auditor held every note against the files of the run it cites, and what its report on a declared family shows;
+  - that Hari's answer in a note after a budget stop raised the cap, and by how much, and the rule for the caps of the lines (10.5);
+  - that the decision behind 7.8's figures holds them, and was filed before the first official run;
+  - that the decision in a later closing note's `after=` says what it corrects and whether a score had been read, with Hari's approval if so;
+  - that a run in the mode checks came before the first run in the mode tests.
+
+Not here, and whose it is:
+  - T3.7a, before the freeze: S15; the check that the two unit-cost directions are identical, with its stop, and the sentence that they are
+    not two pieces of evidence; a model that still counts as ahead after a repair of its arm (4.5); and what is worked out from frozen
+    files by their hash, never copied from T2.6's record: 3.5's labels on the spread, 8.6's use of them, the truncated masses;
+  - T3.8, whose run makes them "using the frozen analysis code" (7.7), so their code has to be there before the freeze, and no task's text
+    says who writes it: S1 to S3 and S6 to S14, 7.3's descriptive summaries and 7.4's second list;
+  - T6.3: S4's robustness curves, the transfer gap, the language-model transfer set, 8.6's text on the unit cost with its figures, and the
+    shares of untrained inputs;
+  - T7.2: 7.5's count of secondary intervals, and the figures. T7.3: what section 1 has the paper say beside H1, H3 and H5;
+  - in no task's text: 13.5's pilot sentences, 8.6's sentences on held inputs and on the books' elasticity, 8.4's other figures for each
+    level (the hindsight bound's, the ceiling's), 5.4's fallback, its small-gap pairs and what D is made of.
 """
 import argparse
 import csv
@@ -37,6 +56,7 @@ ALPHA = {"H2": 0.025 / 2, "H1": 0.025, "H4": 0.025 / 9, "H5": 0.025 / 2}  # 7.5,
 READS = {"H2": (1,), "H1": (1, 3), "H3": (1, 2, 3), "H4": (1, 4), "H5": (1, 3, 6)}  # 10.3
 H3 = {"C3.1": ("llm-A-practice", "llm-A"), "C3.2": ("pac-A", "llm-A"), "C3.3": ("pac-B", "llm-B")}
 TITLE_NEEDS_H1 = True  # W23: Hari decides whether a title that names prompting needs H1
+TEST_WORLDS, TEST_SEEDS = 12, 10  # 7.1: the pairs of P_test
 B, POINTS = 20_000, 0.025  # 7.3's bootstrap, and 8.4's unadjusted 95% intervals of a curve's points
 
 FAMILIES = {"s_b": "elasticity", "s_D": "the demand level", "d_L": "the lead time", "f_S": "the shelf-life divisor",
@@ -210,8 +230,19 @@ def applies(how, data):
 
 
 def settled(value, size):
-    """What rounding leaves of zero is zero: it has the same sign on many pairs, and 7.2's test would take it for a difference."""
+    """What rounding leaves of zero is zero: it has the same sign on many pairs, and 7.2's test would take it for a difference. size: the sum
+    of the absolute values that it comes from."""
     return np.where(np.abs(value) <= TIE * size, 0.0, value)
+
+
+def over_pairs(d, stat="mean"):
+    """The estimate of 7.2: the mean, or the interquartile mean, over the pairs of differences or slopes that are settled each by itself."""
+    return settled(np.nanmean(d, 0) if stat == "mean" else trim_mean(d, 0.25), np.nanmean(np.abs(d), 0))
+
+
+def by_seed(ns, other):
+    """Each training seed's NS (on the last axis) minus the other arm's."""
+    return settled(ns - np.nanmean(other, -1, keepdims=True), np.abs(ns) + np.nanmean(np.abs(other), -1, keepdims=True))
 
 
 def lowest(data):
@@ -228,6 +259,11 @@ def filling(data, how, arm):
     if not how.fill:
         return np.zeros(data.profit[arm].shape, bool)
     return np.isnan(data.profit[arm]) if how.only is None else data.own[arm] & (how.only == arm)
+
+
+def fills_both(data, how):
+    """7.6: whether a rerun fills in an episode of each arm on the pairs it takes. Then their losses can cancel in a slope; one arm's cannot."""
+    return all(filling(data, how, arm)[defined(data, how)].any() for arm in data.profit)
 
 
 @dataclass
@@ -338,8 +374,7 @@ def outcome(data, alpha, how=MAIN, seed=SEED):
         own = {favours: both(favours, null)[side]} if favours in more else {}
         return Test(both(None, null)[side], alpha, own, {arm: more[arm][1] for arm in own})
 
-    middle = np.mean if how.stat == "mean" else lambda d: trim_mean(d, 0.25)
-    estimate, own = float(middle(main)), {arm: float(middle(values[arm])) for arm in more}
+    estimate, own = float(over_pairs(main, how.stat)), {arm: float(over_pairs(values[arm], how.stat)) for arm in more}
     o = Outcome(len(main), estimate, (estimate, own.get(data.a, estimate)), own_estimates=own, up=test(0, 0.0, data.a), down=test(1, 0.0, data.b),
                 able=could_reject(len(main), alpha, how.stat), drawn=max(map(len, values.values())) > EXACT)
     if not how.profit:
@@ -399,11 +434,17 @@ class Change:
     fallen: tuple = ()  # the yeses of the main analysis that it takes away and that the abstract can state
     held: bool = False  # by filling in it gives a yes that stays in the results
     filled: tuple = ()  # the episodes that it fills in, as (cause, how many), if by that it gives a yes
+    pairs: tuple = ()   # its number of pairs and the main analysis's, if its own denominator leaves some out (S5)
+
+
+def fewer_pairs(how, o, main):
+    return (o.n, main.n) if how.scale in ("NS_h", "share") and o.n < main.n else ()
 
 
 def depends(changes, abstract=False):
     """7.6's sentence on the reruns that change a classification. In the abstract, one that takes a yes away and gives another that stays in the
-    results is named in the short form, and one that only gives such a yes is not named. The results add what was filled in."""
+    results is named in the short form, and one that only gives such a yes is not named. The results add what was filled in, and both add the
+    pairs that another denominator left out."""
     short = [c for c in changes if abstract and c.held and c.fallen]
     full = [c for c in changes if c not in short and (c.abstract or not abstract)]
     results, counts, out = {}, {}, []
@@ -417,6 +458,8 @@ def depends(changes, abstract=False):
     for filled, words in counts.items():
         out[-1] += f" Episodes filled in{'' if len(counts) == 1 else ' with ' + join(words)}: {sum(n for _, n in filled)} (" + ", ".join(
             f"{cause} {n}" for cause, n in filled) + ")."
+    for how, (n, main) in ((c.how, c.pairs) for c in full if c.pairs):
+        out[-1] += " " + WORDS["fewer pairs"].format(rerun=how.words, were="was" if n == 1 else "were", pairs=n_pairs(n), main=main)
     for fallen, filled in dict.fromkeys((c.fallen, c.filled) for c in short):
         reruns = [c.how.words for c in short if (c.fallen, c.filled) == (fallen, filled)]
         out.append(WORDS["depends, short"].format(
@@ -459,7 +502,8 @@ class Study:
             alike = bool(h.fill) and equal and o.equivalent  # practical equivalence by filling in always does
             said = "" if lead or alike and not moved else self.says(h, o, equal=not alike)
             gives = h.fill and (moved and o.lead in leads or equal and o.equivalent)
-            out.append(Change(h, self.says(h, o), said, tuple(fallen), lead or alike, tuple(sorted(filled_in(self.data, h).items())) if gives else ()))
+            out.append(Change(h, self.says(h, o), said, tuple(fallen), lead or alike, tuple(sorted(filled_in(self.data, h).items())) if gives else (),
+                              fewer_pairs(h, o, m)))
         return out
 
     def reached(self, how, lead):
@@ -528,7 +572,7 @@ class Study:
     def seed_values(self):
         """7.2: for each training seed the mean over pairs of its NS minus the other arm's, and its own interquartile mean."""
         ns, other, _ = per_seed(self.data)
-        return {"T_k": np.nanmean(ns[:, 0] - np.nanmean(other[:, 0], 1, keepdims=True), 0), "IQM of NS": seeds_iqm(ns[:, 0])}
+        return {"T_k": over_pairs(by_seed(ns[:, 0], other[:, 0])), "IQM of NS": seeds_iqm(ns[:, 0])}
 
 
 def per_seed(data):
@@ -654,6 +698,7 @@ class CurveOutcome:
     last = property(lambda s: "above" if s.above.rejects else "below" if s.below.rejects else None)
     kind = property(lambda s: categorise(s.level, s.x, s.nominal.lead == "ahead", s.last == "above") if s.n else (None, []))
     category = property(lambda s: s.kind[0])
+    category0 = property(lambda s: categorise(s.level0, s.x, s.nominal.lead == "ahead", s.last == "above")[0])  # against the gap without shift
     crossings = property(lambda s: s.kind[1])
 
 
@@ -686,13 +731,10 @@ def curve_outcome(data, nominal, how=MAIN, seed=SEED, barred=()):
     def sloping(name, side):  # a slope moves with what was lost at either end, so it counts as favouring each arm in turn (event 2963)
         return tuple(replace(test(slope(s), side, 0.0, data.a, data.b), barred=(name, k) in barred) for k, s in enumerate(scales))
 
-    def middle(d):  # over the pairs
-        return settled(d.mean(0) if how.stat == "mean" else trim_mean(d, 0.25), np.abs(d).mean(0))
-
     k = len(scales)
     values = [slope(s) for s in scales] + ([] if how.profit else [last(s) for s in scales])  # delta and zero at the outermost level
-    estimates = {arm: tuple(float(middle(v(s))) for v in values) for arm, s in of.items()}
-    o = CurveOutcome(len(main.own), data.x, middle(main.own), None if how.profit else middle(main.nominal), nominal=nominal,
+    estimates = {arm: tuple(float(over_pairs(v(s), how.stat)) for v in values) for arm, s in of.items()}
+    o = CurveOutcome(len(main.own), data.x, over_pairs(main.own, how.stat), None if how.profit else over_pairs(main.nominal, how.stat), nominal=nominal,
                      slope=estimates[None][:k], outer=estimates[None][k:], own_estimates={arm: estimates[arm] for arm in more},
                      able=could_reject(len(main.own), alpha, how.stat), falls=sloping("falls", 1), rises=sloping("rises", 0),
                      drawn=max(len(s.own) for s in of.values()) > EXACT)
@@ -788,7 +830,7 @@ class Curve:
                 shown = [p for p in parts if p.what != "last"]
                 left = [p.words for p in shown if not held(p)]
                 out.append(Change(h, join(p.words for p in parts), join(left) if left else "", tuple(y for p in shown for y in p.takes),
-                                  any(held(p) for p in shown), self.filled(h, parts) if gives else ()))
+                                  any(held(p) for p in shown), self.filled(h, parts) if gives else (), fewer_pairs(h, o, self.main)))
         return out
 
     def alone(self, how, arm):
@@ -830,10 +872,10 @@ class Curve:
         """7.2's ten values for H4's comparisons: each training seed's slope and difference at the outermost level, on the two scales,
         and its interquartile mean of NS there. A pair counts for the seeds whose episodes the value needs."""
         ns, other, gap = per_seed(self.data)
-        own = np.moveaxis(ns - np.nanmean(other, 2, keepdims=True), 1, 2)  # pairs, training seeds, levels
+        own = np.moveaxis(by_seed(ns, other), 1, 2)  # pairs, training seeds, levels
         scales = {"own": own, "nominal": own * (gap / gap[:, :1])[:, None]}
-        return {**{f"T_k slope_{k}": np.nanmean(slopes(v, self.data.x), 0) for k, v in scales.items()},
-                **{f"T_k outermost_{k}": np.nanmean(v[..., -1], 0) for k, v in scales.items()}, "IQM of NS outermost": seeds_iqm(ns[:, -1])}
+        return {**{f"T_k slope_{k}": over_pairs(slopes(v, self.data.x)) for k, v in scales.items()},
+                **{f"T_k outermost_{k}": over_pairs(v[..., -1]) for k, v in scales.items()}, "IQM of NS outermost": seeds_iqm(ns[:, -1])}
 
     def ratio(self):
         """The mean over the pairs of D at the outermost level over D without shift."""
@@ -888,8 +930,10 @@ class Curve:
                 estimate=num(as_is), delta=DELTA, episodes=episodes(m.nominal.up.lost[self.data.a]), second=num(scored_too)))
         if not (abstract and m.category in ("R", "U")):  # 13.2: in the results, and not in the abstract
             boot = bootstrap(self.data) if m.category == "B" else None
-            out += category_sentences(m.level, m.x, self.family, self.direction, m.nominal.lead == "ahead", m.last, m.supported, boot=boot, voice=None,
-                                      c21=self.nominal.figures() if self.nominal.main.n else "no pair left", outermost=not abstract)
+            first, *more = category_sentences(m.level, m.x, self.family, self.direction, m.nominal.lead == "ahead", m.last, m.supported, boot=boot,
+                                              voice=None, c21=self.nominal.figures() if self.nominal.main.n else "no pair left", outermost=not abstract)
+            another = [] if abstract or m.category0 == m.category else [WORDS["other category"].format(name=f"{m.category0} ({CATEGORIES[m.category0]})")]
+            out += [first, *another, *more]
         out.append(self.change_sentence())
         if not m.able:
             out.append(WORDS["too few"].format(pairs=n_pairs(m.n)))
@@ -906,7 +950,7 @@ def curve(data, nominal, family, direction):
     main = of(MAIN)
     gone = {(name, k) for name in ("falls", "rises") for k, t in enumerate(getattr(main, name)) if t.withdrawn}
     return Curve(data, family, direction, nominal, main, of(MAIN, SECOND) if main.n and (main.drawn or nominal.second) else None,
-                 {h.name: of(h, barred=gone if h.fill else ()) for h in RERUNS
+                 {h.name: of(h, barred=gone if fills_both(data, h) else ()) for h in RERUNS
                   if main.n and (applies(h, data) or h.name in nominal.reruns and not h.beside)})
 
 
@@ -943,15 +987,20 @@ def bootstrap(data):
     drawn = [np.flatnonzero(worlds == w)[rng.integers(0, (worlds == w).sum(), size=(B, (worlds == w).sum()))] for w in sorted(set(worlds))]
     counts = np.stack([(np.concatenate(drawn, 1) == i).sum(1) for i in range(len(worlds))], 1).astype(float)
     ns, other, _ = per_seed(data)
-    ns, k = ns - other, ns.shape[2]  # the other arm has no training seeds, so two arms that are alike differ by exactly 0
+    k = ns.shape[2]
     picks = rng.integers(0, k, size=(B, k)) if k > 1 else np.zeros((B, 1), int)
     seeds, there = np.stack([(picks == i).sum(1) for i in range(k)]).astype(float), ~np.isnan(ns)
-    with np.errstate(invalid="ignore", divide="ignore"):  # for each level, pairs by resamples; NaN where no drawn training seed has an episode
-        d = [(np.where(there[:, j], ns[:, j], 0) @ seeds) / (there[:, j] @ seeds) for j in range(len(data.x))]
+
+    def over_seeds(v):  # over the training seeds drawn, pairs by resamples; NaN where none of them has an episode
+        return [(np.where(there[:, j], v[:, j], 0) @ seeds) / (there[:, j] @ seeds) for j in range(len(data.x))]
+
+    def mean(v):  # over the pairs drawn, resamples by levels
+        return np.stack([(np.nan_to_num(x) * weight).sum(0) for x in v], 1)[kept > 0] / kept[kept > 0][:, None]
+    with np.errstate(invalid="ignore", divide="ignore"):  # 7.2's rule holds in each resample too: each pair first, then their mean
+        d = [settled(x, size) for x, size in zip(over_seeds(ns - other), over_seeds(np.abs(ns) + np.abs(other)), strict=True)]
     weight = counts.T * ~np.any([np.isnan(x) for x in d], 0)  # 8.4's pair rule, in each resample
     kept = weight.sum(0)
-    total = np.stack([(np.nan_to_num(x) * weight).sum(0) for x in d], 1)[kept > 0] / kept[kept > 0][:, None]
-    where = np.array([first_zero(points, data.x) for points in total])
+    where = np.array([first_zero(points, data.x) for points in settled(mean(d), mean([np.abs(x) for x in d]))])
     lo, hi = quantiles(where)
     return {"lo": lo, "hi": hi, "beyond": float(np.isinf(where).mean())}
 
@@ -989,6 +1038,7 @@ WORDS = {
     "H1 behind": "{model} ({date}) closed more of the gap than these policies ({figures}).",
     "H1 unclear": "Against {model}, the difference was not distinguished{clause}.",
     "detect": "the design could detect differences of about {mde} (7.8)",
+    "on record": "(these policies minus the model {figures}); the detectable difference worked out before the test is on record in {decision} (7.8)",
     "fewer than six": "with {pairs} left, this test could not have rejected, whatever the differences were",
     "six": "with six pairs, the test could establish a lead only if all six differences went the same way (7.8)",
     "H1 none": "There is no result against {model}, because {reasons}.",
@@ -998,6 +1048,7 @@ WORDS = {
     "unable": "This could not be checked with {reruns}: with {pairs}, that test could not have rejected, whatever the differences were. "
               "Its {estimates}.",
     "no pair for it": "This could not be checked with {rerun}: no pair was left for it.",
+    "fewer pairs": "With {rerun} there {were} {pairs}, against {main} in the main analysis, so the pairs left out may be the reason.",
     "depends, short": "This depends on how missing episodes are scored: with {rerun}, which {fills} in {episodes}, {yes} {are} no longer established. "
                       "The results say what {those} instead.",
     "scored low": "the {episodes} that {arm} lost to its own errors {were} scored at its lowest result",
@@ -1034,6 +1085,7 @@ WORDS = {
          "curve and give no single break-even.",
     "Z": "On all test pairs the trained policy was established ahead of the tuned heuristic without shift ({c21}), but on the pairs of this "
          "curve its advantage without shift was not above zero ({first}). No break-even is defined for {family} moved {direction}.",
+    "other category": "Measured against the same pairs' gap without shift, this curve would be in the category {name}.",
     "H4b too": "The decline, and the advantage at the outermost level falling below {delta}, were both established, " + BOTH_GAPS + ".",
     "H4b on this curve": "On this curve's pairs the decline, and an advantage below {delta} at the outermost level, were both established, "
                          + BOTH_GAPS + ".",
@@ -1061,8 +1113,13 @@ WORDS = {
                        "two established opposite changes, and H4b was supported for {h4b}. By category, {categories}.",
     "not run": "Not run, of the nine planned: {cut}.",
 }
+CATEGORIES = {"B": "break-even within range", "N": "no break-even within the range", "M": "non-monotone",
+              "R": "established ahead at the outermost level but not without shift", "U": "no advantage established at zero shift; break-even undefined",
+              "Z": "no advantage at zero shift on the curve's own pairs"}  # 8.5's table
 NOMINAL = "established ahead of the tuned heuristic"  # C2.2 keeps its words in S4
-S4 = (("no advantage established without shift or at", "no advantage \1 without shift or found at the 99.4% level at"),
+S4 = ((CATEGORIES["R"], "found above the planner at the 99.4% level at the outermost level but not \1 ahead without shift"),
+      ("no advantage established at zero shift", "no advantage \1 at zero shift"),
+      ("no advantage established without shift or at", "no advantage \1 without shift or found at the 99.4% level at"),
       ("moved ahead from", "moved above the planner from"),
       ("was not established ahead at", "was not found above the planner at the 99.4% level at"),
       ("was established ahead at", "was found above the planner at the 99.4% level at"),
@@ -1150,26 +1207,36 @@ def summary(curves, held, cut=None, abstract=False):
     return [secondary(s, curves[0].data.b) for s in out]
 
 
-def record_of(sens, name):
-    if name not in sens:
-        raise R.Refused(f"7.8's record for {name} is needed in a sentence, and the configuration names no run that holds it")
-    return sens[name]
+def figures_of_7_8(log, families, sens):
+    """7.8's figures for each comparison of H2 and H1 that is asked for: the record of a run that is an input or, where no such run holds one, the
+    ID of the decision that has it (13.2). What is lacking is refused before any result: later the refusal would tell the outcome."""
+    out = {}
+    for family, names in (("H2", ("C2.1", "C2.2")), ("H1", log.config["h1"])):
+        if family in families:
+            recorded = log.config.get("sensitivity", {}).get(family)
+            if recorded:
+                log.decision(recorded)
+            elif not set(names) <= sens.keys():
+                raise R.Refused(f"7.8's figures for {family} stand in no run that is an input, and the configuration's `sensitivity` names no decision "
+                                "that records them (7.8, 13.2)")
+            out |= {name: sens.get(name, recorded) for name in names}
+    return out
 
 
-def detectable(r, n):
-    """7.8's detectable difference with the pairs that it was worked out for and, if fewer are left, how many."""
-    return f"{num(r['mde'])} with {r['n']} pairs" + (f", of which {n} {'was' if n == 1 else 'were'} left" if n < r["n"] else "")
+def detectable(r, study):
+    """7.8's detectable difference with the pairs that it was worked out for and, if fewer are left, how many. r: as figures_of_7_8 has it."""
+    n, (figure, planned) = study.main.n, (f"the value recorded in {r}", len(study.data.pairs)) if isinstance(r, str) else (num(r["mde"]), r["n"])
+    return f"{figure} with {planned} pairs" + (f", of which {n} {'was' if n == 1 else 'were'} left" if n < planned else "")
 
 
 def h2_sentences(heuristic, pto, sens, markdowns=True, abstract=False):
-    """13.2's sentences for H2. sens: 7.8's records, {"C2.1": {mde, power, n}, ...}. markdowns: false if no perishable SKU has a price below list
-    (13.5). abstract: as the abstract has them."""
+    """13.2's sentences for H2. sens: 7.8's figures, {"C2.1": {mde, power, n}, or the decision that has them, ...}. markdowns: false if no perishable
+    SKU has a price below list (13.5). abstract: as the abstract has them. If a comparison has no pair left, 13.2's sentence on the other arm stands
+    where there is one for its outcome (12.10, A10)."""
     arms = {"heuristic": (heuristic, "C2.1"), "pto": (pto, "C2.2")}
     tuned = {"heuristic": "the tuned heuristic", "pto": "the tuned planner"}
     short = {"heuristic": "the heuristic", "pto": "the planner"}
     lead = {arm: s.main.lead for arm, (s, _) in arms.items()}
-    if "none" in lead.values():
-        raise R.Refused("a comparison of H2 has no pair left, and 13.2 has no sentence for that")
     by = {kind: [arm for arm in arms if lead[arm] == kind] for kind in ("ahead", "behind", "neither")}
     if len(by["ahead"]) == 2:
         out = [WORDS["H2 holds"].format(markdowns=" with expiry-triggered markdowns" if markdowns else "", **{arm: s.figures() for arm, (s, _) in arms.items()})]
@@ -1180,6 +1247,10 @@ def h2_sentences(heuristic, pto, sens, markdowns=True, abstract=False):
         first += "".join(WORDS["H2 split"].format(arm=short[arm], figures=arms[arm][0].figures()) for arm in by["ahead"])
         first += "".join(WORDS["H2 behind one"].format(arm=short[arm], figures=arms[arm][0].figures()) for arm in by["neither"])
         out = [first + "."]
+    elif not by["neither"]:  # ahead of one, and the other has no pair left
+        if abstract:
+            return []
+        out = []
     else:
         name = "either tuned classical arm" if len(by["neither"]) == 2 else {**short, "heuristic": "the tuned heuristic"}[by["neither"][0]]
         first = WORDS["H2 unclear"].format(arm=name, figures="; ".join(arms[arm][0].figures() for arm in by["neither"]))
@@ -1190,8 +1261,9 @@ def h2_sentences(heuristic, pto, sens, markdowns=True, abstract=False):
             if not s.main.able:
                 size = [WORDS["no sensitivity"].format(arm=NAMES[arm], delta=DELTA) + " " + WORDS["too few"].format(pairs=n_pairs(s.main.n))]
             elif not (abstract and by["behind"]):  # there it is printed in the results
-                r = record_of(sens, name)
-                size = [WORDS["sensitivity"].format(arm=NAMES[arm], delta=DELTA, mde=detectable(r, s.main.n), power=f"{r['power']:.3f}")]
+                r = sens[name]
+                power = f"the value recorded in {r}" if isinstance(r, str) else f"{r['power']:.3f}, both worked out on development worlds"
+                size = [WORDS["sensitivity"].format(arm=NAMES[arm], delta=DELTA, mde=detectable(r, s), power=power)]
         out += [*size, *s.taken_back(), *s.flags(abstract)]
     return out + could_not_check([i for s, _ in arms.values() for i in s.unchecked()], among=2)
 
@@ -1236,7 +1308,11 @@ def unclear(study, sens, model):
         return ""
     if not study.main.able:
         return "; " + WORDS["fewer than six"].format(pairs=n_pairs(n))
-    return "; " + (WORDS["six"] if n == 6 else WORDS["detect"].format(mde=detectable(record_of(sens, model), n)))
+    if n == 6:
+        return "; " + WORDS["six"]
+    if isinstance(sens[model], str):
+        return " " + WORDS["on record"].format(figures=study.figures(), decision=sens[model])
+    return "; " + WORDS["detect"].format(mde=detectable(sens[model], study))
 
 
 def remarks(study, abstract=False):
@@ -1288,6 +1364,9 @@ def title(c21, c22, models, needs_h1=TITLE_NEEDS_H1):
 
 
 # ------------------------------------------------------------------------------------- 7.8: what H2 and H1 can detect
+GRID = (0.05, 0.10, 0.15, 0.20, 0.30)  # the values of sigma_d in its tables
+
+
 def detectable_h2(sigma, n=120):
     """H2's minimum detectable difference, and the power of its equivalence test at a true difference of zero."""
     z = norm.ppf(1 - ALPHA["H2"])
@@ -1299,16 +1378,21 @@ def detectable_h1(sigma, n):
     return None if n <= 6 else 2.80 * sigma / math.sqrt(n)
 
 
+def h1_table(n):
+    """7.8's table for H1 over sigma_d, which is arithmetic on its formula and no data. n: the planned pairs."""
+    return [{"sigma_d": f"{s:.2f}", "pairs": n, "detectable_difference": "" if (mde := detectable_h1(s, n)) is None else num(mde)} for s in GRID]
+
+
 def sensitivity(d, family, n=120):
     """7.8's record from the dev pairs' differences d: the estimate, with the table over sigma that it is marked on."""
     if len(d) < 2:
         raise R.Refused(f"7.8's standard deviation needs two differences, and the runs given hold {len(d)}")
-    sigma, grid = float(np.std(d, ddof=1)), (0.05, 0.10, 0.15, 0.20, 0.30)
+    sigma = float(np.std(d, ddof=1))
 
     def row(s):
         mde, power = detectable_h2(s, n) if family == "H2" else (detectable_h1(s, n), None)
         return {"sigma": s, "mde": mde, "power": power}
-    return {**row(sigma), "n": n, "dev_pairs": len(d), "table": [row(s) | {"estimate": s == sigma} for s in sorted({*grid, sigma})]}
+    return {**row(sigma), "n": n, "dev_pairs": len(d), "table": [row(s) | {"estimate": s == sigma} for s in sorted({*GRID, sigma})]}
 
 
 def dev_differences(rows, other):
@@ -1352,7 +1436,7 @@ class Results:
     sentences: list = field(default_factory=list)  # {place, where, text}; where: results, or abstract for the wording it has there
     used: set = field(default_factory=set)         # the runs whose records enter a result
     title: dict = field(default_factory=dict)
-    sens: dict = field(default_factory=dict)       # 7.8's records, printed beside H2 and H1
+    sens: dict = field(default_factory=dict)       # 7.8's figures for the comparisons of H2 and H1, or the decision that has them
 
 
 def gather(c, a, b, pairs, worlds, used, names):
@@ -1374,6 +1458,33 @@ def gather(c, a, b, pairs, worlds, used, names):
                 np.array(list(worlds), float), names)
 
 
+def as_listed(c, families):
+    """7.5: the models and comparisons of H1, H3 and C5.2 are those that T4.3's decision keeps, so those on the lists of blocks 2 and 3."""
+    on = {b: {x["arm"] for x in c.log.lines.get(b, [])} for b in (2, 3)}
+    for name, needs, what, of, kept in (
+            ("h1", {"H1", "H5"}, "the prompted models on the list of block 3", (3,), [a for a in on[3] if a.startswith("llm-") and a != "llm-A-practice"]),
+            ("h3", {"H3"}, "the comparisons whose two arms are on the lists of blocks 2 and 3", (2, 3), [n for n, two in H3.items() if {*two} <= on[2] | on[3]])):
+        named = Counter(c.log.config[name])
+        parts = [f"{words}{', '.join(sorted(x))}" for words, x in (("missing ", Counter(kept) - named), ("not there, or named twice, ", named - Counter(kept))) if x]
+        if parts and needs & {*families}:
+            raise R.Refused(f"the configuration's {name} differs from {what} (sha256 {' and '.join(c.log.hashes[b][:12] for b in of)}): {'; '.join(parts)} (7.5)")
+
+
+def design(log):
+    """({family-direction: how many levels}, how many shift seeds) from the decisions that fix them (8.2, 8.7), or None if the configuration has none."""
+    counts = log.config.get("counts")
+    for _, decision in counts.values() if counts else ():
+        log.decision(decision)
+    return counts and (counts["levels"][0], counts["shift_seeds"][0])
+
+
+def as_designed(name, pairs, planned):
+    """7.1: if the pairs read from the lists are not as many as the design has, no test of that family is computed."""
+    if len(pairs) != planned:
+        has = "the configuration has no p_llm" if planned is None else f"the design has {planned}"
+        raise R.Refused(f"{name} has {len(pairs)} planned pairs on its list, and {has} (7.1)")
+
+
 def base_pairs(c, block, arms):
     """The planned pairs of these arms in a block, in the free regime without shift: the worlds without a base world, whatever
     their family (P_test, P_LLM; D-0308, V4)."""
@@ -1389,12 +1500,14 @@ def results(c, families, sens=None):
     for b in blocks(families):
         if c.closed.get(b, "it was not checked"):
             raise R.Refused(f"block {b} is not closed: {c.closed.get(b, 'it was not checked')} (10.3)")
-    config, sens = c.log.config, sens or {}
+    as_listed(c, families)
+    config, sens = c.log.config, figures_of_7_8(c.log, families, sens or {})
     res = Results(sens=sens)
     models = config["models"]
     names = {arm: m["name"] for arm, m in models.items()}
 
     def study(name, a, b, pairs, alpha):
+        as_designed(name, pairs, TEST_WORLDS * TEST_SEEDS if name.startswith("C2.") else config.get("p_llm"))
         data = gather(c, a, b, pairs, {0.0: {w: w for w, _ in pairs}}, res.used, names)
         res.studies[name] = compare(data, alpha)
         return res.studies[name]
@@ -1402,17 +1515,18 @@ def results(c, families, sens=None):
     def say(place, texts, abstract=()):
         res.sentences += [{"place": place, "where": where, "text": t} for where, said in (("results", texts), ("abstract", abstract)) for t in said]
 
-    def rest(family, found, cut=False):
+    def rest(family, found, cut=None):
         """H3 and H5. 13.2 has no sentence for their results, so what is written is what follows one."""
-        res.verdicts[family] = standing(found.values(), cut)
-        for name, s in found.items() if not res.verdicts[family].startswith("descriptive") else ():
+        res.verdicts[family] = standing(family, found, cut)
+        for name, s in found.items() if is_judged(res.verdicts[family]) else ():
             say(f"{family} {name}", after(s))
 
     if "H2" in families or "H4" in families:
         c21, c22 = (study(n, "ppo", arm, base_pairs(c, 1, ("ppo", arm)), ALPHA["H2"]) for n, arm in (("C2.1", "heuristic"), ("C2.2", "pto")))
     if "H2" in families:
         say("H2", *(h2_sentences(c21, c22, sens, config.get("markdowns", True), abstract) for abstract in (False, True)))
-        res.verdicts["H2"] = verdict([c21, c22])
+        res.verdicts["H2"] = verdict([c21, c22], {s.data.b: reasons(s.data, causes(c, s.data.b, s.data.pairs), told(config)) or ["it is not on the list"]
+                                                  for s in (c21, c22) if not s.main.n})
     if "H1" in families:
         found = {m: study(f"C1 {m}", "ppo", m, base_pairs(c, 3, (m,)), ALPHA["H1"]) for m in config["h1"]}
         why = {m: reasons(s.data, causes(c, m, s.data.pairs), told(config)) for m, s in found.items() if not s.main.n}
@@ -1422,7 +1536,9 @@ def results(c, families, sens=None):
         if "H2" in families:
             res.title = title(c21, c22, found)
     if "H3" in families:
-        rest("H3", {n: study(n, *H3[n], base_pairs(c, 3, (H3[n][1],)), alpha_h3(config["h3"])) for n in config["h3"]}, config["h3_descriptive"])
+        if config["h3_descriptive"]:
+            c.log.decision(config["h3_descriptive"])  # 10.9: each cut is a decision
+        rest("H3", {n: study(n, *H3[n], base_pairs(c, 3, (H3[n][1],)), alpha_h3(config["h3"])) for n in H3 if n in config["h3"]}, config["h3_descriptive"])
     if "H4" in families:
         ran = {(f, d): found for f, d in DIRECTIONS if (found := shift_worlds(c, f, d))}
         cut = {f"{f} {d}": config.get("cut", {}).get(f"{f} {d}") for f, d in DIRECTIONS if (f, d) not in ran}
@@ -1438,21 +1554,23 @@ def results(c, families, sens=None):
                 res.curves[other][x.key] = x
                 say(f"H4 {other} {x.key}", x.sentences(), x.sentences(abstract=True))
             say(f"H4 {other} summary", *(summary(list(res.curves[other].values()), config["held"], cut, abstract) for abstract in (False, True)))
-        res.verdicts["H4"] = f"supported for {sum(x.main.supported for x in res.curves['heuristic'].values())} of the {len(ran)} family-directions that ran"
+        res.verdicts["H4"] = (f"supported for {sum(x.main.supported for x in res.curves['heuristic'].values())} of the {len(ran)} family-directions "
+                              "that ran, of nine planned")
     if "H5" in families:
         pairs, against = base_pairs(c, 6, ("sft-small",)), {"C5.1": "sft-base", **{f"C5.2 {m}": m for m in config["h1"]}}
         rest("H5", {n: study(n, "sft-small", b, pairs, ALPHA["H5"]) for n, b in against.items()})
     return res
 
 
-def standing(studies, cut=False):
-    """Section 1 on H3 and H5: descriptive if 10.9 made the family so, or if the pairs on its list are too few for its tests to
-    reject. Pairs lost later do not change it (W11)."""
-    studies = list(studies)
-    few = [len(s.data.pairs) for s in studies if not could_reject(len(s.data.pairs), s.alpha)]
+def standing(family, found, cut=None):
+    """Section 1 on H3 and H5: descriptive if a decision under 10.9 made the family so, or if the pairs on its list are too few for its tests to
+    reject. Pairs lost later do not change it (W11). Otherwise H3 has a verdict for each comparison, and H5 one (section 1, 7.5)."""
+    few = [len(s.data.pairs) for s in found.values() if not could_reject(len(s.data.pairs), s.alpha)]
     if cut or few:
-        return "descriptive (10.9)" if cut else f"descriptive: with {min(few)} pairs planned, its tests could not reject (section 1)"
-    return verdict(studies)
+        return f"descriptive (10.9, {cut})" if cut else f"descriptive: with {min(few)} pairs planned, its tests could not reject (section 1)"
+    if family == "H3" and found:
+        return "; ".join(f"{name} {verdict([s]) if s.main.n else 'not supported: no pair left'}" for name, s in found.items())
+    return verdict(found.values())
 
 
 def after(study):
@@ -1461,13 +1579,17 @@ def after(study):
     return [*few, *remarks(study), *could_not_check(study.unchecked())]
 
 
-def verdict(studies):
-    """A family is supported if the first arm is ahead in every comparison on its list (section 1; W2)."""
-    studies = list(studies)
+def verdict(studies, why=None):
+    """A family is supported if the first arm is ahead in every comparison on its list (section 1; W2). why: for H2, whose sentences do not say
+    it, {arm without a pair left: the reasons}."""
+    studies, why = list(studies), why or {}
     if not studies:
         raise R.Refused("a family without a comparison has no result")
     says = {"behind": "is ahead", "neither": "is not distinguished", "none": "has no pair left"}
-    lacking = [f"{s.name(s.data.b)} {says[s.main.lead]}" for s in studies if s.main.lead != "ahead"]
+    lacking = [f"{s.name(s.data.b)} {says[s.main.lead]}" + (f", because {join(why[s.data.b])}" if s.data.b in why else "")
+               for s in studies if s.main.lead != "ahead"]
+    if why:
+        return f"not supported: {'; '.join(lacking)} (13.2 has no sentence for this)"
     return f"not supported: {join(lacking)}" if lacking else "supported"
 
 
@@ -1480,20 +1602,28 @@ def told(config):
 
 
 def shift_worlds(c, family, direction):
-    """The base pairs of a family-direction's levels on block 4's list, and {shift size: {base world ID: world ID}} from 0 on."""
-    levels, pairs = {}, set()
+    """The base pairs of a family-direction's levels on block 4's list, and {shift size: {base world ID: world ID}} from 0 on. The levels, the
+    pairs of each and the pairs of all together have to be as many as the design has (7.1)."""
+    levels, pairs, name = {}, {}, f"{family} {direction}"
     for e in (e for x in c.log.lines[4] if x["arm"] in ("ppo", "heuristic", "pto") for e in x["episodes"]):
         if e["shift_family"] == family and e["variant"] is None:
             way, size = shift_size(family, e["shift_level"])
             if way == direction:
                 levels.setdefault(size, {})[e["base_world_id"]] = e["world_id"]
-                pairs.add((e["base_world_id"], e["eval_seed"]))
+                pairs.setdefault(size, set()).add((e["base_world_id"], e["eval_seed"]))
     if not pairs:
         return None
-    bases = {w for w, _ in pairs}
+    together = set().union(*pairs.values())
+    bases = {w for w, _ in together}
     if any(found.keys() != bases for found in levels.values()):
-        raise R.Refused(f"the list has {family} {direction} at some level for some test worlds only (8.4)")
-    return sorted(pairs), {0.0: {w: w for w in bases}} | dict(sorted(levels.items()))
+        raise R.Refused(f"the list has {name} at some level for some test worlds only (8.4)")
+    if not (planned := design(c.log)):
+        raise R.Refused(f"the configuration has no `counts`, so the levels of {name} cannot be held against the design (7.1)")
+    if len(levels) != planned[0].get(name):
+        raise R.Refused(f"{name} has {len(levels)} levels on its list, and the design has {planned[0].get(name)} (7.1)")
+    for where, found in (*((f"{name} at level {j}", pairs[size]) for j, size in enumerate(sorted(pairs), 1)), (name, together)):
+        as_designed(where, found, TEST_WORLDS * planned[1])
+    return sorted(together), {0.0: {w: w for w in bases}} | dict(sorted(levels.items()))
 
 
 # ------------------------------------------------------------------------------------------------------- output
@@ -1506,19 +1636,23 @@ def by_arm(found, show=share):
     return "; ".join(f"{arm}: {show(x)}" for arm, x in found.items())
 
 
-def study_row(family, name, s, o, how=MAIN, sens=None):
-    """One row of the results table. Every number is printed here, so the paper prints what the run produced."""
+def study_row(family, name, s, o, how=MAIN, sens=None, judged=True):
+    """One row of the results table. Every number is printed here, so the paper prints what the run produced. judged: false for a family that is
+    descriptive. Its row keeps the numbers and calls nothing ahead, not distinguished or equivalent."""
     row = {"family": family, "comparison": name, "how": how.name, "first": s.data.a, "second": s.data.b, "alpha": f"{s.alpha:.7f}", "pairs": o.n,
-           "result": {"ahead": f"{s.data.a} ahead", "behind": f"{s.data.b} ahead", "neither": "not distinguished", "none": "no result"}[o.lead],
+           "result": "descriptive" if o.n and not judged else {
+               "ahead": f"{s.data.a} ahead", "behind": f"{s.data.b} ahead", "neither": "not distinguished", "none": "no result"}[o.lead],
            "mark": mark(o)}
     digits = 1 if how.scale == "raw" else 3
     if o.n:
-        row |= {"difference": num(o.estimate, digits), "interval": span(o.ends, digits) if o.ends else "", "practically_equivalent": o.equivalent}
+        row |= {"difference": num(o.estimate, digits), "interval": span(o.ends, digits) if o.ends else "", "practically_equivalent": o.equivalent if judged else ""}
         for side, t in (("ahead", o.up), ("behind", o.down), ("below_delta", o.below), ("above_minus_delta", o.above)):
             row |= {f"p_{side}": share(t and t.p), f"p_{side}_own_errors": by_arm(t.own) if t else ""}
         row["difference_own_errors"] = by_arm(o.own_estimates, lambda x: num(x, digits))
         row["interval_own_errors"] = by_arm(o.own_ends, lambda e: span(e, digits))
-    if sens:  # 7.8
+    if isinstance(sens, str):  # 7.8: the decision that has the figures
+        row |= dict.fromkeys(("detectable", "detectable_pairs", "equivalence_power"), "") | {"detectable_recorded_in": sens}
+    elif sens:
         row |= {"detectable": "" if sens["mde"] is None else num(sens["mde"]), "detectable_pairs": sens["n"],
                 "equivalence_power": "" if sens["power"] is None else f"{sens['power']:.3f}"}
     return row
@@ -1544,7 +1678,7 @@ def curve_row(x, o, how=MAIN):
         if o.under:
             row["crossings"] = "; ".join(factor(x.family, x.direction, s) for s in o.crossings) + (
                 " (not established)" if o.category == "U" and o.crossings else "")  # 8.5
-            row["category_on_the_nominal_scale"] = categorise(o.level0, o.x, o.nominal.lead == "ahead", o.last == "above")[0]
+            row["category_on_the_nominal_scale"] = o.category0
     return row
 
 
@@ -1555,20 +1689,49 @@ def point_rows(x):
     s = scored(x.data)
     gap = (x.data.oracle - x.data.naive)[s.ok]
     return [{"against": x.data.b, "curve": x.key, "level": j, "factor": factor(x.family, x.direction, size), "pairs": x.main.n,
-             "own": num(s.own[:, j].mean()), "own_95": span(ends(s.own[:, j], POINTS)),
-             "nominal": num(s.nominal[:, j].mean()), "nominal_95": span(ends(s.nominal[:, j], POINTS)),
+             "own": num(over_pairs(s.own[:, j])), "own_95": span(ends(s.own[:, j], POINTS)),
+             "nominal": num(over_pairs(s.nominal[:, j])), "nominal_95": span(ends(s.nominal[:, j], POINTS)),
              "mean_gap": num(gap[:, j].mean(), 1), "mean_ratio": num((gap[:, j] / gap[:, 0]).mean()), "largest_ratio": num((gap[:, j] / gap[:, 0]).max()),
              "ratio_of_sums": num(gap[:, j].sum() / gap[:, 0].sum())} for j, size in enumerate(x.data.x)]
 
 
+def home(res, name):
+    """The family that a comparison stands under. Without H2, its two comparisons are H4's condition 1."""
+    return f"H{name[1]}" if f"H{name[1]}" in res.verdicts else "H4"
+
+
+def is_judged(words):
+    """Whether a family's verdict is one. The other kind says that the family is descriptive (section 1, 10.9)."""
+    return not words.startswith("descriptive")
+
+
+def outcome_rows(res):
+    """The rows of the results table. The family's verdict comes first, so a result against the hypothesis is its first row."""
+    return [row for family, words in res.verdicts.items() for row in (
+        {"family": family, "comparison": "verdict", "result": words},
+        *(study_row(family, n, s, s.main, sens=res.sens.get(n.removeprefix("C1 ")), judged=is_judged(words))
+          for n, s in res.studies.items() if home(res, n) == family))]
+
+
+def under_first_note(c, res):
+    """10.3: what the same run would have found at the first closing note of each block that has more than one. None if no block that it reads has;
+    in words if nothing was computed then."""
+    read = blocks(res.verdicts)
+    try:
+        log = R.at_first_closing(c.log, read)
+        return log and results(R.check(log, read), tuple(res.verdicts), res.sens)
+    except R.Refused as e:
+        return str(e)
+
+
 def write(res, c, inputs, out, constructed=False):
-    """The run's files. The family's verdict comes first in the table, so a result against the hypothesis is its first row."""
-    held = set(c.log.config.get("sensitivity_runs", [])) if res.sens else set()
+    """The run's files."""
+    held = set(c.log.config.get("sensitivity_runs", [])) if any(isinstance(r, dict) for r in res.sens.values()) else set()
     if held - set(inputs):
         raise R.Refused(f"{min(held - set(inputs))} holds 7.8's records, and it is not an input (7.1)")
     others = R.other_runs(c, res.used, set(inputs) - held)
-    beside = {n: record_of(res.sens, n.removeprefix("C1 ")) for n in res.studies if n[1] in "12" and f"H{n[1]}" in res.verdicts}
-    confirmatory = {f for f, v in res.verdicts.items() if not v.startswith("descriptive")}
+    before = under_first_note(c, res)
+    confirmatory = {f for f, v in res.verdicts.items() if is_judged(v)}
     out, prefix = Path(out), "constructed_" if constructed else ""
     (out / "tables").mkdir(parents=True, exist_ok=True)
 
@@ -1585,16 +1748,13 @@ def write(res, c, inputs, out, constructed=False):
     def hows(x):
         return [(h, o) for h, o in ((How("second seed"), x.second), *((h, x.reruns.get(h.name)) for h in RERUNS)) if o]
 
-    claims, rows, reruns = {}, [], []
+    claims, reruns = {}, []
     for family, words in res.verdicts.items():
-        rows.append({"family": family, "comparison": "verdict", "result": words})
         claims[f"{family}.verdict"] = words
         for name, s in res.studies.items():
-            home = f"H{name[1]}"
-            if family != (home if home in res.verdicts else "H4"):  # without H2, its two comparisons are H4's condition 1
+            if home(res, name) != family:
                 continue
-            rows.append(study_row(family, name, s, s.main, sens=beside.get(name)))
-            reruns += [study_row(family, name, s, o, how) for how, o in hows(s)]
+            reruns += [study_row(family, name, s, o, how, judged=is_judged(words)) for how, o in hows(s)]
             claims |= {f"{name}.pairs": str(s.main.n)}
             if s.main.n:
                 claims |= {f"{name}.difference": num(s.main.estimate), f"{name}.interval": span(s.main.ends), f"{name}.level": level(s.alpha),
@@ -1607,7 +1767,13 @@ def write(res, c, inputs, out, constructed=False):
                        f"{stem}.H4b": "supported" if x.main.supported else "not supported"}
             claims |= {f"{stem}.slope_{s}": num(v, 4) for s, v in zip(("own", "nominal"), x.main.slope, strict=True)}
             claims |= {f"{stem}.interval_{s}": span(e, 4) for s, e in zip(("own", "nominal"), x.main.ends, strict=True)}
-    table("confirmatory", rows)
+    table("confirmatory", outcome_rows(res))
+    if isinstance(before, Results):
+        table("first_closing_note", outcome_rows(before))
+        table("first_closing_note_runs", [{"run_id": r["run_id"], "arm": r["arm"], "now": r["why"]} for r in others if r["run_id"] in before.used - res.used])
+    elif before:
+        table("first_closing_note", [{"family": ", ".join(res.verdicts), "comparison": "none", "result": before}])
+    table("detectable_h1", h1_table(c.log.config["p_llm"]) if "H1" in res.verdicts else [])
     table("reruns", reruns + [curve_row(x, o, how) for x in curves for how, o in hows(x)])
     table("curves", [curve_row(x, x.main) for x in curves])
     table("curve_points", [r for x in curves for r in point_rows(x)])
@@ -1659,18 +1825,23 @@ def unused_records(c):
 
 
 def expected(c):
-    n = c.log.config.get("counts")
-    return R.expected_counts(**n) if n else None
+    """The protocol's counts for the report (7.1). A family-direction that was cut has no levels."""
+    config, (levels, seeds) = c.log.config, design(c.log) or ({}, None)
+    return R.expected_counts({k: n for k, n in levels.items() if k not in config.get("cut", {})}, seeds, config.get("p_llm"))
 
 
 def read_sensitivity(log, folder, constructed=False):
-    """7.8's records, from the runs that the configuration names, each file as the ledger has it."""
+    """7.8's records, from the runs that the configuration names, each file as the ledger has it. A run that rests on one that is not official
+    gives no claim (7.1, 13.2)."""
     out = {}
     for run in log.config.get("sensitivity_runs", []):
         file = Path(folder) / run / f"{'constructed_' if constructed else ''}sensitivity.json"
         filed = [e["data"]["files"].get(file.name, {}).get("sha") for e in log.of("run_end") if e["data"]["run_id"] == run and e["data"]["exit"] == 0]
         if not file.is_file() or filed != [R.sha(file)]:
             raise R.Refused(f"{file} is absent, or is not the file that the ledger has for {run}")
+        for other in next(e["data"]["inputs"] for e in log.of("run_start") if e["data"]["run_id"] == run):
+            if other not in log.runs:
+                raise R.Refused(f"{run} holds 7.8's records and rests on {other}, which is no official run, so its figures are no claims (7.1, 13.2)")
         out |= R.evidence([json.loads(file.read_text())], file, constructed)[0]
     return out
 

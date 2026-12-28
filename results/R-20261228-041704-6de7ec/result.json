@@ -1,0 +1,2264 @@
+{
+ "metrics": {
+  "breaks": 182,
+  "caught": 182,
+  "red_without_a_break": 0
+ },
+ "commit": "65a0602d8bf98c10acc8b97a6ac2c8e076118ca2",
+ "not_caught": [],
+ "red_without_a_break": [],
+ "breaks": [
+  {
+   "item": "E1.1",
+   "point": "the most frequent price counts",
+   "file": "rules.py",
+   "tests": [
+    "test_a_promotion_does_not_move_the_reference",
+    "test_a_lasting_change_takes_over_after_thirteen_weeks"
+   ],
+   "red": [
+    "test_a_lasting_change_takes_over_after_thirteen_weeks",
+    "test_a_promotion_does_not_move_the_reference"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E1.1",
+   "point": "of tied prices the latest charged",
+   "file": "rules.py",
+   "tests": [
+    "test_a_lasting_change_takes_over_after_thirteen_weeks"
+   ],
+   "red": [
+    "test_a_lasting_change_takes_over_after_thirteen_weeks"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E1.1",
+   "point": "26 weeks back",
+   "file": "rules.py",
+   "tests": [
+    "test_the_window_is_twenty_six_weeks"
+   ],
+   "red": [
+    "test_the_window_is_twenty_six_weeks"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E1.1",
+   "point": "not the day's own week",
+   "file": "rules.py",
+   "tests": [
+    "test_only_earlier_weeks_count_and_a_first_week_is_its_own_reference"
+   ],
+   "red": [
+    "test_only_earlier_weeks_count_and_a_first_week_is_its_own_reference"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E1.1",
+   "point": "without an earlier price the day's own",
+   "file": "rules.py",
+   "tests": [
+    "test_weeks_without_a_price_are_skipped"
+   ],
+   "red": [
+    "test_weeks_without_a_price_are_skipped"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E1.1",
+   "point": "rho in every fit",
+   "file": "fit.py",
+   "tests": [
+    "test_what_the_data_say_little_about_is_named"
+   ],
+   "red": [
+    "test_what_the_data_say_little_about_is_named"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E1.1",
+   "point": "rho's standard error",
+   "file": "fit.py",
+   "tests": [
+    "test_the_reference_price_effect_is_reported_beside_the_departments_elasticity"
+   ],
+   "red": [
+    "test_the_reference_price_effect_is_reported_beside_the_departments_elasticity"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E1.1",
+   "point": "beta_d beside rho",
+   "file": "fit.py",
+   "tests": [
+    "test_the_reference_price_effect_is_reported_beside_the_departments_elasticity"
+   ],
+   "red": [
+    "test_the_reference_price_effect_is_reported_beside_the_departments_elasticity"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E1.1",
+   "point": "lasting changes apart from the rest",
+   "file": "rules.py",
+   "tests": [
+    "test_days_off_the_reference_split_into_lasting_changes_and_the_rest",
+    "test_the_share_of_days_off_the_reference_price_is_split_in_two"
+   ],
+   "red": [
+    "test_days_off_the_reference_split_into_lasting_changes_and_the_rest",
+    "test_the_share_of_days_off_the_reference_price_is_split_in_two"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E1.2",
+   "point": "the test stores' fit reads no other store",
+   "file": "fit.py",
+   "tests": [
+    "test_the_reads_follow_the_leakage_rules"
+   ],
+   "red": [
+    "test_the_reads_follow_the_leakage_rules"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E1.4",
+   "point": "a world's list price is the reference on its first day",
+   "file": "fit.py",
+   "tests": [
+    "test_list_prices_are_the_reference_on_each_windows_first_day"
+   ],
+   "red": [
+    "test_list_prices_are_the_reference_on_each_windows_first_day"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E1.4",
+   "point": "a window that begins with a week has that week's list price",
+   "file": "fit.py",
+   "tests": [
+    "test_a_day_that_begins_or_ends_a_week_has_that_weeks_reference_price"
+   ],
+   "red": [
+    "test_a_day_that_begins_or_ends_a_week_has_that_weeks_reference_price"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.1",
+   "point": "the mean is over observations",
+   "file": "fit.py",
+   "tests": [
+    "test_a_candidates_score_is_the_mean_over_the_days_of_all_departments"
+   ],
+   "red": [
+    "test_a_candidates_score_is_the_mean_over_the_days_of_all_departments"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2",
+   "point": "Var(u) holds the uncertainty of beta_d",
+   "file": "model.py",
+   "tests": [
+    "test_between_item_spread_solves_the_ruled_equation"
+   ],
+   "red": [
+    "test_between_item_spread_solves_the_ruled_equation"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2",
+   "point": "omega's search starts at 1",
+   "file": "model.py",
+   "tests": [
+    "test_the_search_for_the_spread_starts_at_1"
+   ],
+   "red": [
+    "test_the_search_for_the_spread_starts_at_1"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2",
+   "point": "omega is at least 0.01",
+   "file": "model.py",
+   "tests": [
+    "test_a_spread_without_a_solution_above_the_floor_is_the_floor_at_once"
+   ],
+   "red": [
+    "test_a_spread_without_a_solution_above_the_floor_is_the_floor_at_once"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2",
+   "point": "omega has no upper limit",
+   "file": "model.py",
+   "tests": [
+    "test_a_wide_spread_is_found_and_the_end_of_the_search_is_no_solution"
+   ],
+   "red": [
+    "test_a_wide_spread_is_found_and_the_end_of_the_search_is_no_solution"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2",
+   "point": "omega goes up where the variances alone exceed the left side",
+   "file": "model.py",
+   "tests": [
+    "test_a_spread_whose_variances_alone_exceed_the_left_side_is_moved_up"
+   ],
+   "red": [
+    "test_a_spread_whose_variances_alone_exceed_the_left_side_is_moved_up"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2",
+   "point": "omega's search is not slowed near its floor",
+   "file": "model.py",
+   "tests": [
+    "test_a_spread_without_a_solution_above_the_floor_is_the_floor_at_once"
+   ],
+   "red": [
+    "test_a_spread_without_a_solution_above_the_floor_is_the_floor_at_once"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2",
+   "point": "a prior standard deviation of 10",
+   "file": "model.py",
+   "tests": [
+    "test_an_item_whose_price_never_moves_takes_the_departments_elasticity",
+    "test_what_the_data_say_little_about_is_named"
+   ],
+   "red": [
+    "test_an_item_whose_price_never_moves_takes_the_departments_elasticity",
+    "test_what_the_data_say_little_about_is_named"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2",
+   "point": "an estimate with a standard error above 5 is named",
+   "file": "fit.py",
+   "tests": [
+    "test_what_the_data_say_little_about_is_named"
+   ],
+   "red": [
+    "test_what_the_data_say_little_about_is_named"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2",
+   "point": "the covariance is the inverse penalised information",
+   "file": "model.py",
+   "tests": [
+    "test_an_item_whose_price_never_moves_takes_the_departments_elasticity",
+    "test_between_item_spread_solves_the_ruled_equation"
+   ],
+   "red": [
+    "test_an_item_whose_price_never_moves_takes_the_departments_elasticity",
+    "test_between_item_spread_solves_the_ruled_equation"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2",
+   "point": "the priors' precision enters the clustered error once",
+   "file": "model.py",
+   "tests": [
+    "test_clustered_covariance_is_the_sandwich_over_item_and_price_week"
+   ],
+   "red": [
+    "test_clustered_covariance_is_the_sandwich_over_item_and_price_week"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2",
+   "point": "every coefficient's score is clustered",
+   "file": "model.py",
+   "tests": [
+    "test_clustered_covariance_is_the_sandwich_over_item_and_price_week"
+   ],
+   "red": [
+    "test_clustered_covariance_is_the_sandwich_over_item_and_price_week"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2, E2.4",
+   "point": "the source counts under the clustered error",
+   "file": "fit.py",
+   "tests": [
+    "test_the_clustered_errors_have_a_count_of_their_own_and_an_item_without_an_estimate_is_counted_apart"
+   ],
+   "red": [
+    "test_the_clustered_errors_have_a_count_of_their_own_and_an_item_without_an_estimate_is_counted_apart"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2, E2.4",
+   "point": "the clustered error is relative to the estimate, as s is",
+   "file": "fit.py",
+   "tests": [
+    "test_every_standard_error_of_an_elasticity_is_relative_to_the_estimate"
+   ],
+   "red": [
+    "test_every_standard_error_of_an_elasticity_is_relative_to_the_estimate"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2",
+   "point": "half the squared decrement below 0.01 nats",
+   "file": "model.py",
+   "tests": [
+    "test_no_fit_is_accepted_further_from_its_end_than_the_ruled_distances"
+   ],
+   "red": [
+    "test_no_fit_is_accepted_further_from_its_end_than_the_ruled_distances"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2",
+   "point": "omega within 0.1% of its solution",
+   "file": "model.py",
+   "tests": [
+    "test_no_fit_is_accepted_further_from_its_end_than_the_ruled_distances"
+   ],
+   "red": [
+    "test_no_fit_is_accepted_further_from_its_end_than_the_ruled_distances"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2",
+   "point": "omega is judged from its last two values",
+   "file": "model.py",
+   "tests": [
+    "test_between_item_spread_solves_the_ruled_equation"
+   ],
+   "red": [
+    "test_between_item_spread_solves_the_ruled_equation"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2",
+   "point": "the record says how far omega's equation is from holding",
+   "file": "model.py",
+   "tests": [
+    "test_a_fit_says_how_far_the_spreads_equation_is_from_holding"
+   ],
+   "red": [
+    "test_a_fit_says_how_far_the_spreads_equation_is_from_holding"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2",
+   "point": "a fit that does not converge stops the run",
+   "file": "model.py",
+   "tests": [
+    "test_a_fit_that_does_not_converge_stops_the_run_whichever_it_is"
+   ],
+   "red": [
+    "test_a_fit_that_does_not_converge_stops_the_run_whichever_it_is"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E2.2",
+   "point": "in the unpooled fit each item stands alone",
+   "file": "fit.py",
+   "tests": [
+    "test_what_the_data_say_little_about_is_named"
+   ],
+   "red": [
+    "test_what_the_data_say_little_about_is_named"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E3.1",
+   "point": "level, trend, k and zero share are one each per item-store",
+   "file": "model.py",
+   "tests": [
+    "test_parameters_are_the_coefficients_estimated"
+   ],
+   "red": [
+    "test_parameters_are_the_coefficients_estimated"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E3.2",
+   "point": "weekday effects sum to zero",
+   "file": "model.py",
+   "tests": [
+    "test_season_snap_and_weekday_columns",
+    "test_a_world_at_its_list_price_has_the_mean_the_fit_predicts_there"
+   ],
+   "red": [
+    "test_a_world_at_its_list_price_has_the_mean_the_fit_predicts_there",
+    "test_season_snap_and_weekday_columns"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E3.2",
+   "point": "a year is 365.25 days",
+   "file": "model.py",
+   "tests": [
+    "test_the_score_is_the_mean_log_probability_of_the_holdout_days_that_count"
+   ],
+   "red": [
+    "test_the_score_is_the_mean_log_probability_of_the_holdout_days_that_count"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E3.2",
+   "point": "a fit's reference date is its middle day",
+   "file": "fit.py",
+   "tests": [
+    "test_the_score_is_the_mean_log_probability_of_the_holdout_days_that_count",
+    "test_a_world_at_its_list_price_has_the_mean_the_fit_predicts_there"
+   ],
+   "red": [
+    "test_a_world_at_its_list_price_has_the_mean_the_fit_predicts_there",
+    "test_the_score_is_the_mean_log_probability_of_the_holdout_days_that_count"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E3.2",
+   "point": "a fit's level is the one at that date's reference price",
+   "file": "fit.py",
+   "tests": [
+    "test_a_day_that_begins_or_ends_a_week_has_that_weeks_reference_price"
+   ],
+   "red": [
+    "test_a_day_that_begins_or_ends_a_week_has_that_weeks_reference_price"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E3.2, E3.3",
+   "point": "a world's level is that of day 89",
+   "file": "fit.py",
+   "tests": [
+    "test_a_world_at_its_list_price_has_the_mean_the_fit_predicts_there"
+   ],
+   "red": [
+    "test_a_world_at_its_list_price_has_the_mean_the_fit_predicts_there"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E3.2",
+   "point": "a world's level holds its list price",
+   "file": "fit.py",
+   "tests": [
+    "test_a_world_at_its_list_price_has_the_mean_the_fit_predicts_there"
+   ],
+   "red": [
+    "test_a_world_at_its_list_price_has_the_mean_the_fit_predicts_there"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E3.2, E3.3, E3.5",
+   "point": "the level's standard error is that of the log of expected demand",
+   "file": "model.py",
+   "tests": [
+    "test_a_zero_inflated_levels_uncertainty_is_that_of_expected_demand"
+   ],
+   "red": [
+    "test_a_zero_inflated_levels_uncertainty_is_that_of_expected_demand"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E3.4",
+   "point": "the correlation is a mean over pairs of items",
+   "file": "fit.py",
+   "tests": [
+    "test_the_mean_correlation_is_that_of_two_items_expected_demand_at_one_store"
+   ],
+   "red": [
+    "test_the_mean_correlation_is_that_of_two_items_expected_demand_at_one_store"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E3.4",
+   "point": "the correlation is by store",
+   "file": "fit.py",
+   "tests": [
+    "test_the_mean_correlation_is_that_of_two_items_expected_demand_at_one_store"
+   ],
+   "red": [
+    "test_the_mean_correlation_is_that_of_two_items_expected_demand_at_one_store"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E3.8",
+   "point": "the truncated masses are those of the drawn SKUs",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_the_fits_side_of_the_report"
+   ],
+   "red": [
+    "test_the_fits_side_of_the_report"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E3.8",
+   "point": "the loadings floored at 0 are added up over the departments",
+   "file": "fit.py",
+   "tests": [
+    "test_loadings_floored_at_0_are_added_up_over_the_departments"
+   ],
+   "red": [
+    "test_loadings_floored_at_0_are_added_up_over_the_departments"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.1",
+   "point": "part 1 is 1.96 s",
+   "file": "rules.py",
+   "tests": [
+    "test_envelope_takes_the_widest_of_three_in_each_direction_and_the_median_over_skus",
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus"
+   ],
+   "red": [
+    "test_envelope_takes_the_widest_of_three_in_each_direction_and_the_median_over_skus",
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.1",
+   "point": "part 2 is the fit that keeps suspect days",
+   "file": "fit.py",
+   "tests": [
+    "test_each_alternative_estimate_can_be_the_end_of_an_items_envelope"
+   ],
+   "red": [
+    "test_each_alternative_estimate_can_be_the_end_of_an_items_envelope"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.1",
+   "point": "an alternative counts in the direction in which it lies",
+   "file": "rules.py",
+   "tests": [
+    "test_envelope_takes_the_widest_of_three_in_each_direction_and_the_median_over_skus",
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus"
+   ],
+   "red": [
+    "test_envelope_takes_the_widest_of_three_in_each_direction_and_the_median_over_skus",
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.1",
+   "point": "a wrong sign is infinitely far down",
+   "file": "rules.py",
+   "tests": [
+    "test_ratio_of_a_wrong_signed_alternative_is_infinitely_far_below"
+   ],
+   "red": [
+    "test_ratio_of_a_wrong_signed_alternative_is_infinitely_far_below"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.1",
+   "point": "no own-item estimate where the price never moved",
+   "file": "fit.py",
+   "tests": [
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus"
+   ],
+   "red": [
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.1",
+   "point": "part 3 has two alternatives",
+   "file": "fit.py",
+   "tests": [
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus",
+    "test_each_alternative_estimate_can_be_the_end_of_an_items_envelope"
+   ],
+   "red": [
+    "test_each_alternative_estimate_can_be_the_end_of_an_items_envelope",
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.1",
+   "point": "the end is the median",
+   "file": "rules.py",
+   "tests": [
+    "test_envelope_takes_the_widest_of_three_in_each_direction_and_the_median_over_skus",
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus"
+   ],
+   "red": [
+    "test_envelope_takes_the_widest_of_three_in_each_direction_and_the_median_over_skus",
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.1",
+   "point": "an elasticity's end is over the drawn SKUs",
+   "file": "fit.py",
+   "tests": [
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus",
+    "test_without_a_drawn_sku_the_elasticity_has_no_envelope_and_says_so"
+   ],
+   "red": [
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus",
+    "test_without_a_drawn_sku_the_elasticity_has_no_envelope_and_says_so"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.1",
+   "point": "an item without an own-item estimate is counted apart",
+   "file": "fit.py",
+   "tests": [
+    "test_the_clustered_errors_have_a_count_of_their_own_and_an_item_without_an_estimate_is_counted_apart"
+   ],
+   "red": [
+    "test_the_clustered_errors_have_a_count_of_their_own_and_an_item_without_an_estimate_is_counted_apart"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.1",
+   "point": "the unpooled fit's standard error is relative to its estimate",
+   "file": "fit.py",
+   "tests": [
+    "test_every_standard_error_of_an_elasticity_is_relative_to_the_estimate"
+   ],
+   "red": [
+    "test_every_standard_error_of_an_elasticity_is_relative_to_the_estimate"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.2",
+   "point": "an estimate rests on its item's prices from a weight of a half",
+   "file": "fit.py",
+   "tests": [
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus"
+   ],
+   "red": [
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.2, event 3188",
+   "point": "the drawn SKUs that rest on the department, by source and in all",
+   "file": "fit.py",
+   "tests": [
+    "test_the_drawn_skus_that_rest_on_their_department_are_counted",
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus"
+   ],
+   "red": [
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus",
+    "test_the_drawn_skus_that_rest_on_their_department_are_counted"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 3188",
+   "point": "both drawn sources are counted",
+   "file": "fit.py",
+   "tests": [
+    "test_the_drawn_skus_that_rest_on_their_department_are_counted"
+   ],
+   "red": [
+    "test_the_drawn_skus_that_rest_on_their_department_are_counted"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 3188",
+   "point": "the drawn SKUs in a department with omega at its floor",
+   "file": "fit.py",
+   "tests": [
+    "test_the_drawn_skus_that_rest_on_their_department_are_counted",
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus"
+   ],
+   "red": [
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus",
+    "test_the_drawn_skus_that_rest_on_their_department_are_counted"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 3188",
+   "point": "a department of fewer than five items does not say that it is at the floor",
+   "file": "fit.py",
+   "tests": [
+    "test_the_drawn_skus_that_rest_on_their_department_are_counted"
+   ],
+   "red": [
+    "test_the_drawn_skus_that_rest_on_their_department_are_counted"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 3188",
+   "point": "the envelope says if more than half of its SKUs rest on their department",
+   "file": "fit.py",
+   "tests": [
+    "test_the_envelope_says_if_more_than_half_of_its_skus_rest_on_their_department"
+   ],
+   "red": [
+    "test_the_envelope_says_if_more_than_half_of_its_skus_rest_on_their_department"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.2, E4.6",
+   "point": "the items without an own-item estimate are counted",
+   "file": "fit.py",
+   "tests": [
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus"
+   ],
+   "red": [
+    "test_envelopes_come_from_the_three_parts_and_the_drawn_skus"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.2",
+   "point": "the label without a drawn SKU",
+   "file": "fit.py",
+   "tests": [
+    "test_without_a_drawn_sku_the_elasticity_has_no_envelope_and_says_so"
+   ],
+   "red": [
+    "test_without_a_drawn_sku_the_elasticity_has_no_envelope_and_says_so"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.3",
+   "point": "a level's three parts read expected demand",
+   "file": "fit.py",
+   "tests": [
+    "test_under_zero_inflation_the_level_envelope_is_that_of_expected_demand"
+   ],
+   "red": [
+    "test_under_zero_inflation_the_level_envelope_is_that_of_expected_demand"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.3",
+   "point": "a level's part 2 is the fit that keeps suspect days",
+   "file": "fit.py",
+   "tests": [
+    "test_each_of_the_other_two_fits_can_be_the_end_of_the_level_envelope"
+   ],
+   "red": [
+    "test_each_of_the_other_two_fits_can_be_the_end_of_the_level_envelope"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.3",
+   "point": "a level's part 3 is the unpooled fit",
+   "file": "fit.py",
+   "tests": [
+    "test_each_of_the_other_two_fits_can_be_the_end_of_the_level_envelope"
+   ],
+   "red": [
+    "test_each_of_the_other_two_fits_can_be_the_end_of_the_level_envelope"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.3",
+   "point": "at the middle of the dev window",
+   "file": "fit.py",
+   "tests": [
+    "test_the_level_envelope_can_be_recomputed_from_the_three_fits"
+   ],
+   "red": [
+    "test_the_level_envelope_can_be_recomputed_from_the_three_fits"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.7",
+   "point": "the second and the unpooled fit go to the last dev day",
+   "file": "fit.py",
+   "tests": [
+    "test_days_listed_suspect_and_set_aside_add_up"
+   ],
+   "red": [
+    "test_days_listed_suspect_and_set_aside_add_up"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.7",
+   "point": "the unpooled fit drops suspect days",
+   "file": "fit.py",
+   "tests": [
+    "test_days_listed_suspect_and_set_aside_add_up"
+   ],
+   "red": [
+    "test_days_listed_suspect_and_set_aside_add_up"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E4.7",
+   "point": "the second fit keeps them",
+   "file": "fit.py",
+   "tests": [
+    "test_days_listed_suspect_and_set_aside_add_up"
+   ],
+   "red": [
+    "test_days_listed_suspect_and_set_aside_add_up"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E5.2",
+   "point": "0.50 to 1.20 of the reference price",
+   "file": "rules.py",
+   "tests": [
+    "test_only_prices_from_050_to_120_of_the_reference_enter_a_fit",
+    "test_days_listed_suspect_and_set_aside_add_up"
+   ],
+   "red": [
+    "test_days_listed_suspect_and_set_aside_add_up",
+    "test_only_prices_from_050_to_120_of_the_reference_enter_a_fit"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E5.2",
+   "point": "a fit leaves the other days out",
+   "file": "fit.py",
+   "tests": [
+    "test_days_listed_suspect_and_set_aside_add_up",
+    "test_the_score_is_the_mean_log_probability_of_the_holdout_days_that_count"
+   ],
+   "red": [
+    "test_days_listed_suspect_and_set_aside_add_up",
+    "test_the_score_is_the_mean_log_probability_of_the_holdout_days_that_count"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E5.2",
+   "point": "no cap in the fit",
+   "file": "model.py",
+   "tests": [
+    "test_the_price_response_has_no_cap_and_the_level_follows_the_reference_price"
+   ],
+   "red": [
+    "test_the_price_response_has_no_cap_and_the_level_follows_the_reference_price"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E5.2",
+   "point": "mean sales come before days are set aside",
+   "file": "fit.py",
+   "tests": [
+    "test_mean_sales_and_suspect_runs_come_before_days_are_set_aside_for_their_price"
+   ],
+   "red": [
+    "test_mean_sales_and_suspect_runs_come_before_days_are_set_aside_for_their_price"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E5.2",
+   "point": "suspect runs come before days are set aside",
+   "file": "fit.py",
+   "tests": [
+    "test_mean_sales_and_suspect_runs_come_before_days_are_set_aside_for_their_price"
+   ],
+   "red": [
+    "test_mean_sales_and_suspect_runs_come_before_days_are_set_aside_for_their_price"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E5.2",
+   "point": "the days removed, by item",
+   "file": "fit.py",
+   "tests": [
+    "test_days_listed_suspect_and_set_aside_add_up"
+   ],
+   "red": [
+    "test_days_listed_suspect_and_set_aside_add_up"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E5.2",
+   "point": "the days with a fitted lift above 8, by item",
+   "file": "fit.py",
+   "tests": [
+    "test_deep_discounts_are_compared_with_the_cap_in_two_ranges"
+   ],
+   "red": [
+    "test_deep_discounts_are_compared_with_the_cap_in_two_ranges"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E5.2",
+   "point": "those days and their SKUs by source",
+   "file": "fit.py",
+   "tests": [
+    "test_lifts_above_the_cap_are_counted_by_source"
+   ],
+   "red": [
+    "test_lifts_above_the_cap_are_counted_by_source"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E5.3",
+   "point": "P19 and P20 from the train windows",
+   "file": "fit.py",
+   "tests": [
+    "test_mean_sales_and_price_bounds_use_the_train_windows_only",
+    "test_the_reads_follow_the_leakage_rules"
+   ],
+   "red": [
+    "test_mean_sales_and_price_bounds_use_the_train_windows_only",
+    "test_the_reads_follow_the_leakage_rules"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E5.3",
+   "point": "P22 from the train windows",
+   "file": "fit.py",
+   "tests": [
+    "test_mean_sales_and_price_bounds_use_the_train_windows_only",
+    "test_the_reads_follow_the_leakage_rules"
+   ],
+   "red": [
+    "test_mean_sales_and_price_bounds_use_the_train_windows_only",
+    "test_the_reads_follow_the_leakage_rules"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E5.3",
+   "point": "P22 from the train-and-dev stores",
+   "file": "fit.py",
+   "tests": [
+    "test_mean_sales_and_price_bounds_use_the_train_windows_only",
+    "test_the_reads_follow_the_leakage_rules"
+   ],
+   "red": [
+    "test_mean_sales_and_price_bounds_use_the_train_windows_only",
+    "test_the_reads_follow_the_leakage_rules"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E5.5",
+   "point": "the holdout keeps the price rule",
+   "file": "fit.py",
+   "tests": [
+    "test_the_score_is_the_mean_log_probability_of_the_holdout_days_that_count"
+   ],
+   "red": [
+    "test_the_score_is_the_mean_log_probability_of_the_holdout_days_that_count"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E6.1",
+   "point": "a ratio is in hundredths, a half up",
+   "file": "rules.py",
+   "tests": [
+    "test_a_relative_price_is_in_whole_hundredths_a_half_up"
+   ],
+   "red": [
+    "test_a_relative_price_is_in_whole_hundredths_a_half_up"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E6.1",
+   "point": "a level at a bound is allowed",
+   "file": "rules.py",
+   "tests": [
+    "test_allowed_levels_are_the_grid_inside_the_bounds_and_list"
+   ],
+   "red": [
+    "test_allowed_levels_are_the_grid_inside_the_bounds_and_list"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E6.1",
+   "point": "list is always allowed",
+   "file": "rules.py",
+   "tests": [
+    "test_allowed_levels_are_the_grid_inside_the_bounds_and_list"
+   ],
+   "red": [
+    "test_allowed_levels_are_the_grid_inside_the_bounds_and_list"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E6.1",
+   "point": "the items at or beyond a bound",
+   "file": "fit.py",
+   "tests": [
+    "test_mean_sales_and_price_bounds_use_the_train_windows_only"
+   ],
+   "red": [
+    "test_mean_sales_and_price_bounds_use_the_train_windows_only"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E6.1",
+   "point": "the share of lasting changes at a level",
+   "file": "fit.py",
+   "tests": [
+    "test_how_much_of_each_allowed_level_rests_on_lasting_changes"
+   ],
+   "red": [
+    "test_how_much_of_each_allowed_level_rests_on_lasting_changes"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E6.1",
+   "point": "the perishable SKUs without a level below list",
+   "file": "fit.py",
+   "tests": [
+    "test_a_perishable_sku_has_no_markdown_if_its_department_allows_no_level_below_list"
+   ],
+   "red": [
+    "test_a_perishable_sku_has_no_markdown_if_its_department_allows_no_level_below_list"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E6.1, E6.5",
+   "point": "the question above half of them",
+   "file": "fit.py",
+   "tests": [
+    "test_what_hari_is_asked_and_from_which_share_on"
+   ],
+   "red": [
+    "test_what_hari_is_asked_and_from_which_share_on"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E6.2, E6.3",
+   "point": "one day in a hundred lies at or beyond a bound",
+   "file": "rules.py",
+   "tests": [
+    "test_price_bounds_are_charged_ratios_with_one_day_in_a_hundred_beyond"
+   ],
+   "red": [
+    "test_price_bounds_are_charged_ratios_with_one_day_in_a_hundred_beyond"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E7.1",
+   "point": "the test stores' fit holds beta_tilde",
+   "file": "fit.py",
+   "tests": [
+    "test_the_test_stores_fit_holds_each_items_elasticity_and_drops_suspect_days"
+   ],
+   "red": [
+    "test_the_test_stores_fit_holds_each_items_elasticity_and_drops_suspect_days"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E7.1",
+   "point": "it estimates no elasticity",
+   "file": "fit.py",
+   "tests": [
+    "test_the_test_stores_fit_holds_each_items_elasticity_and_drops_suspect_days"
+   ],
+   "red": [
+    "test_the_test_stores_fit_holds_each_items_elasticity_and_drops_suspect_days"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E7.1",
+   "point": "it drops suspect days",
+   "file": "fit.py",
+   "tests": [
+    "test_the_test_stores_fit_holds_each_items_elasticity_and_drops_suspect_days"
+   ],
+   "red": [
+    "test_the_test_stores_fit_holds_each_items_elasticity_and_drops_suspect_days"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E7.2 to E7.5",
+   "point": "the question above 5% of the train-and-dev item-stores",
+   "file": "fit.py",
+   "tests": [
+    "test_what_hari_is_asked_and_from_which_share_on"
+   ],
+   "red": [
+    "test_what_hari_is_asked_and_from_which_share_on"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E7.2 to E7.5",
+   "point": "that question is not about the test stores' count",
+   "file": "fit.py",
+   "tests": [
+    "test_only_the_train_and_dev_stores_count_can_ask_the_dispersion_question"
+   ],
+   "red": [
+    "test_only_the_train_and_dev_stores_count_can_ask_the_dispersion_question"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E7.2",
+   "point": "floored item-stores are scored at the floor too",
+   "file": "fit.py",
+   "tests": [
+    "test_a_floored_item_store_is_scored_at_the_floor_and_at_its_estimate"
+   ],
+   "red": [
+    "test_a_floored_item_store_is_scored_at_the_floor_and_at_its_estimate"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 2929",
+   "point": "a world's k is at most 1,000,000",
+   "file": "fit.py",
+   "tests": [
+    "test_the_dispersion_a_world_gets_is_held_between_the_floor_and_the_ceiling"
+   ],
+   "red": [
+    "test_the_dispersion_a_world_gets_is_held_between_the_floor_and_the_ceiling"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 2929",
+   "point": "a world's k is at least 0.01",
+   "file": "fit.py",
+   "tests": [
+    "test_the_dispersion_a_world_gets_is_held_between_the_floor_and_the_ceiling"
+   ],
+   "red": [
+    "test_the_dispersion_a_world_gets_is_held_between_the_floor_and_the_ceiling"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 2929",
+   "point": "the item-stores at the ceiling are counted",
+   "file": "fit.py",
+   "tests": [
+    "test_the_dispersion_a_world_gets_is_held_between_the_floor_and_the_ceiling"
+   ],
+   "red": [
+    "test_the_dispersion_a_world_gets_is_held_between_the_floor_and_the_ceiling"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 2929",
+   "point": "that count triggers nothing",
+   "file": "fit.py",
+   "tests": [
+    "test_what_hari_is_asked_and_from_which_share_on"
+   ],
+   "red": [
+    "test_what_hari_is_asked_and_from_which_share_on"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E8.1",
+   "point": "a run-up is the three days before",
+   "file": "model.py",
+   "tests": [
+    "test_an_event_has_a_column_for_its_day_and_with_leads_one_for_its_run_up"
+   ],
+   "red": [
+    "test_an_event_has_a_column_for_its_day_and_with_leads_one_for_its_run_up"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E8.1",
+   "point": "an event after the last day keeps its run-up",
+   "file": "fit.py",
+   "tests": [
+    "test_an_event_after_the_last_day_has_its_run_up_and_a_column_on_no_fitted_day_is_named"
+   ],
+   "red": [
+    "test_an_event_after_the_last_day_has_its_run_up_and_a_column_on_no_fitted_day_is_named"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E8.1",
+   "point": "a type counts once a day",
+   "file": "model.py",
+   "tests": [
+    "test_an_event_has_a_column_for_its_day_and_with_leads_one_for_its_run_up"
+   ],
+   "red": [
+    "test_an_event_has_a_column_for_its_day_and_with_leads_one_for_its_run_up"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E8.1",
+   "point": "a column on no fitted day is no parameter",
+   "file": "model.py",
+   "tests": [
+    "test_an_event_on_no_fitted_day_has_no_effect_and_is_not_a_parameter"
+   ],
+   "red": [
+    "test_an_event_on_no_fitted_day_has_no_effect_and_is_not_a_parameter"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E8.1",
+   "point": "a column on no fitted day is named",
+   "file": "fit.py",
+   "tests": [
+    "test_an_event_after_the_last_day_has_its_run_up_and_a_column_on_no_fitted_day_is_named"
+   ],
+   "red": [
+    "test_an_event_after_the_last_day_has_its_run_up_and_a_column_on_no_fitted_day_is_named"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E8.1",
+   "point": "one fitted day is enough for a column",
+   "file": "model.py",
+   "tests": [
+    "test_an_event_on_no_fitted_day_has_no_effect_and_is_not_a_parameter"
+   ],
+   "red": [
+    "test_an_event_on_no_fitted_day_has_no_effect_and_is_not_a_parameter"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E8.2",
+   "point": "within 0.001 nats of the best",
+   "file": "fit.py",
+   "tests": [
+    "test_tie_rule"
+   ],
+   "red": [
+    "test_tie_rule"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E8.2",
+   "point": "then the higher score",
+   "file": "fit.py",
+   "tests": [
+    "test_tie_rule"
+   ],
+   "red": [
+    "test_tie_rule"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E9.1",
+   "point": "ranked by h(shelf, item_id)",
+   "file": "rules.py",
+   "tests": [
+    "test_fifty_items_split_fifteen_fifteen_twenty_by_hash_rank"
+   ],
+   "red": [
+    "test_fifty_items_split_fifteen_fifteen_twenty_by_hash_rank"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E9.1",
+   "point": "half a place is rounded up",
+   "file": "rules.py",
+   "tests": [
+    "test_a_half_place_rounds_up"
+   ],
+   "red": [
+    "test_a_half_place_rounds_up"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E10.1",
+   "point": "list is no corner",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_corners_and_gains_are_counted_by_source"
+   ],
+   "red": [
+    "test_corners_and_gains_are_counted_by_source"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E10.1",
+   "point": "the spread of a world's mean draw",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_the_draws_spread_is_set_beside_the_departments_standard_error"
+   ],
+   "red": [
+    "test_the_draws_spread_is_set_beside_the_departments_standard_error"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E10.1",
+   "point": "that spread is over the train worlds",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_the_draws_spread_is_set_beside_the_departments_standard_error"
+   ],
+   "red": [
+    "test_the_draws_spread_is_set_beside_the_departments_standard_error"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E10.1",
+   "point": "nominal train and dev worlds only",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_only_nominal_train_and_dev_worlds_of_this_parameter_file_are_read"
+   ],
+   "red": [
+    "test_only_nominal_train_and_dev_worlds_of_this_parameter_file_are_read"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E10.1",
+   "point": "no world is given twice",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_a_world_given_twice_is_refused"
+   ],
+   "red": [
+    "test_a_world_given_twice_is_refused"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E10.1",
+   "point": "more than a tenth of corners is too many",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_only_more_than_a_tenth_of_corners_is_too_many"
+   ],
+   "red": [
+    "test_only_more_than_a_tenth_of_corners_is_too_many"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E10.1",
+   "point": "a department's standard error is relative to beta_d",
+   "file": "fit.py",
+   "tests": [
+    "test_the_files_have_the_documented_form"
+   ],
+   "red": [
+    "test_the_files_have_the_documented_form"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E10.1",
+   "point": "estimates with the wrong sign are counted",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_wrong_signs_and_worlds_are_counted"
+   ],
+   "red": [
+    "test_wrong_signs_and_worlds_are_counted"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E11.1",
+   "point": "an unlisted day ends a run",
+   "file": "rules.py",
+   "tests": [
+    "test_an_unlisted_day_ends_a_run"
+   ],
+   "red": [
+    "test_an_unlisted_day_ends_a_run"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E11.1",
+   "point": "in the holdout a run keeps its length",
+   "file": "fit.py",
+   "tests": [
+    "test_the_score_is_the_mean_log_probability_of_the_holdout_days_that_count"
+   ],
+   "red": [
+    "test_the_score_is_the_mean_log_probability_of_the_holdout_days_that_count"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E11.1",
+   "point": "a fit's runs lie within its days",
+   "file": "fit.py",
+   "tests": [
+    "test_the_score_is_the_mean_log_probability_of_the_holdout_days_that_count"
+   ],
+   "red": [
+    "test_the_score_is_the_mean_log_probability_of_the_holdout_days_that_count"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E11.1",
+   "point": "mean sales are those of the fit's days",
+   "file": "fit.py",
+   "tests": [
+    "test_the_score_is_the_mean_log_probability_of_the_holdout_days_that_count"
+   ],
+   "red": [
+    "test_the_score_is_the_mean_log_probability_of_the_holdout_days_that_count"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E11.1",
+   "point": "the item-stores that never sold are counted",
+   "file": "fit.py",
+   "tests": [
+    "test_an_item_store_that_never_sells_is_counted_and_has_no_suspect_day"
+   ],
+   "red": [
+    "test_an_item_store_that_never_sells_is_counted_and_has_no_suspect_day"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E11.2",
+   "point": "28 days or more",
+   "file": "fit.py",
+   "tests": [
+    "test_deep_discounts_are_compared_with_the_cap_in_two_ranges"
+   ],
+   "red": [
+    "test_deep_discounts_are_compared_with_the_cap_in_two_ranges"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E11.2",
+   "point": "two ranges, 0.70 the last of the upper",
+   "file": "fit.py",
+   "tests": [
+    "test_a_deep_discount_is_a_day_that_is_not_suspect_in_one_of_two_ranges"
+   ],
+   "red": [
+    "test_a_deep_discount_is_a_day_that_is_not_suspect_in_one_of_two_ranges"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E11.2",
+   "point": "the largest is given with its days and units",
+   "file": "fit.py",
+   "tests": [
+    "test_deep_discounts_are_compared_with_the_cap_in_two_ranges"
+   ],
+   "red": [
+    "test_deep_discounts_are_compared_with_the_cap_in_two_ranges"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E11.2, D-0329",
+   "point": "those three are one item's and closed",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record"
+   ],
+   "red": [
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E11.2",
+   "point": "units expected at the reference price",
+   "file": "fit.py",
+   "tests": [
+    "test_deep_discounts_are_compared_with_the_cap_in_two_ranges"
+   ],
+   "red": [
+    "test_deep_discounts_are_compared_with_the_cap_in_two_ranges"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E11.2",
+   "point": "no suspect day",
+   "file": "fit.py",
+   "tests": [
+    "test_a_deep_discount_is_a_day_that_is_not_suspect_in_one_of_two_ranges"
+   ],
+   "red": [
+    "test_a_deep_discount_is_a_day_that_is_not_suspect_in_one_of_two_ranges"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E11.2",
+   "point": "the selected one is counted from its selection fit too",
+   "file": "fit.py",
+   "tests": [
+    "test_source_counts_are_given_under_every_specification_and_fit"
+   ],
+   "red": [
+    "test_source_counts_are_given_under_every_specification_and_fit"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E11.2",
+   "point": "under zero inflation the units expected are (1 - pi) times the count's mean",
+   "file": "fit.py",
+   "tests": [
+    "test_the_units_expected_of_a_deep_discount_are_the_fits_mean_at_the_reference_price"
+   ],
+   "red": [
+    "test_the_units_expected_of_a_deep_discount_are_the_fits_mean_at_the_reference_price"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E11.3",
+   "point": "equal volumes in the order of h(sku, item_id)",
+   "file": "m5.py",
+   "tests": [
+    "test_equal_volumes_keep_their_hash_order"
+   ],
+   "red": [
+    "test_equal_volumes_keep_their_hash_order"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E11.4",
+   "point": "Foods is cat_id FOODS",
+   "file": "fit.py",
+   "tests": [
+    "test_items_are_the_protocols"
+   ],
+   "red": [
+    "test_items_are_the_protocols"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E7.6, V6",
+   "point": "no count of a test store in the open record",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_a_test_store_is_in_the_open_record"
+   ],
+   "red": [
+    "test_no_number_of_a_test_store_is_in_the_open_record"
+   ],
+   "caught": true
+  },
+  {
+   "item": "V6",
+   "point": "the open list of reads has no counts",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_a_test_store_is_in_the_open_record"
+   ],
+   "red": [
+    "test_no_number_of_a_test_store_is_in_the_open_record"
+   ],
+   "caught": true
+  },
+  {
+   "item": "V6",
+   "point": "no level of a test store in the open record",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_a_test_store_is_in_the_open_record"
+   ],
+   "red": [
+    "test_no_number_of_a_test_store_is_in_the_open_record"
+   ],
+   "caught": true
+  },
+  {
+   "item": "V6",
+   "point": "a failed fit of the test stores gives no number",
+   "file": "fit.py",
+   "tests": [
+    "test_a_failed_fit_of_the_test_stores_is_reported_without_a_number"
+   ],
+   "red": [
+    "test_a_failed_fit_of_the_test_stores_is_reported_without_a_number"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0307",
+   "point": "the open record counts weak item estimates",
+   "file": "fit.py",
+   "tests": [
+    "test_no_value_of_an_item_and_no_table_by_item_is_in_the_open_record"
+   ],
+   "red": [
+    "test_no_value_of_an_item_and_no_table_by_item_is_in_the_open_record"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0307",
+   "point": "the report by SKU is under blobs/",
+   "file": "fit.py",
+   "tests": [
+    "test_no_value_of_an_item_and_no_table_by_item_is_in_the_open_record"
+   ],
+   "red": [
+    "test_no_value_of_an_item_and_no_table_by_item_is_in_the_open_record"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0307",
+   "point": "nothing of the fit is printed",
+   "file": "fit.py",
+   "tests": [
+    "test_nothing_of_the_fit_is_printed"
+   ],
+   "red": [
+    "test_nothing_of_the_fit_is_printed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0307",
+   "point": "a refused row of sales is reported without its item",
+   "file": "m5.py",
+   "tests": [
+    "test_a_refused_row_of_sales_is_reported_without_its_item_or_a_value"
+   ],
+   "red": [
+    "test_a_refused_row_of_sales_is_reported_without_its_item_or_a_value"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0307",
+   "point": "a refused price is reported without its value",
+   "file": "m5.py",
+   "tests": [
+    "test_a_refused_price_is_reported_without_its_item_or_its_value"
+   ],
+   "red": [
+    "test_a_refused_price_is_reported_without_its_item_or_its_value"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "four items are too few",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record",
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_what_is_published_of_a_group",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only",
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record",
+    "test_what_is_published_of_a_group"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "five items are enough",
+   "file": "fit.py",
+   "tests": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_what_is_published_of_a_group"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_what_is_published_of_a_group"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "one item is too few",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record",
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_what_is_published_of_a_group",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only",
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record",
+    "test_what_is_published_of_a_group"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "a table that adds up to a printed total shows no group beside a small one",
+   "file": "fit.py",
+   "tests": [
+    "test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_one",
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "red": [
+    "test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_one",
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "a table by department adds up as one by class does",
+   "file": "fit.py",
+   "tests": [
+    "test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_one",
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "red": [
+    "test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_one",
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "with too few SKUs of one drawn source the number over both is left out",
+   "file": "fit.py",
+   "tests": [
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "red": [
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "beside a small department the others do not say how many of their SKUs are drawn",
+   "file": "fit.py",
+   "tests": [
+    "test_what_is_left_out_cannot_be_found_by_subtraction",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "red": [
+    "test_groups_of_fewer_than_five_skus_give_their_count_only",
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "the sources are counted by groups of a class",
+   "file": "fit.py",
+   "tests": [
+    "test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_one"
+   ],
+   "red": [
+    "test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_one"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "only the open part of a record goes to result.json",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record",
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only",
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "the whole record is under blobs/",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record",
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only",
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "no record at all of fewer than five items",
+   "file": "fit.py",
+   "tests": [
+    "test_with_fewer_than_five_items_in_all_there_is_no_record"
+   ],
+   "red": [
+    "test_with_fewer_than_five_items_in_all_there_is_no_record"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "what is said of a department's fit is a group's",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record",
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "so is its line of estimates",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record",
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "and its correlation of levels",
+   "file": "fit.py",
+   "tests": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "the lifts above 8 are counted by groups of a source",
+   "file": "fit.py",
+   "tests": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "a score of floored item-stores is a group's",
+   "file": "fit.py",
+   "tests": [
+    "test_the_score_of_the_floored_item_stores_stays_closed_if_few_items_are_behind_it"
+   ],
+   "red": [
+    "test_the_score_of_the_floored_item_stores_stays_closed_if_few_items_are_behind_it"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "corners are counted by groups of a source",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "red": [
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "a department's drawn SKUs are a group of their own",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "red": [
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 2878, N3",
+   "point": "the list of reads comes from the rows converted",
+   "file": "m5.py",
+   "tests": [
+    "test_a_store_without_a_record_is_not_in_the_list_of_reads"
+   ],
+   "red": [
+    "test_a_store_without_a_record_is_not_in_the_list_of_reads"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 2878, N3",
+   "point": "the item rule converts no price",
+   "file": "fit.py",
+   "tests": [
+    "test_the_reads_follow_the_leakage_rules"
+   ],
+   "red": [
+    "test_the_reads_follow_the_leakage_rules"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6c-gaps 2.4",
+   "point": "every store is named, the reserve store too",
+   "file": "fit.py",
+   "tests": [
+    "test_the_parameter_file_names_every_store_and_the_calendar_it_was_fitted_with"
+   ],
+   "red": [
+    "test_the_parameter_file_names_every_store_and_the_calendar_it_was_fitted_with"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6c-gaps 2.4",
+   "point": "the calendar's hash",
+   "file": "fit.py",
+   "tests": [
+    "test_the_parameter_file_names_every_store_and_the_calendar_it_was_fitted_with"
+   ],
+   "red": [
+    "test_the_parameter_file_names_every_store_and_the_calendar_it_was_fitted_with"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6c-gaps 2.4",
+   "point": "the test stores' file names its parameter file",
+   "file": "fit.py",
+   "tests": [
+    "test_the_test_stores_file_names_the_parameter_file_it_belongs_to"
+   ],
+   "red": [
+    "test_the_test_stores_file_names_the_parameter_file_it_belongs_to"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 3068",
+   "point": "the texts behind the operating rows are not named as the fit's",
+   "file": "fit.py",
+   "tests": [
+    "test_what_the_operating_parameters_rest_on_has_a_key_of_its_own"
+   ],
+   "red": [
+    "test_what_the_operating_parameters_rest_on_has_a_key_of_its_own"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 2888",
+   "point": "the same files give the same bytes",
+   "file": "fit.py",
+   "tests": [
+    "test_the_same_files_give_the_same_bytes"
+   ],
+   "red": [
+    "test_the_same_files_give_the_same_bytes"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6d",
+   "point": "a file fitted to M5 is labelled fitted-M5",
+   "file": "fit.py",
+   "tests": [
+    "test_a_file_fitted_to_m5_says_so_and_does_not_take_the_raw_files_label"
+   ],
+   "red": [
+    "test_a_file_fitted_to_m5_says_so_and_does_not_take_the_raw_files_label"
+   ],
+   "caught": true
+  },
+  {
+   "item": "lab-calibration",
+   "point": "the holdout's interval coverage comes from the PIT",
+   "file": "fit.py",
+   "tests": [
+    "test_holdout_checks_are_those_of_the_predicted_distribution"
+   ],
+   "red": [
+    "test_holdout_checks_are_those_of_the_predicted_distribution"
+   ],
+   "caught": true
+  },
+  {
+   "item": "lab-calibration",
+   "point": "a residual is divided by the model's own standard deviation",
+   "file": "fit.py",
+   "tests": [
+    "test_holdout_checks_are_those_of_the_predicted_distribution"
+   ],
+   "red": [
+    "test_holdout_checks_are_those_of_the_predicted_distribution"
+   ],
+   "caught": true
+  },
+  {
+   "item": "lab-calibration",
+   "point": "the residuals' correlation is taken within an item-store",
+   "file": "fit.py",
+   "tests": [
+    "test_holdout_checks_are_those_of_the_predicted_distribution"
+   ],
+   "red": [
+    "test_holdout_checks_are_those_of_the_predicted_distribution"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 2770",
+   "point": "simulated files are refused as M5's",
+   "file": "m5.py",
+   "tests": [
+    "test_each_simulated_file_is_refused_on_its_own"
+   ],
+   "red": [
+    "test_each_simulated_file_is_refused_on_its_own"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0151",
+   "point": "the data folder has no default",
+   "file": "fit.py",
+   "tests": [
+    "test_the_data_folder_is_an_argument_without_a_default"
+   ],
+   "red": [
+    "test_the_data_folder_is_an_argument_without_a_default"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0312",
+   "point": "a fit can be started from other values",
+   "file": "model.py",
+   "tests": [
+    "test_a_zero_inflated_fit_of_slow_sellers_ends_at_the_same_place_from_any_start"
+   ],
+   "red": [
+    "test_a_zero_inflated_fit_of_slow_sellers_ends_at_the_same_place_from_any_start"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0312",
+   "point": "a recovery run starts its fits from the true values too",
+   "file": "recovery.py",
+   "tests": [
+    "test_a_fit_that_starts_from_the_true_values_ends_no_higher_and_would_show_if_it_did"
+   ],
+   "red": [
+    "test_a_fit_that_starts_from_the_true_values_ends_no_higher_and_would_show_if_it_did"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0145",
+   "point": "a DATA row's file is one that the ledger has registered",
+   "file": "../../scripts/check_param_file.py",
+   "tests": [
+    "test_a_data_row_whose_file_is_not_registered_or_has_changed_does_not_pass"
+   ],
+   "red": [
+    "test_a_data_row_whose_file_is_not_registered_or_has_changed_does_not_pass"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0145",
+   "point": "and that has not changed since",
+   "file": "../../scripts/check_param_file.py",
+   "tests": [
+    "test_a_data_row_whose_file_is_not_registered_or_has_changed_does_not_pass"
+   ],
+   "red": [
+    "test_a_data_row_whose_file_is_not_registered_or_has_changed_does_not_pass"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0145",
+   "point": "the ledger's last record of a file counts",
+   "file": "../../scripts/check_param_file.py",
+   "tests": [
+    "test_the_ledgers_last_record_of_a_file_counts"
+   ],
+   "red": [
+    "test_the_ledgers_last_record_of_a_file_counts"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6c round 1",
+   "point": "nothing on real data runs with an old copy of the simulator",
+   "file": "fit.py",
+   "tests": [
+    "test_nothing_runs_on_real_data_if_the_installed_simulator_is_not_the_one_in_src"
+   ],
+   "red": [
+    "test_nothing_runs_on_real_data_if_the_installed_simulator_is_not_the_one_in_src"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6c round 1",
+   "point": "the fit asks before it reads",
+   "file": "fit.py",
+   "tests": [
+    "test_nothing_runs_on_real_data_if_the_installed_simulator_is_not_the_one_in_src"
+   ],
+   "red": [
+    "test_nothing_runs_on_real_data_if_the_installed_simulator_is_not_the_one_in_src"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6c round 1",
+   "point": "the check of the worlds asks too",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_nothing_runs_on_real_data_if_the_installed_simulator_is_not_the_one_in_src"
+   ],
+   "red": [
+    "test_nothing_runs_on_real_data_if_the_installed_simulator_is_not_the_one_in_src"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6c round 1",
+   "point": "the record names the files that differ",
+   "file": "fit.py",
+   "tests": [
+    "test_nothing_runs_on_real_data_if_the_installed_simulator_is_not_the_one_in_src"
+   ],
+   "red": [
+    "test_nothing_runs_on_real_data_if_the_installed_simulator_is_not_the_one_in_src"
+   ],
+   "caught": true
+  },
+  {
+   "item": "protocol 3.4",
+   "point": "one unit makes a day with sales",
+   "file": "fit.py",
+   "tests": [
+    "test_one_unit_on_a_tenth_of_the_item_store_days_is_enough_and_less_is_not"
+   ],
+   "red": [
+    "test_one_unit_on_a_tenth_of_the_item_store_days_is_enough_and_less_is_not"
+   ],
+   "caught": true
+  }
+ ]
+}

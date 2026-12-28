@@ -1,0 +1,19 @@
+kind  set        row       gap   half-width | all departments: gap half-width | equal weight: gap half-width
+nb    20279001  FOODS_1  0.059 0.056 not settled      | 0.045 0.058 not settled      | 0.071 0.060 not settled
+nb    20279001  FOODS_2  0.055 0.063 not settled      |                              | 0.058 0.060 not settled
+nb    20279001  FOODS_3  0.098 0.106 not settled      |                              | 0.034 0.052 within the limit
+nb    20279002  FOODS_1  0.030 0.070 within the limit | 0.017 0.043 within the limit | 0.036 0.063 within the limit
+nb    20279002  FOODS_2  0.037 0.063 within the limit |                              | 0.042 0.057 within the limit
+nb    20279002  FOODS_3  0.027 0.075 not settled      |                              | 0.023 0.062 within the limit
+zinb  20279301  FOODS_1  0.081 0.104 not settled      | 0.019 0.054 within the limit | 0.064 0.083 not settled
+zinb  20279301  FOODS_2  0.049 0.077 not settled      |                              | 0.054 0.075 not settled
+zinb  20279301  FOODS_3  0.019 0.086 not settled      |                              | 0.025 0.071 within the limit
+zinb  20279302  FOODS_1  0.040 0.082 not settled      | 0.020 0.043 within the limit | 0.042 0.075 not settled
+zinb  20279302  FOODS_2  0.042 0.086 not settled      |                              | 0.019 0.069 within the limit
+zinb  20279302  FOODS_3  0.077 0.080 not settled      |                              | 0.033 0.074 not settled
+edges 20279601  FOODS_1  0.017 0.079 within the limit | 0.014 0.041 within the limit | 0.030 0.062 within the limit
+edges 20279601  FOODS_2  0.034 0.068 not settled      |                              | 0.031 0.057 within the limit
+edges 20279601  FOODS_3  0.049 0.068 not settled      |                              | 0.036 0.073 not settled
+edges 20279602  FOODS_1  0.035 0.070 not settled      | 0.024 0.040 within the limit | 0.049 0.075 not settled
+edges 20279602  FOODS_2  0.031 0.060 within the limit |                              | 0.035 0.060 within the limit
+edges 20279602  FOODS_3  0.040 0.065 not settled      |                              | 0.055 0.067 not settled
