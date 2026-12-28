@@ -13,7 +13,7 @@ import json
 
 import pytest
 import simkit as K
-from labkit import Lab, rid
+from labkit import Lab, rid, zeros
 from test_arm_process import ROOT, lines
 
 T = 30  # so an outage begins with the fourth transport fallback: 10.4's limit is a tenth of the days
@@ -159,6 +159,28 @@ def test_a_log_counts_as_lost_from_the_day_that_the_note_gives(lab, outage):
     assert run.result["calls_from_file"] == 7
 
 
+#            what a loss of power left of the outage's 16 lines  lost from day  the orders that stand  lines from file
+POWER_LOSS = {"day 5 is gone": (lambda log: [*log[:7], *log[8:]], 5, "11001", 7),
+              "zeros for days 5 and 6": (lambda log: [zeros(log, 7, 8)], 5, "11001", 7),
+              "day 4 is gone, after a transport fallback": (lambda log: [*log[:6], *log[7:]], 4, "110", 4)}
+
+
+@pytest.mark.parametrize("what", POWER_LOSS)
+def test_what_stands_behind_the_day_from_which_a_log_is_lost_does_not_matter(lab, outage, what):
+    """7.1: "A file that counts as lost from some day on, and not before it". After a loss of power a later line can be there without an
+    earlier one, or zeros in the place of some (event 4416). The log is then what stands before that day, so "the first of the last
+    transport fallbacks" (10.4) is looked for there: day 3's is asked anew if the reply of day 4 is lost."""
+    damage, day, orders, carried = POWER_LOSS[what]
+    log, result = outage
+    result = {k: v for k, v in result.items() if k != "infrastructure_failure"}
+    lab.broke(1, "".join(damage(log)), result, code=None)
+    lab.notes_the_end_of(1, result, files=f"lost:{day}," + lab.hashes(1, LOG))
+    run = lab.plays(2)
+    assert run.exit == 0, run.said
+    assert (lab.orders(2), len(run.asked)) == (orders + "2" * (T - len(orders)), T - len(orders))
+    assert run.result["calls_from_file"] == carried
+
+
 def test_transport_fallbacks_from_the_first_day_on_are_all_asked_anew(lab):
     """10.4: the calls "are new from the first of the last transport fallbacks", and here that is day 0. So no day is from file."""
     first = lab.plays(1, "ffk")
@@ -237,17 +259,17 @@ def test_the_runner_stops_at_a_prompt_that_is_not_the_logged_one(lab, outage):
     assert run.exit and (run.episodes, run.asked) == ([], [])
 
 
-@pytest.mark.parametrize("what", ["changed", "a day missing"])
+@pytest.mark.parametrize("what", ["changed", "a day missing", "a day missing before the one from which it is lost"])
 def test_a_log_that_is_not_what_the_first_attempt_left_is_refused(lab, outage, what):
     """10.4: the runner "stops" if the sha256 is not the one in the ledger, and "a day that is missing before one that is on file, is not
-    what a failure of the machine leaves behind"."""
+    what a failure of the machine leaves behind". A log can count as lost from day 5 on "and not before it" (7.1)."""
     log, result = outage
     lab.broke(1, "".join(log if what == "changed" else [*log[:3], *log[4:]]), result)
     if what == "changed":
         one, nine = '\\"order\\": 1', '\\"order\\": 9'
         assert one in log[0]
         (lab.folder(1) / LOG).write_text("".join(log).replace(one, nine, 1))
-    lab.notes_the_end_of(1, result)
+    lab.notes_the_end_of(1, result, files="lost:5," + lab.hashes(1, LOG) if what.endswith("lost") else "ledger")
     run = lab.plays(2)
     assert run.exit and run.started == 0 and run.episodes is None and run.asked == []
     assert LOG in run.said
