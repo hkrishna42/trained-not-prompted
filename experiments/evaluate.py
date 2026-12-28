@@ -439,8 +439,8 @@ def apart(arm, world, seed, given, secrets, up, log):
                 back = ask(msg)
                 while up and back.keys() in ({"messages"}, {"outcome"}):
                     back = ask(up(back | ({"context": context} if "messages" in back else {})))
-                if back.keys() != keys:
-                    raise RuntimeError(f"the arm's process answers with {sorted(back)}, not {sorted(keys)}")
+                if back.keys() != keys:                          # what it did say is not repeated: git keeps the run's output (D-0307)
+                    raise RuntimeError(f"the arm's process gives another answer than {sorted(keys)}")
                 return back
 
             def act(obs, info):
@@ -452,6 +452,8 @@ def apart(arm, world, seed, given, secrets, up, log):
 
             def end():
                 last, code = answer({"counts", "code"}), {str(f.relative_to(ROOT)): f for f in CHECKED.rglob("*.py")}
+                if not set(last["code"]) <= code.keys():
+                    raise RuntimeError("the arm's process says it loaded a file that is not under experiments/")
                 for name in last["code"]:                        # the modules that the arm loaded, those of make() and act() too
                     check_files(arm, [code[name]])
                     files[name] = sha256(code[name].read_bytes())
