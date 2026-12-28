@@ -9,11 +9,11 @@ only at age S_true - 1. Two breaks take a selling day from a perishable:
   write-off-at-age-S-2    units are written off at age S - 2 (at age 0 when S = 1, as before), a day early.
 Each is an exact text replacement in a copy of the checkout's src/storegym (breaks_t23b.py's helpers: the
 copy refuses an edit whose text does not occur exactly once, and every run checks that storegym imports
-from the copy). The whole of tests/sim runs against each copy and against an unchanged copy (the base),
-with test_qmax.py's xfail markers in force. A break shows T2.3f's test when that test passes on the base
-and fails on the break by assertion (an AssertionError, not a crash). Writes breaks.json and result.json
-into $HARNESS_RUN_DIR (or the folder given as argv[1]), with the commit, the src and tests/sim trees, and
-code_status (git status over the code paths and tests/).
+from the copy). The whole of tests/sim runs against each copy and against an unchanged copy (the base).
+A break shows T2.3f's test when that test passes on the base and fails on the break by assertion (an
+AssertionError, not a crash). Writes breaks.json and result.json into $HARNESS_RUN_DIR (or the folder given as
+argv[1]), with the commit, the src and tests/sim trees, and code_status (git status over the code paths and
+tests/).
 """
 import json
 import os

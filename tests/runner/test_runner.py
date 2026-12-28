@@ -122,8 +122,8 @@ def test_unstocked_sku_days_are_counted_by_class_for_every_arm(tmp_path, arm):
     quantities before the delivery gives the same counts, because a delivery only moves units from on order to on hand.
     Last night's shelf with this morning's pipeline does not: the delivery is then in neither."""
     classes = np.array(["short", "medium", "non_perishable", "short", "medium"])  # P35 to P37: 3 to 7 days, 8 to 21, none
-    # Cases of 1 and at most one case a day leave random's first three shelves empty often. The fourth SKU opens with an
-    # empty shelf and two cases on their way. The fifth opens with nothing, and its demand is about one unit in 50 days.
+    # Cases of 1 and a Q_max of one case leave random's first three shelves empty often. The fourth SKU opens with an empty
+    # shelf and one case on its way. The fifth opens with nothing, and its demand is about one unit in 50 days.
     world = K.make_world(n=5, t=30, family="dev", world_id="dev-runner-2", q_max=1, sku={
         "shelf_life": [3, 10, 0, 5, 9], "case_pack": [1, 1, 1, 12, 12], "lead_time": [2, 2, 2, 8, 1],
         "log_base": [[math.log(m) for m in (3, 3, 3, 0.3, 0.02)]] * (8 + 30)})
