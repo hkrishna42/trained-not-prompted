@@ -385,10 +385,10 @@ def envelope(r: dict) -> list[str]:
            table(("Of", "SKUs", "Up: median", "80th percentile", "Largest", "Down: median", "80th percentile", "Largest"),
                  [*((row(f"Elasticity, {name}", cell(t, "items"), t) for name, t in groups) if given else ()), row("Demand level, over item-stores", r["fit"]["metrics"]["skus"], level)])]
     if given:
-        out += ["Which part sets the width of each SKU:",
+        out += ["Which part sets the width of each SKU (`set_by`):",
                 table(("SKUs", *(f"{side}: {part}" for side in ("Up", "Down") for part in e["set_by"]["up"])), [(name, *(cell(inside(t, "set_by", side), part) for side in ("up", "down") for part in e["set_by"]["up"])) for name, t in groups]),
                 bullets("The ends over the SKUs that rest on their own prices are no corrected envelope. These SKUs are the ones with the better price data, so their ends are narrower by selection. The envelope of protocol 8.2 is the one over all drawn SKUs, and the levels and their labels come from it alone.",
-                        "`set_by` counts which part sets the width of each SKU. It does not say which part sets an end of the envelope, because an end is a median over the SKUs. It is the last table.")]
+                        "`set_by` counts which part sets the width of each SKU. It does not say which part sets an end of the envelope, because an end is a median over the SKUs.")]
         if e["more_than_half_rest_on_the_department"]:
             out.append("> More than half of the SKUs behind the elasticity envelope rest on their department, and their standard errors are probably too small. The envelope may therefore be too narrow, and a level just beyond it may still lie within the data's uncertainty.")
     return out
@@ -401,7 +401,7 @@ def allowed_prices(r: dict) -> list[str]:
     total = lambda key: sum(x[key] for x in markdowns)
     return ["### 6.5 The prices that the simulator allows",
             "A price level is allowed if the department charged it, or went beyond it, on at least 1% of its days (env_spec 6). Prices are shares of the reference price. A lasting change is one that became the reference price.",
-            table(("Department", "Items", "Lowest", "Highest", "Allowed levels", "Items at or beyond the lowest", "The highest", "Days off the reference: lasting changes", "All others"),
+            table(("Department", "Items", "Lowest", "Highest", "Allowed levels", "Items at or beyond the lowest", "Items at or beyond the highest", "Days off the reference: lasting changes", "Days off the reference: all others"),
                   [(d["dept"], d["items"], *(cell(d, m, lambda x: f"{x / 100:.2f}") for m in ("m_lo", "m_hi")), cell(d, "allowed_multipliers", lambda x: ", ".join(f"{m:.2f}" for m in x)),
                     *(cell(inside(d, "items_at_or_beyond"), m) for m in ("m_lo", "m_hi")), *(share(inside(d, "share_off_reference", kind)) for kind in ("lasting", "other"))) for d in rows]),
             *([f"{small} department{'s' * (small > 1)} with one to four items {'are' if small > 1 else 'is'} left out."] if small else []),
@@ -480,15 +480,16 @@ def on_the_worlds(r: dict) -> list[str]:
             "**What the worlds leave out.** The paper says:", f"> {third_sentence(r)}", "The figure on demand levels is for the train and dev worlds only. That of the test stores stays closed (protocol 3.5, L3).",
             "**Corners.** A corner is a SKU in a world whose best allowed price, with stock not limiting, is the lowest or the highest allowed and is not list.",
             table(("Source", "SKUs", "With a corner in some world", "Corners among its SKU-worlds"), [(f"`{s}`", t["items"], having(t, "corner"), share_of_kind(t, "corner")) for s, t in corners.items()]),
-            *([f"{having(mine, 'corner')} of the {mine['items']} `data` SKUs have a corner in some world. Of the `data` SKU-worlds {'**more than 10%** are corners. The lever is then the draw limit of protocol 3.5, by a decision before G2 that Hari approves' if c['too_many_corners'] else 'not more than 10% are corners'}."] if mine else []),
+            *([f"{f'None of the {mine['items']} `data` SKUs has a corner in any world' if having(mine, 'corner') == 'none' else f'{having(mine, 'corner')} of the {mine['items']} `data` SKUs have a corner in some world'}. Of the `data` SKU-worlds {'**more than 10%** are corners. The lever is then the draw limit of protocol 3.5, by a decision before G2 that Hari approves' if c['too_many_corners'] else 'not more than 10% are corners'}."] if mine else []),
             "**Static gain over list** of the best allowed price, with stock not limiting:",
             table(("Source", "SKUs", "With a gain in some world", *QUANTILES), [(f"`{s}`", t["items"], having(t, "gain"), *(quantiles(t if "median" in t else {"says": fit.TOO_FEW}, lambda x: pct(x, 2)))) for s, t in gains.items()]),
             "**The estimates before they were sorted,** with their sign:",
             table(("Shelf life", "SKUs", *QUANTILES, "Above zero"), [(CLASS[k], t["items"], *quantiles(t, dec(2)), cell(t, "wrong_sign")) for k, t in c["beta_tilde"]["by_class"].items()]),
-            f"**Beside what D-0270 assumed,** `s_i` = 0.5 and loadings of 0. A loading is what an item's draw shares with its department. {c['loadings_floored_at_0']} of them were set to 0 because they came out below it:",
+            f"**Beside what D-0270 assumed,** `s_i` = 0.5 and loadings of 0. A loading is what an item's draw shares with its department. One that comes out below 0 is set to 0, as {c['loadings_floored_at_0']} were:",
             table(("Of the SKUs", "SKUs", *QUANTILES), [("`s_i`", c["s"]["items"], *quantiles(c["s"], dec(3))), ("loadings above 0", c["loading"]["items"], *quantiles(c["loading"], dec(3)))]),
             f"**The draws themselves.** The standard deviation, over the {w['train']} train worlds, of the mean log ratio of a department's drawn SKUs:",
-            table(("Department", "Drawn SKUs", "In the draws", "`s_d`"), [(d["dept"], inside(d, "drawn").get("items", NOT_SHOWN), cell(inside(d, "drawn"), "sd_of_mean_log_r", dec(3)), cell(d, "s_d", dec(3))) for d in c["departments"]])]
+            table(("Department", "Drawn SKUs", "In the draws", "`s_d`"), [(d["dept"], inside(d, "drawn").get("items", NOT_SHOWN), cell(inside(d, "drawn"), "sd_of_mean_log_r", dec(3)), cell(d, "s_d", dec(3))) for d in c["departments"]]),
+            "The two come close only where the SKUs rest on their department. Estimates that rest on their own prices err nearly independently, so their mean spreads less."]
 
 
 def closed_places(x, path: str = "") -> list[str]:

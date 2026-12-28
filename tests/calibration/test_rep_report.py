@@ -286,6 +286,7 @@ def test_exactly_half_is_not_more_than_half(home):
     sources = (["data"] * 8 + ["edge_inelastic"] * 7) + (["data"] * 7 + ["edge_elastic"] * 8) + (["data"] * 10 + ["edge_elastic"] * 10)
     text, record = home.write(fit=fitted(sources))
     assert f"{FIRST} 25 of the 50 SKUs" in text and "did not identify" not in text and record["questions_for_hari"]["sources"] is False
+    assert "| all | 50 | 50.0% | no |" in text and "| not perishable | 20 | 50.0% | no |" in text
 
 
 SECOND = ("of the 50 SKUs the data did not identify the own-price elasticity to the stated precision. For them, elasticity is an assumption, at the edge of an assumed margin band or at an imprecise "
@@ -297,6 +298,7 @@ SECOND = ("of the 50 SKUs the data did not identify the own-price elasticity to 
 def test_above_half(home, sources, n):
     text, record = home.write(fit=fitted(sources))
     assert f"For {n} {SECOND}" in text and FIRST not in text and record["questions_for_hari"]["sources"] is True
+    assert f"| all | 50 | {2 * n}.0% | {'**yes**' if n > 25 else 'no'} |" in text and "| not perishable | 20 | 55.0% | **yes** |" in text
 
 
 @pytest.mark.parametrize("sources,on_dept,says", [
@@ -435,7 +437,7 @@ def test_what_is_missing_before_the_check_and_what_stands_there_after_it(home):
     assert "10 of the 30 `data` SKUs have a corner in some world" in after and "not more than 10%" in after and "cannot" not in after
 
 
-@pytest.mark.parametrize("corners,row,answer", [((126, 10, 30), "| `data` | 30 | 10 | 10.0% |", "not more than 10%"), ((127, 10, 30), "| `data` | 30 | 10 | 10.1% |", "**more than 10%**"), ((0, 0, 30), "| `data` | 30 | none | none |", "not more than 10%")])
+@pytest.mark.parametrize("corners,row,answer", [((126, 10, 30), "| `data` | 30 | 10 | 10.0% |", "not more than 10%"), ((127, 10, 30), "| `data` | 30 | 10 | 10.1% |", "**more than 10%**"), ((0, 0, 30), "| `data` | 30 | none | none |", "None of the 30 `data` SKUs has a corner in any world")])
 def test_the_ten_percent_test_of_the_corners(home, corners, row, answer):
     f = fitted(of(30, 4, 9, 5, 2))
     text, _ = home.write(fit=f, **checked(f, corners=corners))
@@ -506,8 +508,19 @@ def test_what_every_report_says(home):
     assert "env_spec 1.3.1 and protocol v1.5.8" in text and "No value of the 48 rows changed" in text
 
 
+@pytest.mark.parametrize("behind,says", [(0.0011, "No other specification lies within 0.001 nats of its score, the highest."),
+                                         (0.0009, "2 specifications lie within 0.001 nats of the highest score, -1.50000, and the rule takes the one of them with the fewest parameters.")])
+def test_how_many_specifications_lie_within_the_margin(home, behind, says):
+    rows = copy.deepcopy(BASE["candidates"])
+    for k, row in enumerate(rows):
+        row["score"] = {0: -1.5, 1: -1.5 - behind}.get(k, -3.0)
+    assert says in home.write(fit=fitted(candidates=rows, selected={k: v for k, v in fit.select(rows).items() if k in ("spec", "score", "parameters")}))[0]
+
+
 def test_the_table_of_parameters_is_the_files(home):
-    table = home.write()[0].split("## 13.")[1]
+    text = home.write()[0]
+    table, n = text.split("## 13.")[1], [sum(x["label"] == label for x in OPERATING["parameters"]) for label in ("DATA", "CITED", "ASSUMPTION")]
+    assert n == [14, 1, 33] and "Of these 48 parameters 14 are fitted here, 1 is cited from the literature, and 33 are assumptions with a range." in text
     rows = [line for line in table.splitlines() if line.startswith("| P")]
     assert len(rows) == 48 and [r.split(" | ")[0][2:] for r in rows] == sorted(x["id"] for x in OPERATING["parameters"])
     for x in OPERATING["parameters"]:
