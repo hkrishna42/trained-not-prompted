@@ -12,7 +12,7 @@ import numpy as np
 from analysis.confirm import above
 
 PAIRED, SCORES = "paired", "three scores"
-FORMS = {"heuristic": (PAIRED, SCORES), "pto": (PAIRED, SCORES), "pac-A": (PAIRED,), "pac-B": (PAIRED,), "ppo": (SCORES,),
+FORMS = {"heuristic": (PAIRED,), "pto": (PAIRED,), "pac-A": (PAIRED,), "pac-B": (PAIRED,), "ppo": (SCORES,),
          "llm-A": (0,), "llm-B": (0,), "llm-C": (0,)}  # 4.2's table: the forms that the threshold of each arm can have
 
 
