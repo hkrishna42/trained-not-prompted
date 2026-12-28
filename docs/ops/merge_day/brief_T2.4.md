@@ -15,6 +15,7 @@ holds, line by line. The acceptance is the task's own (`./h task show T2.4`). Wh
 | T2.4a, T2.6c and T2.3e are closed and on main; one decision freezes fitting code and generator in the words of event 2888, point 7 | the decision. It names the sha256 of `src/storegym`'s world.py, env.py, params.py and assign.py, of `configs/params/operating_t25.json`, `uv.lock`, `scripts/check_param_file.py`, `scripts/worlds.py` and `scripts/draw_secret.py`, both hashes of `analysis/calibration` (`code.tree`, which the runs' records carry, and git's tree ID; event 3606), the runs made again at these hashes (T2.4a's and the generator's own tests), and event 3349 on `s_i` |
 | T2.10a is closed, and its count over 600 simulated sets is made | its review; the run |
 | the raw files are the registered ones | `./h data verify` |
+| nothing that git hides plays in place of our code | the integrity-auditor's look at the checkout and at the run's environment, with the two commands of D-0395, in a ledger note; made again after the run |
 
 ## 2. The run
 
