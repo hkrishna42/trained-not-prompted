@@ -354,21 +354,16 @@ def test_the_verdict_on_each_attempt(lab):
     assert (r["attempts"], r["left_of_30"], r["kept_version"], r["stop"]) == (5, 25, "heuristic, attempt 5", "")
 
 
-def test_no_verdict_while_a_pair_has_no_gap(lab):
-    """Until U1 is in force (event 4184): what the verdict rests on is in the closed file alone, and attempt 0 stays the version kept. Attempt 1 would be kept, and
-    the other, which is attempt 0 once more, refused."""
+def test_the_verdict_stands_on_the_pairs_that_have_a_gap(lab):
+    """4.2: "Pairs with `D` at or below 0 are listed and left out, and 30 becomes the number of pairs left" (U1, event 4767; D-0525). Attempt 2 is attempt 0 once more,
+    and is held against attempt 1."""
     lab.add = {("oracle", None, 2, 5): -250}
-    inputs = lab.whole()
-    assert not one(lab.read("versions", inputs)[0], "loop")["stop"], "attempt 0 needs no threshold"
-    o, closed = lab.read("versions", inputs + lab.attempts(1, 0, first=False, zero=("tune", None)))
-    first, *later = rows(o, "attempts")
-    assert (first["pairs"], first["kept"], first["note"]) == (7, "yes", "") and len(later) == 2
-    for r in later:
-        assert (r["pairs"], r["kept"], r["refused_by"], r["audit"]) == (7, "not judged", "", "") and "event 4184" in r["note"] and not {"m", "c", "mean_e"} & r.keys()
-    r = one(closed, "attempts", arm="heuristic, attempt 1")
-    assert (r["m"], r["c"], r["mean_e"]) == (near("1/28"), pytest.approx(0.010101525, abs=1e-9), near("1/28"))
+    o, _ = lab.read("versions", [*lab.whole(1), *lab.attempts(0, first=False, zero=("tune", None))])
+    assert [(r["pairs"], r["m"], r["c"], r["mean_e"], r["kept"], r["refused_by"], r["audit"]) for r in rows(o, "attempts")] == [
+        (7, "", "", "", "yes", "", ""), (7, "0.035714", "0.010102", "0.035714", "yes", "", ""), (7, "-0.035714", "0.010102", "-0.035714", "no", "c, tail", "")]
+    assert one(o, "pairs_without_a_gap")["pair"] == PAIRS[1]
     r = one(o, "loop")
-    assert r["kept_version"] == "heuristic, attempt 0" and r["stop"].count("no attempt is judged") == 1
+    assert (r["kept_version"], r["stop"]) == ("heuristic, attempt 1", "")
 
 
 def test_attempt_0_in_several_runs(lab):

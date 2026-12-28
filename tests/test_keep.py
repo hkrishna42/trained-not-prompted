@@ -13,9 +13,10 @@ judge(attempt, kept, *, naive, oracle, hindsight, pairs, c) -> dict
   c               the threshold, in a form that 4.2's table has for the arm of these rows. It has no default:
                     0              the prompts, llm-* (9.5)
                     "paired"       2 sd(d_e) / sqrt(n), n the number of pairs: heuristic, pto, pac-A and pac-B
-                    (x, y, z)      2 sqrt(sd(d_e)^2 / n + 2 v), v the sample variance of these three dev scores: of ppo's three pilot
-                                   seeds, or of the three fits of heuristic or pto if their fitting draws. A loop reads them from the
-                                   files of its runs and writes the run IDs beside c
+                    (x, y, z)      2 sqrt(sd(d_e)^2 / n + 2 v), v the sample variance of these three dev scores, of ppo's three pilot
+                                   seeds. A loop reads them from the files of its runs and writes the run IDs beside c. No other arm has
+                                   this form: a classical arm whose fitting is random "has no further term", since what is frozen is the fit
+                                   that was scored (4.2; D-0484, D-0509)
   It returns a dict that json.dumps writes, with at least these keys:
     m             m_i, the mean of the d_e
     c             the threshold, a number
@@ -132,9 +133,9 @@ def test_the_threshold_of_a_paired_comparison(mean, kept):
 
 
 @pytest.mark.parametrize("mean, kept", [(0.1037, True), (0.1036, False), (0.095, False), (0.0186, False)])
-def test_the_threshold_with_the_noise_of_training_or_of_fitting(mean, kept):
-    """4.2: "`2 · sqrt( sd(d_e)² / 30 + 2 σ̂²_train )`, where `σ̂²_train` is the sample variance of the three pilot seeds' dev scores", and
-    the same with "`2 σ̂²_fit`, from three fits of the attempt-0 file". By hand: the scores lie -0.03, -0.01 and 0.04 from their mean, so
+def test_the_threshold_with_the_noise_of_training(mean, kept):
+    """4.2: "`2 · sqrt( sd(d_e)² / 30 + 2 σ̂²_train )`, where `σ̂²_train` is the sample variance of the three pilot seeds' dev scores". By
+    hand: the scores lie -0.03, -0.01 and 0.04 from their mean, so
     their variance is 0.0026 / 2, and c = 2 sqrt(0.0025/29 + 0.0026) = 0.103657. With the variance over 3 it would be 0.0853, and with it
     counted once 0.0745."""
     out = judge(**case(around(mean, 0.05), arm="ppo") | {"c": SCORES})
@@ -163,7 +164,7 @@ def test_a_gain_that_only_reaches_the_threshold_is_not_kept(d, kept):
 @pytest.mark.parametrize("d, e, refused_by", [
     (0.125, TINY, []), (0.125, 0.0, ["tail"]), (0.125, -TINY, ["tail"]), (0.125, around(0, 0.25), ["tail"]), (0.125, around(TINY, 0.25), []),
     (-0.125, 0.5, ["c"]), (-0.125, 0.0, ["c", "tail"]), (0.0, -0.5, ["c", "tail"])])
-@pytest.mark.parametrize("arm, c", [("heuristic", "paired"), ("pto", (0.5, 0.5, 0.5)), ("pac-A", "paired"), ("ppo", (0.5, 0.5, 0.5)), ("llm-A", 0)])
+@pytest.mark.parametrize("arm, c", [("heuristic", "paired"), ("pto", "paired"), ("pac-A", "paired"), ("ppo", (0.5, 0.5, 0.5)), ("llm-A", 0)])
 def test_an_attempt_must_also_gain_before_the_tail(d, e, refused_by, arm, c):
     """4.2: "Attempt `i` is kept only if `m_i > c` and the mean of the `e_e` is above 0. This holds for every arm of the table, the prompts of
     9.5 included." The budgets table gives "the number of attempts that only this second condition refused", so each condition is named.
@@ -400,7 +401,7 @@ def test_what_a_reference_arm_earned_before_the_tail_is_not_asked_for(name):
     assert judge(**x) == want
 
 
-ROWS = {"heuristic": ["paired", SCORES], "pto": ["paired", SCORES], "pac-A": ["paired"], "pac-B": ["paired"], "ppo": [SCORES],
+ROWS = {"heuristic": ["paired"], "pto": ["paired"], "pac-A": ["paired"], "pac-B": ["paired"], "ppo": [SCORES],
         "llm-A": [0], "llm-B": [0], "llm-C": [0]}
 
 
@@ -408,14 +409,16 @@ ROWS = {"heuristic": ["paired", SCORES], "pto": ["paired", SCORES], "pac-A": ["p
 @pytest.mark.parametrize("arm", [*ROWS, "naive", "ppo-ref", "sft-small"])
 def test_an_arm_is_judged_by_its_own_row_of_the_table_and_by_no_other(arm, c):
     """4.2's table, whose rows stand above. ppo with "paired" would leave out the noise of training and keep attempts far too easily; heuristic and
-    pto have the noise of fitting only if their fitting draws, and never 0 (event 3972, B). The last three arms have no row. Attempt 0 has no
-    threshold yet, but a loop that passes the wrong form learns it there."""
+    pto have the paired form only, also if their fitting draws ("It has no further term"), since three scores would raise the bar for the arms
+    that ppo is compared with, and never 0 (event 3972, B). The refusal of three scores for them names c, the arm and the form that 4.2 has. The
+    last three arms have no row. Attempt 0 has no threshold yet, but a loop that passes the wrong form learns it there."""
     x = case([0.125] * 30, 0.125, arm=arm) | {"c": c}
     for kept in (x["kept"], None):
         if c in ROWS.get(arm, []):
             assert judge(**x | {"kept": kept})["kept"] is True
         else:
-            with pytest.raises(ValueError, match=arm):
+            said = rf"(?=.*\bc\b)(?=.*{arm})(?=.*paired)" if arm in ("heuristic", "pto") and c == SCORES else arm
+            with pytest.raises(ValueError, match=said):
                 judge(**x | {"kept": kept})
 
 
@@ -435,7 +438,7 @@ def test_an_attempt_of_ppo_was_trained_with_seed_0(seed):
 def test_only_the_three_forms_of_the_threshold_are_taken(c):
     """4.2's table has three. A threshold that somebody typed is not one of them."""
     with pytest.raises(ValueError, match=r"\bc\b"):
-        judge(**case([0.125] * 30) | {"c": c})
+        judge(**case([0.125] * 30, arm="ppo" if isinstance(c, tuple) else "heuristic") | {"c": c})
 
 
 @pytest.mark.parametrize("c", [0.02, -0.02])
@@ -464,11 +467,11 @@ def test_the_threshold_has_no_default():
         judge(**x)
 
 
-@pytest.mark.parametrize("c", ["paired", (0.4, 0.5, 0.6)])
-def test_a_single_pair_has_no_standard_deviation(c):
+@pytest.mark.parametrize("arm, c", [("heuristic", "paired"), ("ppo", (0.4, 0.5, 0.6))])
+def test_a_single_pair_has_no_standard_deviation(arm, c):
     """4.2: it "divides by `n - 1`"."""
     with pytest.raises(ValueError, match="pair"):
-        judge(**case([0.125]) | {"c": c})
+        judge(**case([0.125], arm=arm) | {"c": c})
 
 
 # ------------------------------------------------------------------ properties

@@ -41,7 +41,6 @@ SAYS = {
     "crashes": "three attempts in a row crashed for the same reason, by what their files show; a person reads whether it was one error (4.2)",
     "three": "three attempts in a row crashed, and their files show it differently; a person reads the messages, since one cause can show in two ways (4.2)",
     "audit": "4.2 asks for an audit of {}, and the loop waits until it has closed",
-    "unsigned": "no attempt is judged while a pair of the evaluator has a D of 0 or less, until U1 of T2.9c is in force (event 4184)",
     "blocks": "a ratio to a noisy first block can read above 1 without any drift, and most for slow items",  # P7
     "still": "did not change the oracle's behaviour on dev worlds",  # 8.9
     "empty": "the mean price moved only through the SKU-days that open with nothing on hand, on which a price has no effect (8.6)"}
@@ -231,21 +230,18 @@ def versions(page, f, log, constructed):
     as_one_run = {name: [r | {"run_id": runs[0].id} for r in rows[name]] for name, runs in tried.items() if name in rows}  # attempt 0 may have several runs
     kept, crashes, waits = None, [], []
     for name, runs in tried.items():
-        row, unsigned = {"on": DEV, "arm": name, "run": ", ".join(run.id for run in runs)}, False
+        row = {"on": DEV, "arm": name, "run": ", ".join(run.id for run in runs)}
         if name in rows:
             v = by_the_rule(keep.judge, as_one_run[name], as_one_run.get(kept), **{arm: rows[arm] for arm in REFERENCES}, pairs=pairs, c=keep.PAIRED)
-            unsigned = bool(kept and v["undefined"])  # P16. This line and SAYS["unsigned"] go when U1 of T2.9c is in force (event 4184)
             crashes.append(None)
             row |= {"ended": "scored", "pairs": len(pairs) - len(v["undefined"]), "m": v["m"], "c": v["c"], "mean_e": v["mean_e"],
-                    "kept": "not judged" if unsigned else "yes" if v["kept"] else "no", "refused_by": "" if unsigned else ", ".join(v["refused_by"]),
-                    "audit": ", ".join(v["stops"])}
-            kept = name if row["kept"] == "yes" else kept
+                    "kept": "yes" if v["kept"] else "no", "refused_by": ", ".join(v["refused_by"]), "audit": ", ".join(v["stops"])}
+            kept = name if v["kept"] else kept
             waits += [SAYS["audit"].format(name)] if v["stops"] else []
         else:
             crashes.append(R.shows(on_file(runs[0], log.folder)))  # P5. A cause in result.json is one of an arm that calls a model
             row |= {"ended": crashes[-1], **dict.fromkeys(("pairs", "m", "c", "mean_e", "kept", "refused_by", "audit"), "")}
-        page.put("attempts", row, OPEN, digits=6, hide=("m", "c", "mean_e") if unsigned else (), note=SAYS["unsigned"] if unsigned else "")
-        waits += [SAYS["unsigned"]] if unsigned else []
+        page.put("attempts", row, OPEN, digits=6)
     if None not in crashes[-3:]:  # attempt 0 did not crash
         waits.append(SAYS["crashes" if keep.crashed_out(crashes) else "three"])
     n = len(tried) - 1
