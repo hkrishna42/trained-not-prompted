@@ -1,0 +1,12 @@
+{
+ "metrics": {
+  "breaks": 78,
+  "caught": 76,
+  "red_without_a_break": 0
+ },
+ "not_caught": [
+  "1.4, the run length comes from the fitted days",
+  "2.2, too many over all days is unlike"
+ ],
+ "red_without_a_break": []
+}

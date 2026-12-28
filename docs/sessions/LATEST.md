@@ -1,36 +1,35 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-27T22:50:54Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 45/108 done. Ledger: 2943 events.
+== LAB BRIEF 2026-12-28T06:45:41Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 51/121 done. Ledger: 3600 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
-  T4.2c [in_progress] llm-engineer: The last small gaps in evaluate.py's run check, before it is frozen
-  T1.11 [in_progress] protocol-author: The first amendment after the G1 signature
   T2.4a [in_progress] calibration-analyst: The demand model's fitting code, written and tested on simulated sales only
   T2.4b [in_progress] protocol-author: The gaps in env_spec 5 that T2.4a found, settled as amendment text before T2.4 reads M5
-  T2.6c [in_progress] sim-engineer: The world generator's code, written and tested on a made-up parameter file only
-  T3.7b [in_progress] stats-analyst: The confirmatory analysis code, written and tested on constructed inputs before any arm has a score
-  T2.6d [in_progress] protocol-author: The gaps in the rules for the worlds that T2.6c found, settled as amendment text before T2.4 reads M5
-  T3.7c [in_progress] protocol-author: The gaps in the counting rules that T3.7b found, settled as amendment text before any arm has a score
   T2.9a [in_progress] red-team: A first attack on the simulator, on made-up stores, before its rules and code are frozen
+  T2.9b [in_progress] protocol-author: The red team's points on the arm's process, the end of an episode and the shift sentences, as amendment text
+  T4.2d [in_progress] llm-engineer: The arm plays in a process of its own
+  T3.7d [in_progress] stats-analyst: The code for the secondary and descriptive analyses that read whole episodes, before any arm has a score
+  T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
 Ready to start (dependencies met):
   T2.4 calibration-analyst Fit and stress the demand model
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-27T22:16:22Z by lead):
-  (1) T2.4b (how the sales data are read) has passed all three reviewers (events 2894, 2895, 2905, 2906, 2908); fourth version merged at 4e6cd0b, amended pair in scratch t24b-amended-4 with its sha256 values in docs/review_responses/T2.4b-round2.md. It waits for Hari. (2) D-0308 with docs/review_responses/T2.6c-words.md settles the world generator's open points (V1 to V17); its interface is merged at a6c7cc9; its text has a task of its own, T2.6d, as T3.7b's text has T3.7c. (3) D-0307, with notes 2890 and 2914: files that show single items of a store built from M5 stay out of git; the lead's check runs before each commit and each push; Q-039 is with Hari. (4) T4.2c (the last gaps in the runner
-  NEXT: 1. T4.2c: when run-operator reports, compare with docs/review_responses/T4.2c-expected.md, complete the package in scratch rec/T4.2c-package.md, request the review from test-engineer a13d0f7bc4e2b9b34, then llm-engineer's task done. 2. T2.6d's text (protocol-author a55441ae9b7417bc9) and T3.7c's (ac8e6a08c2cd4e837) when they arrive: quote check, comparison with the author's pair, word check, merge
-  RISKS: The limit for the texts is the end of 28 December UTC (D-0302). T3.7c touches every main claim and is not written yet; if its reviews find much, it goes to Hari separately. No code of T2.4a, T2.6c or T3.7b is on main, and none has been reviewed. A finding of the red team could reopen a rule that a t
+Last handover (2026-12-28T04:06:34Z by lead):
+  (1) T2.9b's text (X1 to X9) is complete: sixth version, on main and public at 1920f860bf6223ddd69ebf8650c2b692ba2a0a7a, confirmed by integrity-auditor (3256), prof-rl (3255), prof-stats (3258) and prof-or (3259). With all five texts the documents are protocol 7414136281b5130cecdd85b55f3b125cbb19c948cf521f1c945298dcca5db3ab and env_spec 3af091e1554f728a4ad41756a8198f5918c93fe4500479d84e032a60d822b73e. The page for Hari is docs/review_responses/T2.9b-for-hari.md. Its points for the owners of later tasks are filed (3262 to 3275, 3277 to 3279). (2) Both signatures are open: the four texts at 6018030204e41222850e602466619db53bd88bad and this one. (3) The item check (D-0307) covers groups of one t
+  NEXT: 1. Hari's two signed notes (commands in the lead's closing message and in both pages). Then the merge day: decisions with am_decisions.py and filedec.sh, the group decision, X8 and X9 (texts ready), freeze lift, am_place.py, hashes before and after V18, freeze v2; T3.1 (c065f84) with cf54dfd and its runs, T3.3b with its comparison, then T4.2d, T2.6c, T3.5a. 2. T2.4a: compare run-operator's runs wi
+  RISKS: T2.4 may not read a sale before both texts are signed (X9 binds it too), the generator and the fitting code are frozen, the secret part is drawn and T2.10a's definitions are on main. T2.9b's four confirmations are ledger notes of reviewers whose filed verdict is a pass on an earlier version (the aud
 Reviews not yet passed:
-  task:T2.6d integrity-auditor: revise (docs/reviews/task-T2.6d__integrity-auditor__r1.md)
-  task:T2.6d prof-stats: revise (docs/reviews/task-T2.6d__prof-stats__r1.md)
-  task:T2.6d prof-rl: revise (docs/reviews/task-T2.6d__prof-rl__r1.md)
-  task:T2.6d prof-or: revise (docs/reviews/task-T2.6d__prof-or__r1.md)
+  task:T3.3b test-engineer: revise (docs/reviews/task-T3.3b__test-engineer__r1.md)
+  task:T3.3b integrity-auditor: revise (docs/reviews/task-T3.3b__integrity-auditor__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T2.10a prof-stats: revise (docs/reviews/task-T2.10a__prof-stats__r1.md)
+  task:T4.2d prof-rl: revise (docs/reviews/task-T4.2d__prof-rl__r1.md)
+  task:T4.2d integrity-auditor: revise (docs/reviews/task-T4.2d__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
@@ -43,7 +42,6 @@ Waiting on Hari:
   Q-028 Q-028 Go-ahead for the research bucket before T3.4 (D-0018, your words in chat on 2026-12-21: created before T3.4, named after the T1.3 naming check, with your 
   Q-029 Harness finding (yours to fix; not urgent before T4.7). C4's check that an official llm- run has logged API calls (tools/harness.py line 1066, not r.get('api_ca
   Q-030 Q-030 Reviewers cannot rerun the work they review (not urgent; a gap in the board's independence). In four reviews today the guard refused a board member's atte
-  Q-031 Q-031 C4 fails on one stopped run, and only you can clear it. R-20261224-203022-bdb987 (T3.4's PPO comparison, kind dev, exit -15, no result.json) was stopped a
   Q-032 Harness faults from the lead's whole-repo audit of 2026-12-24 (main at dfd590d). Each was reproduced on a throwaway copy with its own ledger; these are scratch 
   Q-033 The money plan for the small-model fine-tuning tier (D-0237, from T5.1; its recorded flag says 'Needs Hari: no' by mistake). Two things to decide before T5.2 re
   Q-034 Replaces Q-033, which named the wrong task and left out a risk (prof-rl, T5.1 r4). Answer this one; Q-033 needs no separate answer. The money plan for the small
@@ -52,6 +50,9 @@ Waiting on Hari:
   Q-037 Q-037 One sentence in docs/INTEGRITY.md promises more than we will do (integrity-auditor, event 2480; not urgent, before the paper's reproducibility statement).
   Q-038 Q-038 May finished official runs of the other arms stay when only a reference arm is repaired? (prof-advisor, event 2535; optional, wanted before the first offi
   Q-039 Files made from the M5 sales data: three things that only you can settle (D-0307). The repository is public, and your answer to Q-020 allows no file of fitted p
+  Q-040 A fourth point beside Q-039 (D-0307; from T2.10a's definitions, prof-stats event 3132; not urgent: wanted before the realism report, T2.10, is written). May res
+  Q-041 Q-041 May the paper print how small a difference our design could have found? (integrity-auditor, event 3172; not urgent: wanted before the first official run, 
+  Q-042 Q-042 May three kinds of result be published whatever the number of items behind them? (From T3.7e's expected answers, section 14, with the integrity-auditor's 
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.

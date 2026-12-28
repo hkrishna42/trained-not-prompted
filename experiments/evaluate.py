@@ -27,7 +27,8 @@ can read it. So the episode's process is started with --episode alone and gets w
   again, and nothing limits the time an arm takes: protocol 9.4's rules for model-written code come with T4.6.
 - oracle, oracle-list and hindsight need the simulator's channel, so they play in the episode's process, loaded before the
   simulator exists. Then a clean process plays their recorded actions without any code of an arm. All that the two send
-  back must be equal but for the record's `privileged`, or the run fails.
+  back must be equal but for the record's `privileged`, or the run fails. The arm's report is handed to the clean process
+  and comes back, so this vouches for what was played, not for the report or hindsight's bound (D-0345).
 
 The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") with
     make(observation_space, action_space, seed) -> act, and act(obs) -> {"price": int[N], "order": int[N]}.
@@ -62,7 +63,7 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
   lets no claim rest on (D-0264). It is refused before any call unless its --config is configs/llm/<arm>.json and
   the harness finds the freeze arm:<arm> intact, with that file, the prompt it names and MODEL_CODE among its paths
   (D-0265). Whether a run is official is what the harness filed it as (D-0274).
-- The static check (env_spec 14.5, D-0141, D-0328) is a second line behind the arm's process. The episode's process reads
+- The static check (env_spec 14.5, D-0141, D-0328, D-0348) is a second line behind the arm's process. The episode's process reads
   the arm's file before it starts the arm. The arm's process reads it again, with every module under experiments/ that
   importing it adds. After the episode, the episode's process reads each module under experiments/ that the arm's says it
   loaded, those of make() and act() among them, and refuses the episode if one fails. It reads source files only: code
@@ -395,13 +396,14 @@ def arm_process(arm):
 
 def arm_seed(world, seed):
     """The seed that every arm gets (env_spec 14.5): the first 16 hexadecimal digits of h(arm, k|s), protocol 3.1's hash, with k the
-    world key and s the evaluation seed. It tells the arm neither, nor the family; a shifted world keeps its base's key."""
+    world key and s the evaluation seed. The number alone tells the arm neither, nor the family; an arm that brought a table of the
+    dev worlds' seeds could tell those from others (T4.2d-expected.md, section 6). A shifted world keeps its base's key."""
     return int(sha256(f"prereg-v1|arm|{world['world_key']}|{seed}".encode())[:16], 16)
 
 
 def arm_start(arm, tmp):
     """The arguments and the whole environment of an arm's process: the same in every episode of an arm but for tmp, its temporary
-    directory. It takes storegym from src, which the harness checks, and with -P imports nothing from its own directory."""
+    directory. It takes storegym from src, which the harness checks, and with -P its own directory is not on the import path."""
     return ([sys.executable, "-P", "-m", "experiments.evaluate", "--arm-process", arm],
             {"PYTHONPATH": f"{ROOT}{os.pathsep}{ROOT / 'src'}", "PYTHONHASHSEED": "0", "PYTHONDONTWRITEBYTECODE": "1",
              "OMP_NUM_THREADS": "1", "TMPDIR": tmp})
@@ -409,7 +411,8 @@ def arm_start(arm, tmp):
 
 def start_faults(cmd, env, arm, tmp, secrets):
     """Why an arm's process may not be started so (env_spec 14.5); empty if it may. secrets has, by name, what no argument or value
-    may contain. This process's own arguments are searched too, which the arm can read as its parent's."""
+    may contain. This process's own arguments are searched too, which the arm can read as its parent's. The list is compared with
+    arm_start(), which made it, so in a run only the search can find anything; what the list has is held by the tests."""
     faults = [] if (cmd, env) == arm_start(arm, tmp) else ["it would get other arguments or variables than the runner's list has"]
     return faults + [f"{x} contains {what}" for what, secret in secrets.items() if secret
                      for x in (*cmd, *env.values(), *sys.orig_argv) if secret in x]

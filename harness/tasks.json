@@ -1505,6 +1505,201 @@
     "prof-or"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T2.9b",
+   "phase": "2",
+   "title": "The red team's points on the arm's process, the end of an episode and the shift sentences, as amendment text",
+   "owner": "protocol-author",
+   "deps": [],
+   "accept": "docs/review_responses holds amendment text for items X1 to X6 of docs/review_responses/T2.9a-words.md (D-0309), in the form of the earlier drafts: each old text found once in the pair that the texts before it make, each item with its direction and with whether Hari approves it. Neither frozen document is edited. The four reviewers pass it in contexts that did not rule on these points. It is in force before T2.9 plays a dev world and before T3.3a's first run, and it holds up neither T2.4 nor the signing of the earlier texts.",
+   "review": [
+    "prof-rl",
+    "prof-or",
+    "prof-stats",
+    "integrity-auditor"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T4.2d",
+   "phase": "4",
+   "title": "The arm plays in a process of its own",
+   "owner": "llm-engineer",
+   "deps": [
+    "T4.2c"
+   ],
+   "accept": "(1) In every scored episode the arm runs in an operating-system process of its own, as item X1 of docs/review_responses/T2.9a-words.md says: it never holds the simulator; it is handed the two spaces, a seed, the observation and the two clip flags, and nothing that names the world, its file, its key, the evaluation seed, the episode length, the run or the family; what it returns is read as JSON; what it prints is a log and never a result; no code of an arm runs beside the simulator before the episode's record and every score taken from it are written. (2) oracle, oracle-list and hindsight stay in the simulator's process, and a clean process replays their recorded actions; the records must agree but for the privileged flag, or the run fails. (3) Tests by test-engineer come first: the red team's arm files and three new ones (an arm that reads the world's path, one that forges the last printed line, one that tells tuning from testing by its seed) fail to gain anything, and each condition has a test that fails without it. (4) With the same arm seed, every arm's episode record equals the present runner's; only then is X1's seed rule switched on. (5) The episode record gains profit_before_tail (X4, X5). (6) It is built on T3.1's branch, which changes the same file, and merged after it and after T2.9b's text is in force; before T3.3a's first run and before T4.4 freezes evaluate.py. A registered run shows the tests passing.",
+   "review": [
+    "prof-rl",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T2.10a",
+   "phase": "2",
+   "title": "The realism report's definitions and code, on simulated sales only",
+   "owner": "stats-analyst",
+   "deps": [
+    "T2.4a",
+    "T2.6c"
+   ],
+   "accept": "The code that T2.10 will run exists and passes its tests. Before any code, a dated file states for each of T2.10's four comparisons (daily sales distribution, share of zero days, weekday pattern, price response) its exact definition: the statistic, the groups, the days and stores, how suspect stockout runs and the simulator's own stockouts are treated on both sides, which prices and dispersion the simulated side uses, the unit that is resampled for its interval, and the rule by which the report says that the simulator is unlike the data. It also says what the fit's holdout checks already show, so that no day is presented as two proofs. The held-out side uses the dev window at the train-and-dev stores and the selection fit only (event 2992); nothing of a test store and nothing after the last dev day is read, and the program refuses such input. prof-stats rules on the open points before the code is final. The code takes the data folder, the fit's folder and the worlds on the command line, writes every number to the run's folder, keeps values of single items in blobs/ (D-0307), and draws its figures with matplotlib (D-0319) from files that the run wrote. Tests use simulated sales only. Planted misfits of each of the four kinds are flagged and a simulator that is right is not, at rates that are written down before the test. No run, test or script opens or names data/raw, and the report carries a no-read statement (D-0151). It is frozen before T2.10's first read of M5; a later change is a deviation.",
+   "review": [
+    "prof-stats"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T3.7d",
+   "phase": "3",
+   "title": "The code for the secondary and descriptive analyses that read whole episodes, before any arm has a score",
+   "owner": "stats-analyst",
+   "deps": [
+    "T3.7b"
+   ],
+   "accept": "Code under analysis/ makes the first half of what T3.8's registered run owes beside the confirmatory tests: protocol 7.3's descriptive summaries with their warnings, 7.4's second list for every comparison, 7.5's S1, S2 without the shift curves, S3, S6 (5.5's metrics), S7, S8 and S9, 5.4's fallback and its small gaps, 8.6's sentence on held inputs beside S8 and S9, and 13.5's sentences that the pilot decides. Before any code is written, the expected answers on constructed inputs are written down, and each statistic has a case worked by hand or a second implementation. Every point that the text leaves open goes on the list of docs/review_responses/T3.7b-expected.md with its place in the code. The code takes its episodes through analysis/records.py, so the same stops hold, and it holds no second copy of a rule that confirm.py has. The documents are read as the five amendment texts will leave them, and neither is edited. No score of any arm is read, on dev worlds or elsewhere. The cited test run is made from main after the merge. The code is frozen with T3.7a's, before T3.7. Not here: S4, 8.8 and 8.10 (T6.3), S15 (T3.7a), and what reads single products (T3.7e).",
+   "review": [
+    "prof-stats"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T3.7e",
+   "phase": "3",
+   "title": "The code for the secondary analyses that read single products, before any arm has a score",
+   "owner": "stats-analyst",
+   "deps": [
+    "T3.7b"
+   ],
+   "accept": "Code under analysis/ makes the second half of what T3.8's registered run owes beside the confirmatory tests, the part that reads single products (by_sku.jsonl, the recorded days or the worlds' true parameters): 7.5's S10 with its split beside every claim about pricing, S11 with 5.6's figures, S12, S13 and S14 with their fixed sentences, and both of 5.4's lists of what D is made of, with their sentences, on the test pairs, on the pilot's pairs and at every shift level. The rules of T3.7d's acceptance hold here too: expected answers before the code, a case worked by hand or a second implementation for each statistic, open points on the list of docs/review_responses/T3.7b-expected.md, episodes through analysis/records.py, no second copy of a rule, constructed inputs only, neither document edited, the cited test run from main after the merge, and the freeze with T3.7a's code. Every figure that it writes to an open file is one that D-0307, D-0329 and Hari's answer to Q-040 let out; a figure that they keep in is written to a closed file and named in the report.",
+   "review": [
+    "prof-stats",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T4.7a",
+   "phase": "4",
+   "title": "Reproduce a tenth of the second set of official runs",
+   "owner": "integrity-auditor",
+   "deps": [
+    "T3.7",
+    "T4.7"
+   ],
+   "accept": "Set 2 of protocol 10.8 is closed and drawn from, its drawn runs are rerun from a clean clone and reported as 10.8 says, and its reproduction is complete as 10.8 defines it.",
+   "review": [
+    "prof-stats"
+   ],
+   "gate": "G4"
+  },
+  {
+   "id": "T6.1a",
+   "phase": "6",
+   "title": "Reproduce a tenth of the third set of official runs",
+   "owner": "integrity-auditor",
+   "deps": [
+    "T6.1"
+   ],
+   "accept": "Set 3 of protocol 10.8 is closed and drawn from, its drawn runs are rerun from a clean clone and reported as 10.8 says, and its reproduction is complete as 10.8 defines it.",
+   "review": [
+    "prof-stats"
+   ],
+   "gate": "G6"
+  },
+  {
+   "id": "T2.6e",
+   "phase": "2",
+   "title": "The check of env_spec 5.2 before G2, on the written worlds",
+   "owner": "calibration-analyst",
+   "deps": [
+    "T2.4",
+    "T2.6"
+   ],
+   "accept": "A registered analysis run from main, with T2.4's frozen code (analysis/calibration/worldcheck.py) and after T2.6, reads the train and dev nominal worlds and no other, and reports every item that env_spec 5.2 lists under 'The check before G2'. If more than 10% of the data SKU-worlds are corners, the lead takes the draw limit of protocol 3.5 to protocol-author. A narrower limit needs Hari's approval; then every world is written again with the same keys, and this check and every other run that read the old worlds are made again.",
+   "review": [
+    "prof-stats",
+    "prof-or"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T3.12",
+   "phase": "3",
+   "title": "Campaign calibration-v1: the calibration and the solver checks as official runs",
+   "owner": "lead",
+   "deps": [
+    "T2.12"
+   ],
+   "accept": "A decision filed before the campaign's first run lists what it plays, trains or fits, each with the hash of its files, every figure that the protocol prints from that work, by section, and the works that it leaves to a later one of the four campaigns. prof-stats and the integrity-auditor review the decision before the first run (protocol 7.1). run-operator makes the runs from the main checkout after T2.12, once, as official runs. It holds T2.4's fit; the checks on constructed cases whose figures the protocol prints (T3.3's gap and exact pricing share, pto's 20 cases of S14, T3.4's comparison with the library, the variants of class H*); the count of analysis/realism/rates.py; and then the realism report (events 3250 and 3273). Where a run repeats an earlier dev run, every file is compared with the earlier one, apart from what 7.1 lets differ. A difference stops every figure of both runs until a reviewed decision names its cause.",
+   "review": [
+    "prof-stats",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T3.13",
+   "phase": "3",
+   "title": "Campaign pilot-v1: the pilot as official runs",
+   "owner": "lead",
+   "deps": [
+    "T2.12"
+   ],
+   "accept": "A decision filed before the campaign's first run lists what it plays, trains or fits, each with the hash of its files, every figure that the protocol prints from that work, by section, and the works that it leaves to a later one of the four campaigns. prof-stats and the integrity-auditor review the decision before the first run (protocol 7.1). run-operator makes the runs from the main checkout after T2.12, once, as official runs. It holds naive, oracle, oracle-list, hindsight and heuristic, the last at attempt 0 and at the version kept after attempt 5, on the 30 dev pairs, for the figures of 5.4 and 13.5, and T3.5's three trainings at attempt 0's hash. Its decision comes before the first run of T3.3a and of T3.5 if those runs are to be the official ones (events 3272 and 3274). Where a run repeats an earlier dev run, every file is compared with the earlier one, apart from what 7.1 lets differ. A difference stops every figure of both runs until a reviewed decision names its cause.",
+   "review": [
+    "prof-stats",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T3.14",
+   "phase": "3",
+   "title": "Campaign train-v1: the ten final trainings of ppo as official runs",
+   "owner": "lead",
+   "deps": [
+    "T3.5"
+   ],
+   "accept": "A decision filed before the campaign's first run lists what it plays, trains or fits, each with the hash of its files, every figure that the protocol prints from that work, by section, and the works that it leaves to a later one of the four campaigns. prof-stats and the integrity-auditor review the decision before the first run (protocol 7.1). run-operator makes the runs from the main checkout after T2.12, once, as official runs. It holds one completed training run for each of the seeds 100 to 109, after the loop of T3.6 for ppo has ended and before arm:ppo is frozen. A run that the machine ended starts again from the beginning after a RETRY 10.4 note that the integrity-auditor checks; a third start needs a decision first. Each run compares the hashes of its files at its start and at its end (event 3275).",
+   "review": [
+    "prof-stats",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T3.15",
+   "phase": "3",
+   "title": "Campaign dev-v1: the frozen arms on the dev worlds as official runs",
+   "owner": "lead",
+   "deps": [
+    "T3.6"
+   ],
+   "accept": "A decision filed before the campaign's first run lists what it plays, trains or fits, each with the hash of its files, every figure that the protocol prints from that work, by section, and the works that it leaves to a later one of the four campaigns. prof-stats and the integrity-auditor review the decision before the first run (protocol 7.1). run-operator makes the runs from the main checkout after T2.12, once, as official runs. It holds S7's runs of the frozen arms that call no model, after the last freeze of a tier-1 arm and before H2's sensitivity record (7.8) and T3.7. With it the four decisions together hold every work whose printed figures can be played, trained or fitted again from frozen files, among them T2.9's probe with the old gate's verdicts, 8.9's check on shifted dev worlds, the dev score of ppo's tuning seed and 4.10's check of the Poisson count. Where a run repeats an earlier dev run, every file is compared with the earlier one, apart from what 7.1 lets differ. A difference stops every figure of both runs until a reviewed decision names its cause.",
+   "review": [
+    "prof-stats",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T3.7f",
+   "phase": "3",
+   "title": "The counting code follows the supplement of T2.9b: an own error stays the cause, and a later closing note cannot turn a no into a yes",
+   "owner": "stats-analyst",
+   "deps": [
+    "T2.9b",
+    "T3.7b"
+   ],
+   "accept": "The counting code of T3.7b (analysis/confirm.py, analysis/records.py and what they use) does what the supplement of T2.9b says (docs/review_responses/T2.9b-supplement.md, items on 10.3 and 7.1), once those words are in force: an episode that any attempt ended by the arm's own programming error keeps that cause, whatever came after it, attempts in runs made stale by 10.6 aside; once a score of the block had been read, a test of 7.5 or 8.5 rejects only if it rejects under every closing note, and the outcomes under each are printed side by side; the number of pairs that each T_k rests on, and the number of pairs on which a seed of ppo is missing for a reason other than its own errors, stand beside the figures; what 10.3 now says of a new run that started before the decision and its review. Each rule has a test on constructed inputs, written before the code with its answer worked out by hand, that fails on the code of today and on a deliberate break of the rule: the two cases of event 3566 (with 3567) are among them. Nothing else that T3.7b prints changes: a comparison on its constructed campaigns shows it. The test run of analysis/tests is made from main after the merge. It closes before T3.7a runs the code on dev output and freezes it, and before the first official run.",
+   "review": [
+    "prof-stats",
+    "test-engineer"
+   ],
+   "gate": "G3"
   }
  ]
 }

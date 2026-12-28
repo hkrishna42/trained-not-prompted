@@ -18,6 +18,10 @@ dev = [
     "pytest==9.2.0",
     "ruff==0.17.8",
 ]
+# Drawing figures from registered runs (D-0319). Not installed by default: `uv run --group figures`.
+figures = [
+    "matplotlib==3.11.2",
+]
 
 [build-system]
 requires = ["uv_build==0.11.12"]
@@ -57,11 +61,12 @@ extend-select = ["B", "NPY"]
 
 [tool.pytest.ini_options]
 # What a bare `uv run pytest` from the repository root collects, which `make test` runs: every test under
-# tests/ except tests/harness, and every test under experiments/tests (the model client's, T4.1). Nothing
-# else: not a test elsewhere in experiments/, nor in any other folder (analysis/, scripts/, src/, or a new
-# one such as agents/). A new test folder goes into testpaths in the commit that creates it (D-0224). The
+# tests/ except tests/harness, every test under experiments/tests (the model client's, T4.1) and every test
+# under analysis/tests (T3.7b). Nothing else: not a test elsewhere in experiments/ or analysis/, nor in any
+# other folder (scripts/, src/, or a new one such as agents/). A new test folder goes into testpaths in
+# the commit that creates it (D-0224). The
 # harness self-tests run under the system python3 via `make test-harness`. --ignore is an exact path
 # (relative to the directory pytest runs from, the repository root), unlike norecursedirs, which matches
 # a name at any depth and would replace pytest's default list.
-testpaths = ["tests", "experiments/tests"]
+testpaths = ["tests", "experiments/tests", "analysis/tests"]
 addopts = "--ignore=tests/harness"

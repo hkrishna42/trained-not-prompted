@@ -1,0 +1,169 @@
+== stdlib | program: 18 modules
+   _aix_support                                       _read_cmd_output:23
+   _osx_support                                       _read_output:74, _remove_unsupported_archs:292
+   asyncio.unix_events                                _start:820
+   asyncio.windows_events                             _start:878
+   ctypes._aix                                        get_ld_headers:108
+   ctypes.util                                        _findLib_gcc:127, _get_soname:162, _get_soname:184
+   ensurepip                                          _run_pip:101
+   mailcap                                            findmatch:189
+   multiprocessing.context                            _Popen:282, _Popen:289, _Popen:301, _Popen:337
+   multiprocessing.util                               spawnv_passfds:456
+   os                                                 execl:577, execle:585, execlp:592, execlpe:601, spawnl:965, spawnle:976, spawnlp:993, popen:1022, popen:1028
+   pipes                                              open_r:163, open_w:171, copy:174
+   platform                                           _syscmd_file:671
+   pydoc                                              pipepager:1695, tempfilepager:1726
+   subprocess                                         call:389, run:548, getstatusoutput:671, getoutput:691, _posix_spawn:1784
+   uuid                                               _get_command_stdout:379
+   venv                                               _call_new_python:383
+   webbrowser                                         open:182, open:184, open:200, open:202, _invoke:241, open:362, open:374, open:387, open:558
+== stdlib | library: 0 modules
+== stdlib | import: 24 modules
+   dbm                                                open:68
+   doctest                                            _normalize_module:208
+   encodings                                          search_function:99
+   importlib._bootstrap                               spec_from_loader:675, spec_from_loader:673, _exec:864, _exec:866, _load_backward_compatible:879, _load_unlocked:935, _find_spec:12
+   importlib._bootstrap_external                      _fix_up_module:1715, _fix_up_module:1713, load_module:1180, _get_spec:1506, _get_spec:1594
+   importlib.resources._common                        _:82
+   importlib.util                                     find_spec:87, find_spec:91
+   lib2to3.refactor                                   get_all_fix_names:33
+   logging.config                                     _resolve:101, _resolve:107
+   modulefinder                                       _find_module:54, load_file:160, find_head_package:221, find_head_package:228, load_tail:243, ensure_fromlist:260, import_module:31
+   multiprocessing.forkserver                         main:180
+   multiprocessing.spawn                              _fixup_main_from_name:268, _fixup_main_from_path:297
+   optparse                                           read_module:873
+   pickle                                             save_global:1083, find_class:1622
+   pkgutil                                            walk_packages:78, iter_importers:255, find_loader:309, extend_path:380, get_data:435, resolve_name:505, resolve_name:513, resolve_
+   pydoc                                              importfile:444, importfile:442, safeimport:475, run:2349, run:2335
+   runpy                                              _get_module_details:131, _get_module_details:112
+   traceback                                          _compute_suggestion_error:1078
+   turtle                                             read_docstrings:3925
+   unittest.loader                                    loadTestsFromName:137, discover:284, _get_module_from_name:339
+   unittest.main                                      __init__:73
+   warnings                                           _getcategory:263
+   xml.dom.domreg                                     getDOMImplementation:56
+   xml.sax                                            _create_parser:93
+== stdlib | text: 27 modules
+   bdb                                                effective:872, run:627, runeval:647
+   cProfile                                           runctx:102
+   code                                               runcode:90
+   collections                                        namedtuple:441
+   dataclasses                                        _create_fn:473
+   doctest                                            debug_script:2681, __run:1368
+   gettext                                            c2py:212
+   importlib._bootstrap                               exec_module:1176
+   inspect                                            _signature_fromstr:2279, _signature_fromstr:2282, wrap_value:2279, wrap_value:2282
+   lib2to3.pgen2.conv                                 parse_graminit_c:187, parse_graminit_c:213
+   lib2to3.pgen2.pgen                                 make_label:88
+   logging.config                                     _create_formatters:135, _install_handlers:161, _install_handlers:163, _install_handlers:157
+   multiprocessing.managers                           MakeProxyType:971
+   multiprocessing.sharedctypes                       make_property:153
+   optparse                                           read_file:879
+   pdb                                                default:455, do_break:790, _getval:1327, _getval_except:1335, _getval_except:1337
+   profile                                            runctx:424
+   pydoc                                              help:2160
+   rlcompleter                                        attr_matches:155
+   runpy                                              _run_code:88
+   timeit                                             __init__:136
+   tkinter                                            readprofile:2412, readprofile:2416
+   trace                                              runctx:450
+   turtle                                             __forwardmethods:321, read_docstrings:3930, _make_global_funcs:4035
+   typing                                             _evaluate:947
+   unittest.mock                                      _set_signature:202
+   zipimport                                          load_module:243
+== stdlib | worker: 13 modules
+   asyncio.subprocess                                 create_subprocess_shell:215, create_subprocess_exec:229
+   compileall                                         compile_dir:107
+   concurrent.futures.process                         _spawn_process:792
+   http.server                                        run_cgi:1176
+   lib2to3.refactor                                   refactor:700
+   multiprocessing.context                            Pool:119
+   multiprocessing.forkserver                         main:267
+   multiprocessing.managers                           start:555
+   multiprocessing.pool                               Process:181, _repopulate_pool_static:322, Process:927
+   multiprocessing.popen_fork                         _launch:66
+   os                                                 _spawnvef:888
+   pty                                                fork:108, fork:95, spawn:193
+   socketserver                                       process_request:617
+== numpy | program: 2 modules
+   numpy.f2py._backends._meson                        _run_subprocess_command:185
+   numpy.testing._private.utils                       run_subprocess:2889
+== numpy | library: 0 modules
+== numpy | import: 5 modules
+   numpy._core.function_base                          add_newdoc:537
+   numpy.core                                         _ufunc_reconstruct:19
+   numpy.lib._utils_impl                              _makenamedict:172
+   numpy.testing._private.extbuild                    build_and_import_extension:77, build_and_import_extension:79
+   numpy.testing._private.utils                       rundocs:1454, rundocs:1456
+== numpy | text: 4 modules
+   numpy.f2py.auxfuncs                                l_and:632, l_or:640
+   numpy.f2py.capi_maps                               getarrdims:299, getinit:447
+   numpy.f2py.crackfortran                            analyzeline:1325, myeval:2274, _eval_scalar:2562, analyzevars:2639, analyzevars:2648, analyzevars:2916, param_eval:2987, param_eva
+   numpy.testing._private.utils                       runstring:1352, measure:1640
+== numpy | worker: 0 modules
+== scipy | program: 1 modules
+   scipy._lib._testutils                              _test_cython_extension:310, _test_cython_extension:317
+== scipy | library: 0 modules
+== scipy | import: 10 modules
+   scipy                                              __getattr__:137
+   scipy._external.array_api_compat._internal         clone_module:60
+   scipy._lib._array_api_docs_tables                  make_flat_capabilities_table:232
+   scipy._lib._testutils                              _test_cython_extension:330, load:328, load:330
+   scipy._lib._uarray._backend                        unpickle_function:53
+   scipy._lib.deprecation                             _sub_module_deprecation:51, _sub_module_deprecation:72
+   scipy.ndimage._support_alternative_backends        delegate_xp:47
+   scipy.optimize._optimize                           show_options:4155
+   scipy.signal._support_alternative_backends         delegate_xp:53
+   scipy.sparse                                       __getattr__:285
+== scipy | text: 4 modules
+   scipy._external.array_api_compat._internal         clone_module:64
+   scipy._lib._bunch                                  _make_tuple_bunch:160
+   scipy.optimize._nonlin                             _nonlin_wrapper:1642
+   scipy.special._ufunc_tools                         _with_cache_optimization:159
+== scipy | worker: 2 modules
+   scipy._lib._util                                   __init__:599, __init__:606
+   scipy.special._precompute.hyp2f1_data              get_results:180
+== torch | program: 17 modules
+   torch._dynamo.convert_frame                        cprofile_wrapper:567, cprofile_wrapper:579
+   torch._dynamo.dynamo_profiler                      generate_svg:359, generate_svg:372
+   torch._dynamo.test_minifier_common                 _maybe_subprocess_run:199
+   torch._inductor.codecache                          compile:5612, compile:5879, _get_file_checksum:3987, _compile_fatbin:3628
+   torch._inductor.cpp_builder                        _compiler_version_string:103, cpp_compiler_search:141, check_compiler_exist_windows:185, check_mingw_win32_flavor:390, convert_cub
+   torch._inductor.cpu_vec_isa                        _probe_load:160
+   torch._inductor.rocm_multiarch_utils               compile_llvm_ir_to_code_object:182
+   torch._native.cutedsl.user_kernel                  launch_cutedsl_kernel:104
+   torch._strobelight.compile_time_profiler           get_fburl:32
+   torch.cuda._memory_viz                             format_flamegraph:121
+   torch.distributed._symmetric_memory._rocshmem_flydsl _wrapper_bc:177
+   torch.distributed.elastic.multiprocessing.subprocess_handler.subprocess_handler _popen:68
+   torch.distributed.elastic.rendezvous.etcd_server   _start:221
+   torch.utils._get_clean_triton                      process_file:110
+   torch.utils.benchmark.utils.valgrind_wrapper.timer_interface run:611
+   torch.utils.collect_env                            run:133
+   torch.utils.cpp_extension                          check_compiler_ok_for_platform:618, check_compiler_ok_for_platform:621, get_compiler_abi_compatibility_and_version:669, get_compil
+== torch | library: 6 modules
+   torch                                              _preload_cuda_lib:390
+   torch._inductor.codecache                          _load_library_inner:4076
+   torch._inductor.cpp_builder                        perload_clang_libomp_win:1613, perload_icx_libomp_win:1629, _load_icx_built_in_lib_by_name:1629
+   torch._ops                                         load_library:1733
+   torch.cuda.memory                                  __init__:1652
+   torch.xpu.memory                                   __init__:516
+== torch | import: 52 modules
+== torch | text: 30 modules
+== torch | worker: 7 modules
+== gymnasium | program: 0 modules
+== gymnasium | library: 0 modules
+== gymnasium | import: 4 modules
+   gymnasium.envs.registration                        _find_spec:496, load_env_creator:543
+   gymnasium.wrappers                                 __getattr__:184
+   gymnasium.wrappers.array_conversion                module_name_to_namespace:69
+   gymnasium.wrappers.vector                          __getattr__:112
+== gymnasium | text: 0 modules
+== gymnasium | worker: 1 modules
+   gymnasium.vector.async_vector_env                  __init__:291
+== stable_baselines3 | program: 0 modules
+== stable_baselines3 | library: 0 modules
+== stable_baselines3 | import: 0 modules
+== stable_baselines3 | text: 0 modules
+== stable_baselines3 | worker: 1 modules
+   stable_baselines3.common.vec_env.subproc_vec_env   __init__:121

@@ -1,0 +1,8 @@
+sizes: nb 20279001, 18.9 s
+sizes: zinb 20279301, 16.4 s
+sizes: edges 20279601, 14.8 s
+before the count: 220 marks, 218 of them with a size in at least 1 sets
+verdicts: nb 20279001, 13.2 s
+verdicts: zinb 20279301, 14.8 s
+verdicts: edges 20279601, 11.8 s
+{"sets": 3, "sets_without_a_fit": 0, "marks": 220}

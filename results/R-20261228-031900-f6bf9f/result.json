@@ -1,0 +1,40 @@
+{
+ "set": "recovery-nb",
+ "data_origin": "simulated",
+ "stockout_days": 0,
+ "days_set_aside_for_their_price": 0,
+ "at_the_reference_price": {
+  "days": 418286,
+  "suspect": 5591,
+  "share": 0.013366452618543294
+ },
+ "below_it": {
+  "days": 36190,
+  "suspect": 137,
+  "share": 0.003785576126001658
+ },
+ "above_it": {
+  "days": 0,
+  "suspect": 0,
+  "share": null
+ },
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "0c3be5e4dc92f0f326d23baffb755cb68d035fb0a1b9946b04137c8221f44ad1",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "bb93fff055c2a28c380ab4d47874a22974d5c6a892561f6680a66572071a657f",
+   "src/storegym/params.py": "35b487cf689d4d183f5d5c1d88784c15e5c066633a3cbd27abd1ac7bcf4568e0",
+   "src/storegym/world.py": "e4023456fd71af25c7605893587c94398025ba2739e6ad18ee7bfa50ebe4f15d",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "dcecde85b26ea9d834061f33c88ff018ca5cfe32",
+  "uncommitted_changes": false
+ },
+ "metrics": {
+  "at_the_reference_price": 0.013366452618543294,
+  "below_it": 0.003785576126001658
+ }
+}
