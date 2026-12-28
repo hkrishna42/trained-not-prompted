@@ -1,0 +1,30 @@
+{
+ "metrics": {
+  "stockouts": 0
+ },
+ "data_origin": "simulated",
+ "set": "erratic",
+ "seed": 20270101,
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "e34f6164fee4523e5ab3db45a8ef9c9c29642f728b39403330080cae62a267f5",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+   "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+   "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "4b3c7f32c43370ff3d3019fe058df51bd7cc300a",
+  "uncommitted_changes": false
+ },
+ "sets_sha256": "50b2cac8605e0ea111e605a6af3a0c91a9d06335ec0f38c1ad0856fd4e291de9",
+ "selected_specification": {
+  "zero_inflated": false,
+  "harmonics": 1,
+  "events": "event_type",
+  "leads": 3
+ }
+}

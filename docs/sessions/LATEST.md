@@ -1,9 +1,10 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T15:10:45Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 61/132 done. Ledger: 4280 events.
+== LAB BRIEF 2026-12-28T15:26:33Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 61/132 done. Ledger: 4326 events.
 In flight:
+  T2.4 [in_progress] calibration-analyst: Fit and stress the demand model
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.10 [in_progress] lead: Harden Hari's signatures (T0.8 review r1 residuals)
   T2.9a [in_progress] red-team: A first attack on the simulator, on made-up stores, before its rules and code are frozen
@@ -13,7 +14,6 @@ In flight:
   T3.3e [in_progress] stats-analyst: The programs of the first pilot: the keep rule, the report on its first runs, the count of cases that were expected to pay, and the check that the shifts bite
   T4.3b [in_progress] llm-engineer: The cost rule for the language-model arms as code, and a page from which Hari can name the models
 Ready to start (dependencies met):
-  T2.4 calibration-analyst Fit and stress the demand model
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T3.3a baseline-engineer  Phase 2 pilot: how much room the store leaves
