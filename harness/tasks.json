@@ -1645,7 +1645,7 @@
     "T2.4",
     "T2.6"
    ],
-   "accept": "A registered analysis run from main, with T2.4's frozen code (analysis/calibration/worldcheck.py) and after T2.6, reads the train and dev nominal worlds and no other, and reports every item that env_spec 5.2 lists under 'The check before G2'. If more than 10% of the data SKU-worlds are corners, the lead takes the draw limit of protocol 3.5 to protocol-author. A narrower limit needs Hari's approval; then every world is written again with the same keys, and this check and every other run that read the old worlds are made again.",
+   "accept": "A registered analysis run from main, with T2.4's frozen code (analysis/calibration/worldcheck.py) and after T2.6, reads the train and dev nominal worlds and no other, and reports every item that env_spec 5.2 lists under 'The check before G2'. If more than 10% of the data SKU-worlds are corners, the lead takes the draw limit of protocol 3.5 to protocol-author. A narrower limit needs Hari's approval; then every world is written again with the same keys, and this check and every other run that read the old worlds are made again. Also (T2.4's review, round 2): when the calibration report is written again with its section 9, (1) section 6.1 says that the number of data SKUs that are data in both fits is withheld (D-0497), and section 10 names the counts that the report's program withholds; (2) section 1 says beside the check that failed on which of our estimates it bears; (3) section 4 says which way the holdout's departures go; (4) sections 1 and 11 say that the question to Hari is answered. The changed parts are reviewed.",
    "review": [
     "prof-stats",
     "prof-or"
@@ -1991,6 +1991,20 @@
     "integrity-auditor"
    ],
    "gate": "G4"
+  },
+  {
+   "id": "T2.4d",
+   "phase": "7",
+   "title": "The postponed description of the runs without a sale, or a decision that drops it",
+   "owner": "calibration-analyst",
+   "deps": [
+    "T2.4"
+   ],
+   "accept": "Either a decision, reviewed by prof-stats, drops the description of the recorded runs without a sale that event 4339, point 3, agreed on, and the paper says that it was not made; or it is made: a decision names first what is computed from the recorded sales (with the check on dependence between days that event 4526 keeps for it, tried first on a simulated set whose days depend on each other), the integrity-auditor looks before the read and at the record before its first commit, and the result is labelled exploratory and sets no parameter. It closes before a text of the paper leans on section 5 of the calibration report.",
+   "review": [
+    "prof-stats"
+   ],
+   "gate": "G7"
   }
  ]
 }
