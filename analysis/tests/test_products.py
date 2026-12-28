@@ -1400,6 +1400,7 @@ def test_in_the_copy_for_the_first_closing_note_small_groups_are_closed(whole, f
     assert {s["text"] for s in res.sentences if s["place"] in ("S10 C2.1", "S10 C2.2", "S10 C1 llm-A")} == {NOT_PUBLIC}, "E27, wherever a split is closed"
     assert {s["text"] for s in res.sentences if s["place"] in ("5.4 kinds", "5.4 items", "S14 C2.2")} == {P.HELD}
     assert row(res.closed["sentences"], place="5.4 items")["text"] == ITEMS and [row(res.closed["sentences"], place="S10 C2.1")["text"]] == said(found, "S10 C2.1")
+    assert {r["place"]: r["not_yet"] for r in res.closed["sentences"] if "not_yet" in r} == {"S10 C1 llm-A": WAITS}
 
 
 def test_a_sentence_is_as_open_as_the_row_that_has_its_figures(shop, monkeypatch):

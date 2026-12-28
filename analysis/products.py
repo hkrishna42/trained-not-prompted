@@ -8,7 +8,8 @@ analysis/records.py's. Every score, test and interval is analysis/confirm.py's, 
 What may be public is decided in one place, Page.put, with the rules above it. The rest goes into blobs/closed.json of the run's own folder.
 
 What this code cannot see, and a person checks before a run of it is cited:
-  - that Hari's signed answer (event 3506) is in the ledger before an open file with a figure of a group of fewer than ten items is committed;
+  - that Hari's signed answer is in the ledger before an open file with a figure of a group of fewer than ten items is committed. Event 3506 records his yes
+    in chat alone (event 3644);
   - that the runs named by `pto_cases` and `exact_pricing_share` repeat the frozen work (7.1, X8), and that a decision named there says that the work
     cannot be repeated;
   - that a caller of made_of on runs that are not official says so beside the figures.
@@ -741,8 +742,7 @@ def repeated(c, key, name, used):
         c.log.decision(named)
         return None, named
     run = c.log.runs.get(named)
-    what = "is no official run" if run is None else R.files_differ(run, []) or (
-        "" if (run.folder / name).is_file() else f"has no {name}")
+    what = "is no official run" if run is None else R.files_differ(run, []) or ("" if (run.folder / name).is_file() else f"has no {name}")
     if what:
         raise R.Refused(f"`{key}` names {named}: {what} (7.1)")
     used.add(named)
