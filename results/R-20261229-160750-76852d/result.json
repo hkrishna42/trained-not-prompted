@@ -1,0 +1,1342 @@
+{
+ "metrics": {
+  "worlds": 42
+ },
+ "data_origin": "fitted-M5",
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "e34f6164fee4523e5ab3db45a8ef9c9c29642f728b39403330080cae62a267f5",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+   "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+   "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "6e1af9c1d8dd23811d30db6dd79e0879da842401",
+  "uncommitted_changes": false
+ },
+ "fit": "results/R-20261228-151524-51529e",
+ "classification_band": {
+  "parameter": "P30",
+  "basis": "G1 default",
+  "decision": "D-0107",
+  "ledger_seq": 569,
+  "perishable": [
+   0.25,
+   0.45
+  ],
+  "non_perishable": [
+   0.15,
+   0.35
+  ]
+ },
+ "criterion": {
+  "rule": "env_spec 5.3 item 5: the highest mean log predictive probability per holdout observation; within 0.001 nats of it the fewest parameters, then the higher score",
+  "decisions": [
+   {
+    "decision": "D-0093",
+    "ledger_seq": 485
+   },
+   {
+    "decision": "D-0099",
+    "ledger_seq": 522
+   },
+   {
+    "decision": "D-0304",
+    "ledger_seq": 2825
+   }
+  ]
+ },
+ "selected": {
+  "spec": {
+   "zero_inflated": true,
+   "harmonics": 1,
+   "events": "event_name",
+   "leads": 0
+  },
+  "score": -1.8321625002519542,
+  "parameters": 1373
+ },
+ "source_counts": {
+  "candidates": [
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 35,
+    "edge_elastic": 3,
+    "wrong_sign": 5,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 11,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 16,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 6,
+    "weak": 0,
+    "edge_inelastic": 36,
+    "edge_elastic": 3,
+    "wrong_sign": 5,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 11,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 35,
+    "edge_elastic": 3,
+    "wrong_sign": 5,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 11,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 16,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 6,
+    "weak": 0,
+    "edge_inelastic": 36,
+    "edge_elastic": 3,
+    "wrong_sign": 5,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 11,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 6,
+    "weak": 0,
+    "edge_inelastic": 37,
+    "edge_elastic": 2,
+    "wrong_sign": 5,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 12,
+      "edge_elastic": 0,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 6,
+    "weak": 0,
+    "edge_inelastic": 37,
+    "edge_elastic": 2,
+    "wrong_sign": 5,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 12,
+      "edge_elastic": 0,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 6,
+    "weak": 0,
+    "edge_inelastic": 36,
+    "edge_elastic": 2,
+    "wrong_sign": 6,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 11,
+      "edge_elastic": 0,
+      "wrong_sign": 2
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 6,
+    "weak": 0,
+    "edge_inelastic": 36,
+    "edge_elastic": 2,
+    "wrong_sign": 6,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 11,
+      "edge_elastic": 0,
+      "wrong_sign": 2
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 35,
+    "edge_elastic": 2,
+    "wrong_sign": 6,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 3,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 0,
+      "wrong_sign": 2
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 6,
+    "weak": 0,
+    "edge_inelastic": 36,
+    "edge_elastic": 2,
+    "wrong_sign": 6,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 11,
+      "edge_elastic": 0,
+      "wrong_sign": 2
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 35,
+    "edge_elastic": 2,
+    "wrong_sign": 6,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 3,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 0,
+      "wrong_sign": 2
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 35,
+    "edge_elastic": 2,
+    "wrong_sign": 6,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 3,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 0,
+      "wrong_sign": 2
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 5,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 3,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 16,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 5,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 3,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 16,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 5,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 3,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 16,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 5,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 3,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 16,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 35,
+    "edge_elastic": 4,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 2,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 35,
+    "edge_elastic": 4,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 2,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 6,
+    "weak": 0,
+    "edge_inelastic": 35,
+    "edge_elastic": 5,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 3,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 5,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 9,
+      "edge_elastic": 3,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 8,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 4,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 3,
+      "weak": 0,
+      "edge_inelastic": 9,
+      "edge_elastic": 2,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 8,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 4,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 3,
+      "weak": 0,
+      "edge_inelastic": 9,
+      "edge_elastic": 2,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 5,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 9,
+      "edge_elastic": 3,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 8,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 4,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 3,
+      "weak": 0,
+      "edge_inelastic": 9,
+      "edge_elastic": 2,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   }
+  ],
+  "primary": {
+   "items": 50,
+   "data": 11,
+   "weak": 0,
+   "edge_inelastic": 33,
+   "edge_elastic": 2,
+   "wrong_sign": 4,
+   "by_class": {
+    "short": {
+     "items": 15,
+     "data": 4,
+     "weak": 0,
+     "edge_inelastic": 8,
+     "edge_elastic": 1,
+     "wrong_sign": 2
+    },
+    "medium": {
+     "items": 15,
+     "data": 5,
+     "weak": 0,
+     "edge_inelastic": 9,
+     "edge_elastic": 0,
+     "wrong_sign": 1
+    },
+    "non_perishable": {
+     "items": 20,
+     "data": 2,
+     "weak": 0,
+     "edge_inelastic": 16,
+     "edge_elastic": 1,
+     "wrong_sign": 1
+    }
+   }
+  },
+  "keeps_suspect_days": {
+   "items": 50,
+   "data": 8,
+   "weak": 0,
+   "edge_inelastic": 19,
+   "edge_elastic": 2,
+   "wrong_sign": 21,
+   "by_class": {
+    "short": {
+     "items": 15,
+     "data": 5,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 0,
+     "wrong_sign": 7
+    },
+    "medium": {
+     "items": 15,
+     "data": 2,
+     "weak": 0,
+     "edge_inelastic": 4,
+     "edge_elastic": 1,
+     "wrong_sign": 8
+    },
+    "non_perishable": {
+     "items": 20,
+     "data": 1,
+     "weak": 0,
+     "edge_inelastic": 12,
+     "edge_elastic": 1,
+     "wrong_sign": 6
+    }
+   }
+  },
+  "unpooled": {
+   "items": 50,
+   "data": 9,
+   "weak": 0,
+   "edge_inelastic": 30,
+   "edge_elastic": 4,
+   "wrong_sign": 6,
+   "no_estimate": 1,
+   "by_class": {
+    "short": {
+     "items": 15,
+     "data": 4,
+     "weak": 0,
+     "edge_inelastic": 8,
+     "edge_elastic": 1,
+     "wrong_sign": 2
+    },
+    "medium": {
+     "items": 15,
+     "data": 3,
+     "weak": 0,
+     "edge_inelastic": 8,
+     "edge_elastic": 2,
+     "wrong_sign": 2
+    },
+    "non_perishable": {
+     "items": 20,
+     "data": 2,
+     "weak": 0,
+     "edge_inelastic": 14,
+     "edge_elastic": 1,
+     "wrong_sign": 2,
+     "no_estimate": 1
+    }
+   }
+  },
+  "primary_clustered": {
+   "items": 50,
+   "data": 11,
+   "weak": 0,
+   "edge_inelastic": 33,
+   "edge_elastic": 2,
+   "wrong_sign": 4,
+   "by_class": {
+    "short": {
+     "items": 15,
+     "data": 4,
+     "weak": 0,
+     "edge_inelastic": 8,
+     "edge_elastic": 1,
+     "wrong_sign": 2
+    },
+    "medium": {
+     "items": 15,
+     "data": 5,
+     "weak": 0,
+     "edge_inelastic": 9,
+     "edge_elastic": 0,
+     "wrong_sign": 1
+    },
+    "non_perishable": {
+     "items": 20,
+     "data": 2,
+     "weak": 0,
+     "edge_inelastic": 16,
+     "edge_elastic": 1,
+     "wrong_sign": 1
+    }
+   }
+  }
+ },
+ "loadings_floored_at_0": 4,
+ "level_correlation": {
+  "FOODS_1": {
+   "items": 16,
+   "mean_pairwise": {
+    "CA_2": [
+     0.004562620350417775,
+     0.0062515302412947445,
+     0.0063591408172225675,
+     0.005609044135657238,
+     0.005218283551818104,
+     0.00395713927337488,
+     0.0029225207752314446
+    ],
+    "CA_3": [
+     0.0032629676907495113,
+     0.005951574041434767,
+     0.006106408683802774,
+     0.005764955455525067,
+     0.006525813147280779,
+     0.005624209671000013,
+     0.003379602290181349
+    ],
+    "TX_1": [
+     0.0025250608503367762,
+     0.0034972590494148914,
+     0.0036591899590351436,
+     0.003820645027265594,
+     0.0023903947082587547,
+     0.002692523208173177,
+     0.00213311455973703
+    ],
+    "TX_3": [
+     0.0022859916552238958,
+     0.0033490784459206204,
+     0.0028987980373171704,
+     0.002864756646692938,
+     0.0020422094927464644,
+     0.0024219128381146445,
+     0.0015763600630023392
+    ],
+    "WI_1": [
+     0.003486714147161729,
+     0.0067271885962291245,
+     0.006695124524337108,
+     0.007673763640459501,
+     0.004260769234150618,
+     0.0023360677494640215,
+     0.0044201494748566566
+    ],
+    "WI_2": [
+     0.0038197481791340413,
+     0.004933945310797035,
+     0.005211149739386123,
+     0.006154922382655181,
+     0.0036779956324493788,
+     0.00208771819910439,
+     0.003116163351811559
+    ]
+   },
+   "largest": 0.007673763640459501
+  },
+  "FOODS_2": {
+   "items": 4,
+   "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+  },
+  "FOODS_3": {
+   "items": 30,
+   "mean_pairwise": {
+    "CA_2": [
+     0.003325143324345417,
+     0.002729183733726304,
+     0.002752436535336982,
+     0.002257632784431921,
+     0.0018415361769379183,
+     0.0010649233329145062,
+     0.000736565333799651
+    ],
+    "CA_3": [
+     0.00435068100976161,
+     0.0034787676413935136,
+     0.0037087049995588213,
+     0.003490524751946536,
+     0.002685688915733329,
+     0.001990817081984214,
+     0.0013342219282292827
+    ],
+    "TX_1": [
+     0.00214757840159726,
+     0.0028929119246045216,
+     0.003037843825295749,
+     0.0023371285140380864,
+     0.0017682115039575014,
+     0.0011314546326963459,
+     0.0008465743332407747
+    ],
+    "TX_3": [
+     0.002580396259386473,
+     0.0024856918403259477,
+     0.0025619138689500537,
+     0.002105318463653936,
+     0.0016262716406231122,
+     0.0010271679306459406,
+     0.0009242832408797082
+    ],
+    "WI_1": [
+     0.0032056634254885724,
+     0.002880846234342212,
+     0.0033050559397646865,
+     0.0028225354033354923,
+     0.001919488147502576,
+     0.0016348038004105059,
+     0.0009731439643810777
+    ],
+    "WI_2": [
+     0.00354038268220121,
+     0.002493052834440353,
+     0.003477702605460711,
+     0.00300069447623185,
+     0.002056610681725675,
+     0.001646433301597181,
+     0.0010418289374194269
+    ]
+   },
+   "largest": 0.00435068100976161
+  }
+ },
+ "beta_tilde": {
+  "items": 50,
+  "p10": -3.536561488747953,
+  "p25": -2.283506853750149,
+  "median": -1.2527161208859092,
+  "p75": -0.5603511489323139,
+  "p90": -0.21951987102148057,
+  "wrong_sign": 4
+ },
+ "s": {
+  "items": 50,
+  "p10": 0.11869090340653424,
+  "p25": 0.14744246797426042,
+  "median": 0.2955737287174015,
+  "p75": 0.4810241449858109,
+  "p90": 0.7931361237251228
+ },
+ "loading": {
+  "items": 46,
+  "p10": 0.03541059149090375,
+  "p25": 0.04060279414044733,
+  "median": 0.05041566710851286,
+  "p75": 0.07730097551643039,
+  "p90": 0.14158075965453057
+ },
+ "truncated_mass": {
+  "items": 11,
+  "mean": 0.012499841652433312
+ },
+ "departments": [
+  {
+   "dept": "FOODS_1",
+   "items": 16,
+   "s_d": 0.33345513735570126,
+   "drawn": {
+    "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+   }
+  },
+  {
+   "dept": "FOODS_2",
+   "items": 4,
+   "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+  },
+  {
+   "dept": "FOODS_3",
+   "items": 30,
+   "s_d": 0.1736515260148731,
+   "drawn": {
+    "sd_of_mean_log_r": 0.04461559164602765
+   }
+  }
+ ],
+ "corners": {
+  "data": {
+   "items": 11,
+   "sku_worlds": 462,
+   "corners": 153,
+   "share": 0.33116883116883117,
+   "by_kind": {
+    "corner": {
+     "items": 11
+    },
+    "other": {
+     "items": 11
+    }
+   }
+  },
+  "edge_inelastic": {
+   "items": 33,
+   "sku_worlds": 1386,
+   "corners": 0,
+   "share": 0.0,
+   "by_kind": {
+    "corner": {
+     "items": 0
+    },
+    "other": {
+     "items": 33
+    }
+   }
+  },
+  "edge_elastic": {
+   "items": 2,
+   "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+  },
+  "wrong_sign": {
+   "items": 4,
+   "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+  }
+ },
+ "too_many_corners": true,
+ "static_gain_over_list": {
+  "data": {
+   "items": 11,
+   "p10": 0.0,
+   "p25": 0.0,
+   "median": 0.0,
+   "p75": 0.006533213372280189,
+   "p90": 0.030746290796113324,
+   "by_kind": {
+    "gain": {
+     "items": 11
+    }
+   }
+  },
+  "edge_inelastic": {
+   "items": 33,
+   "p10": 0.0,
+   "p25": 0.0,
+   "median": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "by_kind": {
+    "gain": {
+     "items": 0
+    }
+   }
+  },
+  "edge_elastic": {
+   "items": 2,
+   "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+  },
+  "wrong_sign": {
+   "items": 4,
+   "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+  }
+ },
+ "worlds": {
+  "train": 36,
+  "dev": 6,
+  "sha256": {
+   "worlds/open/dev/CA_2-1374-1.json": "4f5eaab46791e9457729714ecd7e745b6fdab4ad75373236736bf920d68a067f",
+   "worlds/open/dev/CA_3-1374-1.json": "3eee7aa98e9b125ffdb9f5f6c7d4b687414d1acb81c1e6d51dd3fbcc1c3b8086",
+   "worlds/open/dev/TX_1-1374-1.json": "05c3d629816cd81227f37c105ff225ca66e0a2593918b07c7b72dba15e90d3fe",
+   "worlds/open/dev/TX_3-1374-1.json": "8326305751efa3633a0175c26a55ff2312b0a673aad17a13e49754fd3745d459",
+   "worlds/open/dev/WI_1-1374-1.json": "6c37073c54bf275a98e34d9d713a7408b92bd37bd92bd67bd971a11ac686b3b2",
+   "worlds/open/dev/WI_2-1374-1.json": "9d40c08fcca5bfdea425f4873b6403470a1ff680a5b1b9260eb6a928c2db8a53",
+   "worlds/open/train/CA_2-1166-1.json": "9e6aecccf70bc9534038c0857d69b92a5acfccad9d7fd71cd2474526992b3934",
+   "worlds/open/train/CA_2-266-1.json": "f06e9f1a0014d4c4aea01e48ca1faa19b31627c6926f548e00f64b9283658bbe",
+   "worlds/open/train/CA_2-446-1.json": "e854680c786cc16b2b548a136e127a943cddc2d58bba67b6bbc63d3106e2e555",
+   "worlds/open/train/CA_2-626-1.json": "be7d4b446899e78401b509e07728bf71379c40551a8090a391161b928674e5a5",
+   "worlds/open/train/CA_2-806-1.json": "35d345c5b7f23329d6037ca624d4001a618e4aacbb396a4c453ed8c0e30f2c8a",
+   "worlds/open/train/CA_2-986-1.json": "f2ed6e16ba322f4c5345b2e24524a5c76fbdb55974e10a301641d93a311627f9",
+   "worlds/open/train/CA_3-1166-1.json": "3614dbff5967342b4bbecc620bf222e72b240bcbc9fbb85942d95aa1fb61b1df",
+   "worlds/open/train/CA_3-266-1.json": "2e81165abe805a71f05751f7f92eeca61acf7d6ad08966d041feb9a06c62b01b",
+   "worlds/open/train/CA_3-446-1.json": "7a9a8d0a52604157021ff69dd215fd38c0ef85ef13dc2835a2443f94e6caa41a",
+   "worlds/open/train/CA_3-626-1.json": "5b277baced92a16d357a9e5191dee3c1edc69fa0294b58f23b3f9973e7956b26",
+   "worlds/open/train/CA_3-806-1.json": "a6035ff873997df6ab5c83a9ba946bee1b87a0c3bb9263b83c8b3887e0c66a48",
+   "worlds/open/train/CA_3-986-1.json": "63e4e052a245afd1b79395179542125fa8558e527d805cec7ec6aada6bb5236b",
+   "worlds/open/train/TX_1-1166-1.json": "ee317cf72bf2a1dab99eda0a03ae5d5ebec0a8ff7289f8770324fb36ab4405d9",
+   "worlds/open/train/TX_1-266-1.json": "b08f64f743dfe21b804e1f4ad74e01fa5edcf09418be38735e7eac7a39ab9c50",
+   "worlds/open/train/TX_1-446-1.json": "64031bfc54db942f3701a45e6ed80b94619037bdb9930e44765081921b6d0876",
+   "worlds/open/train/TX_1-626-1.json": "ac7d39803a31caf9e24fedd15d2418f892e706c145c1b641c057856d33d5d64b",
+   "worlds/open/train/TX_1-806-1.json": "ad3c72eccc9bb16e14b7696951d9d672f2f52432ace674c7b28c21620b835a8c",
+   "worlds/open/train/TX_1-986-1.json": "de8e5e35da3fe7f894ca17a4bb21584c1fce2f467c53b19cee3cea82c6fe011b",
+   "worlds/open/train/TX_3-1166-1.json": "9b60deeed29d216b0068967dea617c01182af2b4e88eec2d934372806a017b19",
+   "worlds/open/train/TX_3-266-1.json": "2c1f5d84cd6631a788cf04eaba2f5f2693512d668b5fac698327c3a598cb02d4",
+   "worlds/open/train/TX_3-446-1.json": "be239531b03561b67732164554ac999f94bc75e410e58a8eb2a2a8161b136a0d",
+   "worlds/open/train/TX_3-626-1.json": "52a01644503207952798bbcc96dcc485a5d954ef6713a8f36a6b5cb6abe909a1",
+   "worlds/open/train/TX_3-806-1.json": "efcdcb373523243a18942d34cb428f3908d77a19f7aa3a80f99b588e68a24025",
+   "worlds/open/train/TX_3-986-1.json": "775e00a11f82047349e0fbba7ac3b1a79b0c4b9dd073f03a2798dfb9b262f9dc",
+   "worlds/open/train/WI_1-1166-1.json": "47c3990e1945a86a74791edba8aca67ead3553b9558bf94addbf41dea241faf5",
+   "worlds/open/train/WI_1-266-1.json": "fc94469b0122c5d33dc8fd407c46e46f12b143acb8a85f1dd5a1c4a58785957e",
+   "worlds/open/train/WI_1-446-1.json": "e2f6dfc24f0334ccea904d495c7ee332a47144c7aca52c3bfd761a8066e1cb1d",
+   "worlds/open/train/WI_1-626-1.json": "f31be87067cdf07022782809bd75d7fbadc1c14b300a064ee5fb4d8a6879ec72",
+   "worlds/open/train/WI_1-806-1.json": "079af6a3e610957d4df5a8e1e105662c3dc9473ce1469302af3f73f8345253ae",
+   "worlds/open/train/WI_1-986-1.json": "c258b0a7f668f8ce71175452540a8c59a76e2c3b83f592b1c15578c7c7501a52",
+   "worlds/open/train/WI_2-1166-1.json": "67ea3bb848dfb15ab990dd74a908299fd365a2a6ab858bd5fb051cecd54a6476",
+   "worlds/open/train/WI_2-266-1.json": "26970ad1fe84109a38a767ddcf82cfcb7edbcab4921fb8ad9ec549d0557bb9dc",
+   "worlds/open/train/WI_2-446-1.json": "5584e5d57534e22a475a8c1b1bc4f6076e8275bf741af72bb044f42270e17b65",
+   "worlds/open/train/WI_2-626-1.json": "607daa21f88b25daa2cff4c7e64fd5183df3169ee56b33d6472b8b14c6b03539",
+   "worlds/open/train/WI_2-806-1.json": "a6cced61c49b1043af1b1a6ca5faa077552afaa227628ab5564cf934c15c3812",
+   "worlds/open/train/WI_2-986-1.json": "b25d674f2f2a69bd1998738419d1a52a3b2ccc86614bcd96b83eb2518d3cfccc"
+  }
+ },
+ "made_from": {
+  "R-20261228-223052-a00cd1": "71241d7390b19abc8caedae8b06af4c313787b2271bc5db3e1952776896c8c1a"
+ },
+ "made_by": {
+  "path": "analysis/calibration",
+  "tree": "e34f6164fee4523e5ab3db45a8ef9c9c29642f728b39403330080cae62a267f5",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+   "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+   "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "8a264c20f897e835fe98481888ba2dae4b82b310",
+  "uncommitted_changes": false,
+  "open_check": "90d0955c11797bbdfe054007960e1e177172c2ae33a4b08d570885c6d31d9020"
+ }
+}
