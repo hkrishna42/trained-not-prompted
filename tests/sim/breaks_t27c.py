@@ -27,8 +27,8 @@ BREAKS = [(name, [("text.py", old, new)]) for name, old, new in (
     ("half-exclusive", "2 * count <= of", "2 * count < of"),
     ("half-too-wide", "2 * count <= of", "2 * count <= of + 1"),
     ("sku-fields-over-sku-days", "(days, 2 * n * days, ", "(days, n * days, "),
-    ("price-clips-over-days", "n * days, n * days, days)))", "days, n * days, days)))"),
-    ("order-clips-over-days", "n * days, n * days, days)))", "n * days, days, days)))"),
+    ("price-clips-over-days", "n * days, n * days, days)", "days, n * days, days)"),
+    ("order-clips-over-days", "n * days, n * days, days)", "n * days, days, days)"),
     ("count-above-denominator-accepted", "if any(out[k] > of for k, of in self._denominators().items()):", "if False:"),
     ("counts-printed-as-numbers", 'f"{k}: {_band(v[k], of[k])}"', 'f"{k}: {v[k]}"'),
 )]
