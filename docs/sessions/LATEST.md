@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T15:18:07Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 75/141 done. Ledger: 5136 events.
+== LAB BRIEF 2026-12-29T15:40:41Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 75/141 done. Ledger: 5139 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T2.10 [in_progress] stats-analyst: Realism report: simulated against held-out data
@@ -19,10 +19,10 @@ Ready to start (dependencies met):
   T4.2e llm-engineer       A reply under another model's name: the client and the runner follow protocol v1.11.0
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it
   T2.9e sim-engineer       The changed end value of D-0310, built ahead on a branch: the simulator and the reference planners, on constructed stores
-Last handover (2026-12-29T14:41:00Z by lead):
-  Hari's approval (event 5098) is recorded, Q-044 answered, the hold on the study's worlds lifted. T2.10's one read of the recorded sales is made under D-0558: R-20261229-143456-038866, exit 0, clean; integrity-auditor's looks before and after say yes (events 5107, 5108, 5122), also on single items; its open files are committed. Held out: 4 rows unlike the data (daily sales in volume groups 1, 4 and 5; price response of the items set at the low edge), 10 within the limit, 5 not settled. The cause of the four is not known. T2.6b passed (event 5112) and is closed (event 5120); its major finding is answered in docs/review_responses/T2.6b-round1.md, and D-0561 orders a count that splits the short 
-  NEXT: (1) T2.8: run-operator a5895b9336367dbd1 has runs 1 to 3 going (first: R-20261229-143020-5a4d0d), then run 4; until they have ended nothing is merged under src, experiments, tests, scripts or configs. Then the lead looks at run 4's result.json, the integrity-auditor at the capacity groups before the commit, and test-engineer reviews. (2) When the joined copy's tests have passed and T2.8's runs hav
-  RISKS: The simulator is not changed because of T2.10: a change after this look is a deviation. No text says that demand tripled in the SKUs with a short cover before D-0561's count. The decision on train-v1 has to name exactly one official run of naive and one of oracle, or T3.14a's program stops (note on 
+Last handover (2026-12-29T15:40:36Z by lead):
+  Seven branches are read, scanned (gitleaks, trip words) and joined in the scratch copy mg-22, none merged yet: T3.14a 64793a0b39ebe6d6c6a27839b5ee801c625a3f72, T4.4a 8055573afbd330bbfe12a551508fcd6e6c84f9a2, T2.8's count (D-0561) 5a564eb830f615c25be9144a9e6509796694ccc1, T2.9d's text 8d9b57d75fb174ca43d2c3230c5275b3214b7fc9, T2.6e 563a6a4729eddb6dc876f69ffa385445a05513ac, T3.6a 95a1ba70bde9840705869557c9fc8f3ae4b0540f, T2.10's page 3015260a40df177f2f925a182574d59eb02cf67d. Tests on joined copies: tests/calibration 673 of 673, analysis/tests 1625 of 1625 (with T3.14a only), tests/redteam 143, cost rule 299, ladder and cover split 36, learning curves 70, loop 56, pilot runs and keep 350, slow 
+  NEXT: (1) When run-operator a5895b9336367dbd1 reports T2.8's run 4: the lead looks at result.json, the integrity-auditor ad31f08be94e54aab at the capacity groups before the commit. (2) Then merge the seven branches one at a time, compare the tree with mg-22, ./h check, freeze verify, push. (3) Runs from main by run-operator: cover_split (T2.8-expected.md, section 7), analysis.open_check and then calibra
+  RISKS: For the reviewers: prof-rl on T4.4a's S1 (calls repeated after an outage are left out of a day's cost, the less careful reading), on D-0557's two readings and on the load rule of T3.5; prof-stats on the long runs without a sale in T2.10 (27.2 to 31.6 percent of recorded days in groups 2 to 5 against
 Reviews not yet passed:
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r2.md)
 Budget: api $0/$600, gpu $0/$150
