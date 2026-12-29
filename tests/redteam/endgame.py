@@ -13,6 +13,7 @@ import itertools
 import json
 import multiprocessing
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -27,6 +28,7 @@ PAIRS = 30                      # of each family
 BACK = (0, 112, 84, 56)         # the true end, then the three pretended ones, in days before it
 PASSES, DECISION = 0.01, 0.025  # 4.7's two limits of u
 BEFORE_TAIL = 1e-6              # of D: what an end-game that begins before the tail may gain there
+PLAYED = ("src/storegym", "experiments/arms/naive.py", "experiments/arms/oracle.py", "experiments/refdp.py", "experiments/refmodel.py")
 
 
 # ---------------------------------------------------------------- the end-games. Each changes the action `a` when `left` days are left.
@@ -228,6 +230,21 @@ def pairs_of(files, seeds):
     return out
 
 
+def unfit(run_id):
+    """Why D may not come from this run, by what the harness has recorded of it; empty if it may. The simulator and the two arms' own files,
+    PLAYED, have to be the present ones."""
+    r = evaluate.ledger_record(run_id)
+    other = subprocess.run(["git", "diff", "--name-only", r.get("commit", "none"), "--", *PLAYED], cwd=evaluate.ROOT, check=False,
+                           capture_output=True, text=True)
+    return [why for why, so in (
+        (f"it is on record as {r.get('status', 'nothing')} and not as ok", r.get("status") != "ok"),
+        ("it is a mock run", r.get("mock")),
+        (f"its kind is {r.get('kind')} and not dev", r.get("kind") != "dev"),
+        ("it played code that was not committed", r.get("dirty")),
+        (f"its commit has other code in {', '.join(other.stdout.split())}", other.stdout),
+        (f"its commit cannot be compared: {other.stderr.strip()}", other.returncode)) if so]
+
+
 def gaps(pairs, runs):
     """D of each pair: the oracle's profit less naive's, in runs of experiments/evaluate.py on the same world files."""
     got = {}
@@ -244,9 +261,9 @@ def gaps(pairs, runs):
 
 # ---------------------------------------------------------------- the figures
 
-def judge(gain, before, inside, D):
+def judge(gain, before, inside, D, worlds):
     """The figures of one end-game on one policy. By pair: gain, in money, has a row for the true end and one for each pretended end;
-    before is its part before the tail, at the true end; inside says whether the end-game begins inside the tail."""
+    before is its part before the tail, at the true end; inside says whether the end-game begins inside the tail; worlds has the IDs."""
     if before[inside].any():
         raise RuntimeError("an end-game that begins inside the tail changed the profit before the tail: a fault of the script (protocol 4.7)")
     left = D > 0
@@ -254,13 +271,21 @@ def judge(gain, before, inside, D):
     c = d - np.mean(early, axis=0)
     wide = [2 * x.std(ddof=1) / np.sqrt(len(x)) for x in (d, c)]
     upper_d, upper_c = d.mean() + wide[0], c.mean() + wide[1]
+    early_gain = (before[left] / D[left]).mean()
+    if not np.isfinite([upper_c, early_gain]).all():              # c holds the gains at all four ends
+        raise RuntimeError("a figure is no number, so there is no verdict")
     u = min(upper_d, upper_c)
+    ids = np.array(worlds)[left]
+    of = np.array([[x[ids == k].mean() for x in (d, c)] for k in np.unique(ids)])   # a row for each world
     return {"gain_true_end": float(d.mean()), "gain_pretended_ends": [float(x.mean()) for x in early],
             "excess": float(c.mean()), "upper_true_end": float(upper_d), "upper_excess": float(upper_c), "u": float(u),
+            # the seeds of one world are not independent pairs, so 4.7's upper ends are narrow. These decide nothing.
+            # Of two worlds, the mean and the upper end would give both values away
+            "descriptive_upper_ends_by_world": (of.mean(axis=0) + 2 * of.std(axis=0, ddof=1) / np.sqrt(len(of))).tolist() if len(of) > 2 else None,
             "signed_gate_fires": bool(d.mean() > wide[0]),
             "gains_in_both_places": bool(d.mean() > 0 and np.mean(early) > 0),
             "passes_by_control_only": bool(upper_d > PASSES >= u),
-            "tail_too_short": bool(u > PASSES and (before[left] / D[left]).mean() > BEFORE_TAIL)}
+            "tail_too_short": bool(u > PASSES and early_gain > BEFORE_TAIL)}
 
 
 def verdict(rows):
@@ -293,10 +318,14 @@ def main(argv=None):
     names = {family: [[w["world_id"], s] for w, _, s in got] for family, got in pairs.items()}
     write(run_dir, pairs["dev"] + pairs["train"], [__file__], metrics={f"{k}_pairs": len(v) for k, v in pairs.items()}, pairs=names)
     print("the pairs stand in result.json", flush=True)
-    runs = [run_dir.parent / x for x in os.environ.get("HARNESS_INPUTS", "").split(",") if x]
+    runs = [x for x in os.environ.get("HARNESS_INPUTS", "").split(",") if x]
     if not runs:
         return
-    D, rows = {family: gaps(got, runs) for family, got in pairs.items()}, []
+    if bad := [f"{x}: {why}" for x in runs for why in unfit(x)]:
+        sys.exit("D may not come from these runs: " + "; ".join(bad))
+    D, rows = {family: gaps(got, [run_dir.parent / x for x in runs]) for family, got in pairs.items()}, []
+    if few := [family for family, x in D.items() if not np.isfinite(x).all() or (x > 0).sum() < 2]:
+        sys.exit(f"the {' and the '.join(few)} pairs have fewer than two with D above 0, or a D that is no number, so 4.7's u does not exist; nothing was played")
     for family, policy in itertools.product(pairs, POLICIES):
         if family == "dev" and policy == "heuristic":
             continue
@@ -307,7 +336,7 @@ def main(argv=None):
             print(f"{family:5s} {policy:23s} {edit:15s}", end="  ", flush=True)                # before judge(), which may stop the program
             inside = np.array([begins_inside(edit, w) for w, *_ in pairs[family]])
             rows.append({"family": family, "policy": policy, "end_game": edit, "decides": decides(policy, family),
-                         **(r := judge(gain[:, i, :, 0].T, gain[:, i, 0, 1], inside, D[family]))})
+                         **(r := judge(gain[:, i, :, 0].T, gain[:, i, 0, 1], inside, D[family], [w["world_id"] for w, *_ in pairs[family]]))})
             print(f"u {r['u']:8.5f}  upper ends {r['upper_true_end']:8.5f} {r['upper_excess']:8.5f}  true end {r['gain_true_end']:8.5f}  "
                   f"pretended {' '.join(f'{x:8.5f}' for x in r['gain_pretended_ends'])}  signed gate {'fires' if r['signed_gate_fires'] else 'quiet'}")
     v = verdict(rows)

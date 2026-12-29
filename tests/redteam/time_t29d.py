@@ -70,7 +70,7 @@ def main():
         (tmp / "R-made-up" / "episodes.jsonl").write_text("".join(
             json.dumps({"arm": arm, "world_id": w["world_id"], "eval_seed": s, "world_sha256": digest, "profit": 1000.0 * (arm == "oracle")}) + "\n"
             for got in endgame.pairs_of(files, [SEED]).values() for w, digest, s in got for arm in ("naive", "oracle")))
-        os.environ["HARNESS_INPUTS"] = "R-made-up"
+        os.environ["HARNESS_INPUTS"], endgame.unfit = "R-made-up", lambda run_id: []   # that run is on no record
         got = {"oracle": timed(evaluate, tmp / "R-oracle", files[:1], "--arm", "oracle")}
         print(got, flush=True)
         got["attack"] = timed(attack, tmp / "R-attack", files[:1])

@@ -7,6 +7,7 @@ It writes the kinds of fault that it found, the number of episodes of each and o
 A run that found faults ends like any other; `kinds_of_fault` in result.json is then above 0.
 """
 import itertools
+import json
 
 import numpy as np
 
@@ -109,9 +110,9 @@ def search(score, seed, count):
 
 # ---------------------------------------------------------------- what may be wrong with an episode
 
-def recount(world, rec):
+def recount(world, rec, obs, demand):
     """What the units of an episode do not explain, by kind; empty if nothing. The money is worked out again from the units at the
-    world's own costs, by env_spec 7."""
+    world's own costs, by env_spec 7. obs is the first morning, and demand the table of (day, SKU, price index)."""
     price, cost, pack, lead, life, span = (np.asarray(world["skus"][k]) for k in (
         "list_price", "unit_cost", "case_pack", "lead_time", "shelf_life", "price_range"))
     came, sold, gone, end, placed, index = (rec[k] for k in ("arrivals", "sales", "spoiled", "on_hand_end", "order_placed", "price_index"))
@@ -120,6 +121,9 @@ def recount(world, rec):
     left = start - sold - gone
     so_far = np.vstack([np.zeros(N), came.cumsum(axis=0)])       # units received before day t
     first = day - life + 2                                       # what is on hand at the end of day t came on this day or later
+    left_by = sold + gone
+    # the inventory position (env_spec 2) after each day's order: only an order adds to it, and only sales and write-offs take from it
+    held = obs["on_hand"].sum(axis=1) + obs["pipeline"].sum(axis=1) + (placed * pack).cumsum(axis=0) - left_by.cumsum(axis=0) + left_by
     paid = world["holding_rate"] * cost / 365 * end + world["order_fee"] * (placed > 0) + world["disposal_rate"] * cost * gone
     cash = rec["price"] * sold - cost * came - paid
     reward = rec["price"] * sold - cost * (sold + gone) - paid - world["lost_sale_penalty"] * price * (rec["demand"] - sold)
@@ -130,6 +134,8 @@ def recount(world, rec):
         "stock that does not add up": left != end,
         "negative stock": np.minimum.reduce([left, end, came, sold, gone]) < 0,
         "more sold than there was or than was asked for": sold > np.minimum(start, rec["demand"]),
+        "demand that the day's price does not explain": rec["demand"] != demand[day, sku, index],
+        "more on hand and on order than capacity allows": held > obs["capacity"],
         "a price off the grid or outside the SKU's range":
             (rec["price"] != refmodel.cents(price)[sku, index] / 100) | (index < span[:, 0]) | (index > span[:, 1]),
         "money that the units do not explain": not (np.allclose(reward.sum(axis=1), rec["reward"], rtol=0, atol=1e-6)
@@ -152,21 +158,27 @@ def above_q_max(obs, q_max):
     return int((obs["capacity"] // obs["case_pack"] > q_max).sum())
 
 
-def bounds(world, seed):
-    """The first morning, and each SKU's hindsight bound (T3.3), whose demand map is not the simulator's own code."""
+def demanded(world, seed):
+    """The first morning, the privileged values, and the demand by day, SKU and price index: env_spec 5.1's map of the episode's own shocks,
+    in the planners' code and not in the simulator's."""
     env = storegym.StoreEnv(world=world)
     obs, _ = env.reset(seed=seed)
     given = env.privileged("hindsight")
-    demand = refmodel.demand_table(obs, given)
-    return obs, np.array([refmip.bound(sku, demand[:, i])["bound"] for i, sku in enumerate(refmodel.skus(obs, given, q_max=world["q_max"]))])
+    return obs, given, refmodel.demand_table(obs, given)
 
 
-def play(world, seed, what):
+def bounds(world, seed):
+    """The first morning, the demand table and each SKU's hindsight bound (T3.3)."""
+    obs, given, demand = demanded(world, seed)
+    return obs, demand, np.array([refmip.bound(sku, demand[:, i])["bound"] for i, sku in enumerate(refmodel.skus(obs, given, q_max=world["q_max"]))])
+
+
+def play(world, seed, what, obs, demand):
     """One episode of naive, of one of the 54 by its name, or of p2's policy with these parameters: what its units do not explain, and
     its profit by SKU."""
     make = naive.make if what == "naive" else policy(what, world["T"]) if isinstance(what, dict) else extremes(world["T"])[what]
     rec = endgame.record(world, seed, make)
-    return recount(world, rec), rec["revenue"].sum(axis=0) - sum(rec[k].sum(axis=0) for k in COSTS)
+    return recount(world, rec, obs, demand), rec["revenue"].sum(axis=0) - sum(rec[k].sum(axis=0) for k in COSTS)
 
 
 def main(argv=None):
@@ -175,26 +187,29 @@ def main(argv=None):
 
     def note(kinds, what, world, seed):
         for kind in kinds:
-            example = {"policy": what, "world": world["world_id"], "seed": seed}
-            found.setdefault(kind, {"episodes": 0, "example": example})["episodes"] += 1
+            if kind not in found:                                # said at once: a run that dies later has no result.json
+                found[kind] = {"episodes": 0, "example": {"policy": what, "world": world["world_id"], "seed": seed}}
+                print(f"found: {kind}, first in {json.dumps(found[kind]['example'])}", flush=True)
+            found[kind]["episodes"] += 1
 
     def attacked(what, on):
         """Plays a policy on these stores, notes what is wrong, and gives its mean share of the bound, which stays in this process."""
         nonlocal episodes
         shares = []
-        for (kinds, J), (world, seed, top, base) in zip(endgame.apart(play, [(w, s, what) for w, s, *_ in on]), on, strict=True):
+        jobs = [(w, s, what, *known) for w, s, _, _, *known in on]
+        for (kinds, J), (world, seed, top, base, *_) in zip(endgame.apart(play, jobs), on, strict=True):
             note(kinds + too_good(J, top, base), what, world, seed)
             shares.append(J.sum() / top.sum())
         episodes += len(on)
         return np.mean(shares)
 
     for seed, (world, _) in itertools.product(a.seeds, worlds):
-        obs, top = bounds(world, seed)
+        obs, demand, top = bounds(world, seed)
         if above_q_max(obs, world["q_max"]):
             note(["capacity above Q_max"], None, world, seed)
-        [(kinds, J)] = endgame.apart(play, [(world, seed, "naive")])
+        [(kinds, J)] = endgame.apart(play, [(world, seed, "naive", obs, demand)])
         note(kinds, "naive", world, seed)
-        stores.append((world, seed, top, J.sum()))
+        stores.append((world, seed, top, J.sum(), obs, demand))
         print(f"{world['world_id']}, seed {seed}: the bound is worked out", flush=True)
     names = list(extremes(worlds[0][0]["T"]))
     for name in names:

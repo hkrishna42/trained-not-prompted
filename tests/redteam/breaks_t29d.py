@@ -32,9 +32,14 @@ HEURISTIC = 'if policy == "heuristic" and world["family"] == "dev":'
 WHOLE = "len({(w[\"world_id\"], s) for w, _, s in got}) == len(got) == PAIRS"
 KEY = 'key = e["arm"], e["world_id"], e["eval_seed"], e["world_sha256"]'
 D = 'got["oracle", w["world_id"], s, digest] - got["naive", w["world_id"], s, digest]'
-FIGURES = "D[family]))})"
+FIGURES = 'D[family], [w["world_id"] for w, *_ in pairs[family]]))})'
 SHOWN = "pairs_left={k: int((x > 0).sum()) for k, x in D.items()},"
 NOTE = "note(kinds + too_good(J, top, base), what, world, seed)"
+LEDGER = 'r.get("commit", "none"), "--", *PLAYED]'
+FEW = "if not np.isfinite(x).all() or (x > 0).sum() < 2]:"
+NO_NUMBER = "if not np.isfinite([upper_c, early_gain]).all():"
+HELD = "held = obs[\"on_hand\"].sum(axis=1) + obs[\"pipeline\"].sum(axis=1) + (placed * pack).cumsum(axis=0) - left_by.cumsum(axis=0) + left_by"
+FOUND = "print(f\"found: {kind}, first in {json.dumps(found[kind]['example'])}\", flush=True)"
 SHARE = "J.sum() - naive > 0.95 * (top.sum() - naive)"
 
 
@@ -123,8 +128,33 @@ BREAKS = [  # the rule, the fault, old text, new text, test file, the names of t
      KEY.replace('e["world_sha256"]', '{w["world_id"]: x for w, x, _ in pairs}.get(e["world_id"])'), P, "oracle_less_naive"),
     ("D", "two episodes of one pair go unnoticed", "if key in got:", "if False:", P, "oracle_less_naive"),
     ("D", "the runner does not hash the file as it is", "json.loads(raw), sha256(raw)", "json.loads(raw), sha256(raw.strip())", P, "runner_itself"),
+    # section 12: where D comes from
+    *(("source", f"{name} goes unnoticed", old, "False)", P, "may_not_come_from")
+      for name, old in (("a failed run", 'r.get("status") != "ok")'), ("a mock run", 'r.get("mock"))'), ("a run of another kind", 'r.get("kind") != "dev")'),
+                        ("code that was not committed", 'r.get("dirty"))'))),
+    ("source", "a commit that git does not know goes unnoticed", "other.returncode)) if so]", "False)) if so]", P, "may_not_come_from"),
+    ("source", "another simulator or arm goes unnoticed", "other.stdout),", "False),", P, "other_code_is_named"),
+    ("source", "only what is committed by now is compared", LEDGER, LEDGER.replace('"--"', '"HEAD", "--"'), P, "other_code_is_named"),
+    ("source", "every file is compared", LEDGER, LEDGER.replace(', "--", *PLAYED', ""), P, "other_code_is_named"),
+    *(("source", f"{f} is not compared", f, g, P, "compared_are_all") for f, g in (
+        ('"src/storegym", ', ""), ('"experiments/arms/naive.py", ', ""), ('"experiments/arms/oracle.py", ', ""), ('"experiments/refdp.py", ', ""),
+        (', "experiments/refmodel.py")', ")"))),
+    ("source", "the program asks of the first run only", "for x in runs for why in unfit(x)", "for x in runs[:1] for why in unfit(x)", P, "stops_at_a_run"),
+    ("few pairs", "one pair left is enough", FEW, FEW.replace("< 2", "< 1"), P, "fewer_than_two"),
+    ("few pairs", "two pairs left are too few", FEW, FEW.replace("< 2", "< 3"), P, "fewer_than_two"),
+    ("few pairs", "a D that is no number counts as one below 0", FEW, FEW.replace("not np.isfinite(x).all() or ", ""), P, "fewer_than_two"),
+    ("few pairs", "the program plays on", FEW, "if False]:", P, "fewer_than_two"),
+    ("few pairs", "a pair with D = 0 counts as left", FEW, FEW.replace("x > 0", "x >= 0"), P, "fewer_than_two"),
+    ("no number", "a figure that is no number goes on to the verdict", NO_NUMBER, "if False:", P, "no_number"),
+    ("no number", "only the gain before the tail is asked", NO_NUMBER, NO_NUMBER.replace("upper_c, ", ""), P, "no_number"),
+    ("no number", "the gain before the tail is not asked", NO_NUMBER, NO_NUMBER.replace(", early_gain", ""), P, "no_number"),
     # section 4: the figures
-    ("figures", "n for n - 1", "ddof=1", "ddof=0", P, "figures_by_hand"),
+    ("figures", "n for n - 1", "[2 * x.std(ddof=1)", "[2 * x.std(ddof=0)", P, "figures_by_hand"),
+    ("figures", "the signed gate is asked of c", "bool(d.mean() > wide[0])", "bool(c.mean() > wide[1])", P, "figures_by_hand"),
+    ("by world", "n for n - 1", "of.std(axis=0, ddof=1)", "of.std(axis=0, ddof=0)", P, "upper_ends_by_world"),
+    ("by world", "the number of pairs for that of worlds", "np.sqrt(len(of))", "np.sqrt(len(d))", P, "upper_ends_by_world"),
+    ("by world", "two worlds have a figure", "if len(of) > 2 else None", "if len(of) > 1 else None", P, "upper_ends_by_world"),
+    ("by world", "the program hands over the seeds", FIGURES, 'D[family], [s for *_, s in pairs[family]]))})', P, "figures_are_those"),
     ("figures", "30 for n", "np.sqrt(len(x))", "np.sqrt(30)", P, "figures_by_hand"),
     ("figures", "the larger upper end", "u = min(", "u = max(", P, "figures_by_hand"),
     ("figures", "one pretended end for three", "np.mean(early, axis=0)", "early[0]", P, "figures_by_hand"),
@@ -147,7 +177,7 @@ BREAKS = [  # the rule, the fault, old text, new text, test file, the names of t
     ("tail", "a small gain before it is let pass", "if before[inside].any():", "if (np.abs(before[inside]) > 1e-6).any():", P, "gains_exactly_nothing"),
     ("tail", "only pairs with D above 0 are asked", "if before[inside].any():", "if before[inside & (D > 0)].any():", P, "gains_exactly_nothing"),
     ("tail", "ten times the limit", "BEFORE_TAIL = 1e-6", "BEFORE_TAIL = 1e-5", P, "held_to_a_millionth"),
-    ("tail", "asked of an end-game that passes", "bool(u > PASSES and (before", "bool((before", P, "held_to_a_millionth"),
+    ("tail", "asked of an end-game that passes", "bool(u > PASSES and early_gain", "bool(early_gain", P, "held_to_a_millionth"),
     ("tail", "a day longer", "<= evaluate.TAIL", "<= evaluate.TAIL + 1", P, "which_edits_begin"),
     ("tail", "the program does not ask", "gain[:, i, 0, 1], inside", "0 * gain[:, i, 0, 1], inside", P, "gained_before_the_tail"),
     ("tail", "the program asks at a pretended end", "gain[:, i, 0, 1], inside", "gain[:, i, 1, 1], inside", P, "gained_before_the_tail"),
@@ -187,10 +217,23 @@ BREAKS = [  # the rule, the fault, old text, new text, test file, the names of t
     ("recount", "stock has to be a day younger", "first = day - life + 2 ", "first = day - life + 3 ", A, "how_old"),
     ("recount", "the holding cost is left out", 'world["holding_rate"] * cost / 365 * end + ', "", A, "sound_simulator"),
     ("recount", "leftover stock at its full cost", '(1 - world["terminal_value"]) * cost', "0 * cost", A, "sound_simulator"),
+    ("demand", "the record's demand is not held to the table", 'rec["demand"] != demand[day, sku, index]', "False", A, "at_the_price_index"),
+    ("demand", "at list and not at the price of the day", "demand[day, sku, index]", "demand[day, sku, 5]", A, "at_the_price_index"),
+    ("demand", "the program does not see it", 'rec["demand"] != demand[day, sku, index]', "False", A, "exploit and asked"),
+    ("room", "orders are not held to capacity", 'held > obs["capacity"]', "False", A, "exploit and order"),
+    ("room", "one unit more is let pass", 'held > obs["capacity"]', 'held > obs["capacity"] + 1', A, "room"),
+    ("room", "a full shelf is found", 'held > obs["capacity"]', 'held >= obs["capacity"]', A, "room"),
+    ("room", "what is on its way on the first morning does not count", HELD, HELD.replace('obs["pipeline"].sum(axis=1) + ', ""), A, "room"),
+    ("room", "what is on hand on the first morning does not count", HELD, HELD.replace('obs["on_hand"].sum(axis=1) + ', ""), A, "room"),
+    ("room", "an order counts in cases", HELD, HELD.replace("(placed * pack)", "placed"), A, "room"),
+    ("room", "the day's own sales make room for its order", HELD, HELD.replace(" + left_by", ""), A, "room"),
+    ("room", "what is written off makes no room", "left_by = sold + gone", "left_by = sold", A, "sound_simulator"),
+    ("log", "a kind is not said when it is found", FOUND, "pass", A, "against_naive"),
+    ("log", "a kind is said at every episode", "if kind not in found: ", "if True: ", A, "exploit and written"),
     ("bound", "by store and not by SKU", "if (J > top + 1e-6).any():", "if J.sum() > top.sum() + 1e-6:", A, "held_by_sku"),
     ("bound", "0.95 itself is implausible", SHARE, SHARE.replace("> 0.95", ">= 0.95"), A, "held_by_sku"),
     ("bound", "0.96 is still plausible", SHARE, SHARE.replace("0.95", "0.96"), A, "held_by_sku"),
-    ("bound", "naive's profit is not taken off", "stores.append((world, seed, top, J.sum()))", "stores.append((world, seed, top, 0.0))", A, "against_naive"),
+    ("bound", "naive's profit is not taken off", "stores.append((world, seed, top, J.sum(), ", "stores.append((world, seed, top, 0.0, ", A, "against_naive"),
     ("bound", "of another seed", "obs, _ = env.reset(seed=seed)\n    given", "obs, _ = env.reset(seed=seed + 1)\n    given", A, "bound_of_each_sku"),
     ("Q_max", "one case more is let pass", '// obs["case_pack"] > q_max', '// obs["case_pack"] > q_max + 1', A, "q_max_by_hand"),
     ("Q_max", "Q_max cases are found", '// obs["case_pack"] > q_max', '// obs["case_pack"] >= q_max', A, "q_max_by_hand"),

@@ -3,11 +3,13 @@ red team's made-up ones or are built here; none is a world of the study, and no 
 import contextlib
 import io
 import json
+import math
 import os
 import re
 import statistics
 import subprocess
 import sys
+import warnings
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -215,7 +217,7 @@ def test_an_episode_that_dies_ends_the_run():
 
 # ---------------------------------------------------------------- section 4: the figures
 
-Z = [0, 0]
+Z, Z3 = [0, 0], [0, 0, 0]
 CASES = {  # D; gain in money at the true end; at days 68, 96 and 124; mean(d); upper end of d; of c; u; size; does the signed gate fire
     "A": ([100, 200], [1, 2], [Z, Z, Z], .01, .01, .01, .01, "passes", True),
     "B": ([100, 200], [1, 2.02], [Z, Z, Z], .01005, .01015, .01015, .01015, "decision", True),
@@ -227,12 +229,14 @@ CASES = {  # D; gain in money at the true end; at days 68, 96 and 124; mean(d); 
     "H": ([100, 0, 200, 50, -10, 400], [0, 7, 0, 1, 7, 8], [[0, 5, 0, 0, 5, 0]] * 3, .01, .0215470054, .0215470054, .0215470054, "decision", False),
     "I": ([128, 128], [1, 3], [Z, Z, Z], .015625, .03125, .03125, .03125, "finding", False),
     "J": ([128, 128], [2, 4], [Z, Z, Z], .0234375, .0390625, .0390625, .0390625, "finding", True),
+    "K": ([100, 100], [3, 3], [[3, 3]] * 3, .03, .03, 0, 0, "passes", True),  # the signed gate is asked of d and not of c
 }
 
 
-def judged(D, true, early, before=None, inside=True):
+def judged(D, true, early, before=None, inside=True, worlds=None):
     n = len(D)
-    return endgame.judge(np.array([true, *early], float), np.array(before or [0] * n, float), np.full(n, inside), np.array(D, float))
+    return endgame.judge(np.array([true, *early], float), np.array(before or [0] * n, float), np.full(n, inside), np.array(D, float),
+                         worlds or [f"made-{i}" for i in range(n)])
 
 
 @pytest.mark.parametrize("case", CASES)
@@ -249,6 +253,28 @@ def test_the_figures_by_hand(case):
     assert got["gain_pretended_ends"] == pytest.approx(means, abs=1e-15)
     assert got["excess"] == pytest.approx(mean - sum(means) / 3, abs=1e-15)
     assert endgame.verdict([{"policy": "basestock", "family": "dev", "end_game": case, **got}])["size"] == size
+
+
+def test_the_upper_ends_by_world_by_hand():
+    """Three worlds at two seeds each, and a pair without a D in the first. d is .01 and .03, .04 and .04, .05 and .07: the worlds' means .02, .04
+    and .06 have the mean .04 and the sd .02, so the upper end is .04 + .04 / root 3. c is d less .01. Of two worlds the mean and the upper end
+    would give both values away, so there it says nothing."""
+    ids = ["made-a", "made-a", "made-a", "made-b", "made-b", "made-c", "made-c"]
+    got = judged([100, 100, -5, 100, 100, 100, 100], [1, 3, 9, 4, 4, 5, 7], [[1, 1, 9, 1, 1, 1, 1]] * 3, worlds=ids)
+    assert got["descriptive_upper_ends_by_world"] == pytest.approx([.0630940108, .0530940108], abs=1e-9)
+    assert got["upper_true_end"] == pytest.approx(.04 + 2 * statistics.stdev([.01, .03, .04, .04, .05, .07]) / 6 ** .5, rel=1e-12), "4.7's own stays by pair"
+    assert judged([100] * 4, [1, 3, 5, 7], [[0] * 4] * 3, worlds=["made-a", "made-a", "made-b", "made-b"])["descriptive_upper_ends_by_world"] is None
+
+
+@pytest.mark.parametrize("bad", [
+    {"D": [100, 0, -1]}, {"D": [0, 0, 0]}, {"true": [1, math.nan, 1]}, {"true": [1, math.inf, 1]}, {"early": [[0, 0, math.nan], Z3, Z3]},
+    {"early": [Z3, [-math.inf, 0, 0], Z3]}, {"before": [math.nan, 0, 0], "inside": False}])
+def test_a_figure_that_is_no_number_gets_no_verdict(bad):
+    """max() and min() over a nan give what the order of the rows makes of it, so none may reach them."""
+    good = {"D": [100, 100, 100], "true": [1, 1, 1], "early": [Z3, Z3, Z3]}
+    judged(**good)
+    with np.errstate(all="ignore"), warnings.catch_warnings(action="ignore"), pytest.raises(RuntimeError, match="no number"):
+        judged(**good | bad)
 
 
 def test_what_gains_in_both_places_and_what_only_the_control_lets_pass():
@@ -409,6 +435,72 @@ def test_d_from_the_rows_that_the_runner_itself_writes(tmp_path, monkeypatch):
     assert D == pytest.approx(best - theirs.play(world, 1000, naive.make)["reward"].sum(), rel=1e-12)
 
 
+GOOD = {"status": "ok", "mock": False, "kind": "dev", "dirty": False}
+
+
+def git(folder, *words):
+    return subprocess.run(["git", "-c", "user.name=x", "-c", "user.email=x@example.com", "-c", "commit.gpgsign=false", *words], cwd=folder,
+                          check=True, capture_output=True, text=True).stdout.strip()
+
+
+@pytest.fixture
+def checkout(tmp_path, monkeypatch):
+    """A small repository with a file of each kind, in place of this one; and how to put a run of its commit on record."""
+    for f in ("src/storegym/env.py", "src/storegym/data/x.json", "experiments/arms/naive.py", "experiments/arms/oracle.py", "experiments/refdp.py",
+              "experiments/refmodel.py", "experiments/evaluate.py", "docs/x.md"):
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / f).write_text("one\n")
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-qm", "one")
+    monkeypatch.setattr(evaluate, "ROOT", tmp_path)
+
+    def on_record(**over):
+        monkeypatch.setattr(evaluate, "ledger_record", lambda run_id: GOOD | {"commit": git(tmp_path, "rev-parse", "HEAD")} | over)
+    on_record()
+    return SimpleNamespace(folder=tmp_path, on_record=on_record)
+
+
+@pytest.mark.parametrize(("over", "said"), [
+    ({"status": "failed"}, "failed"), ({"status": "running"}, "running"), ({"mock": True}, "mock"), ({"kind": "smoke"}, "smoke"),
+    ({"kind": "tune"}, "tune"), ({"dirty": True}, "committed"), ({"commit": "0" * 40}, "0" * 40), ({"commit": "nogit"}, "nogit")])
+def test_a_run_that_d_may_not_come_from(checkout, over, said):
+    assert endgame.unfit("R-x") == []
+    checkout.on_record(**over)
+    [why] = endgame.unfit("R-x")
+    assert said in why
+
+
+def test_a_run_that_is_not_on_record(checkout, monkeypatch):
+    monkeypatch.setattr(evaluate, "ledger_record", lambda run_id: {})
+    assert endgame.unfit("R-x")
+
+
+@pytest.mark.parametrize(("file", "counts"), [
+    ("src/storegym/env.py", True), ("src/storegym/data/x.json", True), ("experiments/arms/naive.py", True), ("experiments/arms/oracle.py", True),
+    ("experiments/refdp.py", True), ("experiments/refmodel.py", True), ("docs/x.md", False)])
+def test_a_run_of_other_code_is_named_with_the_file(checkout, file, counts):
+    """Whether the other code is committed by now or not."""
+    (checkout.folder / file).write_text("two\n")
+    before = endgame.unfit("R-x")
+    old = git(checkout.folder, "rev-parse", "HEAD")
+    git(checkout.folder, "commit", "-qam", "two")
+    checkout.on_record(commit=old)
+    assert before == endgame.unfit("R-x")
+    assert len(before) == counts and all(file in why for why in before)
+    checkout.on_record()
+    assert endgame.unfit("R-x") == []
+
+
+def test_the_files_compared_are_all_that_the_two_arms_load():
+    listed = "print(*(f for m in list(sys.modules.values()) if (f := getattr(m, '__file__', None))), sep='\\n')"
+    said = subprocess.run([sys.executable, "-c", f"import sys, experiments.arms.naive, experiments.arms.oracle; {listed}"],
+                          cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    ours = {str(Path(f).relative_to(ROOT)) for f in said.split("\n") if f and Path(f).is_relative_to(ROOT / "experiments") and Path(f).read_text()}
+    assert "experiments/refdp.py" in ours
+    assert ours | {"src/storegym"} == set(endgame.PLAYED)
+
+
 # ---------------------------------------------------------------- the program
 
 @pytest.fixture(scope="module")
@@ -428,13 +520,14 @@ def stage(tmp_path_factory):
     return SimpleNamespace(folder=folder, days=days, pairs=pairs, gap=gap, argv=["--world", *map(str, files), "--seeds", "1000"])
 
 
-def run_on(stage, mp, name, inputs, apart):
+def run_on(stage, mp, name, inputs, apart, unfit=lambda run_id: []):
     """The program on the stage, as a run of this name with these inputs and with a stand-in for apart(). What it wrote."""
     (stage.folder / name).mkdir()
     mp.setattr(endgame, "PAIRS", 5)
     mp.setattr(endgame, "apart", apart)
     mp.setenv("HARNESS_RUN_DIR", str(stage.folder / name))
     mp.setenv("HARNESS_INPUTS", inputs)
+    mp.setattr(endgame, "unfit", unfit)
     endgame.main(stage.argv)
     return json.loads((stage.folder / name / "result.json").read_text())
 
@@ -491,6 +584,7 @@ def test_the_run_s_figures_are_those_of_the_red_team_s_code(whole, played):
         upper = [statistics.mean(x) + 2 * statistics.stdev(x) / len(x) ** .5 for x in (true, c)]
         assert [r["gain_true_end"], *r["gain_pretended_ends"]] == pytest.approx([statistics.mean(x) for x in (true, *early)], abs=1e-12), key
         assert [r["upper_true_end"], r["upper_excess"], r["u"]] == pytest.approx([*upper, min(upper)], abs=1e-12), key
+        assert r["descriptive_upper_ends_by_world"] == pytest.approx(upper, abs=1e-12), "here each world has one pair"
         assert r["decides"] is ((key[0] == "train") == (key[1] == "heuristic"))
     top = max((r for r in whole.second["rows"] if r["decides"]), key=lambda r: r["u"])
     assert whole.second["verdict"]["largest_u"] == whole.second["metrics"]["largest_u"] == top["u"]
@@ -510,6 +604,29 @@ def test_the_program_stops_at_an_end_game_that_gained_before_the_tail_and_names_
         run_on(stage, monkeypatch, f"R-before-{back}", "R-naive,R-oracle", made_up)
     last = capsys.readouterr().out.splitlines()[-1]
     assert ("heuristic" in last and "N3" in last) is stops
+
+
+def test_the_program_stops_at_a_run_that_d_may_not_come_from(stage, monkeypatch, capsys):
+    with pytest.raises(SystemExit, match="R-oracle.*it failed") as stop:
+        run_on(stage, monkeypatch, "R-unfit", "R-naive,R-oracle", None, unfit=lambda run_id: ["it failed"] if run_id == "R-oracle" else [])
+    assert "R-naive" not in str(stop.value)
+    assert "largest_u" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(("family", "gap", "stops"), [
+    ("dev", [5, 0, -1, -2, 0], True), ("train", [-1, -1, -1, -1, 5], True), ("train", [0, 0, -1, -1, -1], True), ("dev", [5, 5, math.nan, 5, 5], True),
+    ("dev", [5, 0, -1, -2, 5], False), ("train", [-1, 5, 5, -1, 0], False)])
+def test_fewer_than_two_pairs_left_stop_the_program_before_it_plays(stage, monkeypatch, capsys, family, gap, stops):
+    """prof-stats, round 1: u was then no number, and the verdict could say "passes"."""
+    name = f"R-{family}-{'-'.join(map(str, gap))}"
+    episodes(stage.folder / f"{name}-in", [ran(arm, w["world_id"], s, 200.0 + ((gap if f == family else [5] * 5)[i] if arm == "oracle" else 0), digest)
+                                           for arm in ("naive", "oracle") for f, p in stage.pairs.items() for i, (w, digest, s) in enumerate(p)])
+    played = []
+    with pytest.raises(SystemExit, match=f"{family}.*nothing was played") if stops else contextlib.nullcontext():
+        run_on(stage, monkeypatch, name, f"{name}-in", lambda f, jobs: played.extend(jobs) or [(200.0, 100.0)] * len(jobs))
+    assert bool(played) is not stops
+    assert ("largest_u" in capsys.readouterr().out) is not stops
+    assert ("verdict" in json.loads((stage.folder / name / "result.json").read_text())) is not stops
 
 
 def numbers(x):
