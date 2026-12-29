@@ -190,7 +190,7 @@ separate confirmations.
   weekday's mean sales over the average of the seven, at the weekday that is farthest off. *High days:* the share of days above a count that
   simulated demand exceeds on at most one day in twenty.
 - **The intervals** are 95% intervals. They come from drawing the weeks of the window again and again, for prices also the items, where
-  the wider one counts. They speak for these items in weeks like these, and not for other items.
+  the wider one counts. Except for the price, they speak for these items in weeks like these, and not for other items.
 - **The verdicts.** *Unlike:* the difference is beyond the limit, and the interval leaves out "no difference". *Within the limit:* the
   whole interval lies inside the limit; for daily sales and weekdays each number of units and each weekday is judged with a margin of its own.
   *Not settled:* everything else.
