@@ -6,10 +6,11 @@
 The inputs are the ten completed official trainings of train-v1, one run each of naive and of the arm that ends the gap, and the runs of ppo in dev-v1 with the
 training seeds 100 to 109. The program finds them in the ledger by itself, and stops if the inputs are others.
 
-Which anchors, which configuration of ppo, which index of worlds, and whether 5.4's fallback holds stand in the first line of the choice of the decision on train-v1,
-filed before the first of its trainings (D-0576; LINES below). Until then a line can be corrected by a decision that supersedes its own (D-0598). Nothing written later is read for that. The configuration of this run is {"stale": {run: the decision
-that made it stale}}, usually empty, and can only stop the program. D-0576 also says what may change here once a run of train-v1 exists. The windows, the limit
-and the sentences may not.
+Which anchors, which configuration of ppo, which index of worlds, and whether 5.4's fallback holds stand in the first line of the choice of the decision on train-v1
+(LINES below). It has to be filed before the first training of ppo with one of these seeds, of any kind and however it ended. Until then a decision that supersedes
+its own can correct it, and nothing written later is read for it. The configuration of this run is {"stale": {run: the decision that made it stale}}, usually
+empty, and can only stop the program. D-0606 has the whole rule, and what a repair may change here once a curve exists. The windows, the limit and the sentences
+may not.
 
 Scores, windows and limits are those of experiments/ppo: finished(), curve_records(), scale(), shares() and flatness(). Every stop comes before the first
 file is written. The expected answers of the tests, and what a person has to check beside this, are in docs/review_responses/T3.14a-expected.md.
@@ -49,7 +50,7 @@ CONVERGED = (f"On {ON}, PPO converged: the learning curves of all ten final trai
 COUNTED = f"On {ON}, the learning curves of PPO's ten final training seeds were rising for {{rising}}, flat for {{flat}} and falling for {{falling}}.{MEANS}"
 UNDER_THE_BOUND = {"a stronger reference planner": "a looser hindsight bound", "reference planner": "hindsight bound"}  # 4.5: the words under 5.4's fallback
 
-RULE = "D-0576"  # the line that carries every choice, and what may change once a run of train-v1 exists
+RULE = "D-0606"  # the line that carries every choice, and what may change once a run of train-v1 exists
 SHA, RUN = "[0-9a-f]{64}", r"R-\d{8}-\d{6}-[0-9a-f]{6}"
 LINES = {  # the first line of a decision's choice, by the words that it begins with
     "CURVES 4.3": rf"campaign={CAMPAIGN} \| config=(?P<config>{SHA}) \| index=(?P<index>{SHA}) \| naive=(?P<naive>{RUN}) \| (?P<top>oracle|hindsight)=(?P<run>{RUN})",
@@ -80,12 +81,12 @@ def final_trainings(runs):
 
 
 def in_force(events, runs):
-    """The decision on train-v1, its line, {naive or the arm that ends the gap: its run}, and [(older decision, the one that replaced it)]. The line is the one in
-    force when the first official training of a final seed started, and from then on nothing about these lines may change (D-0598)."""
-    official = [r for r in final_trainings(runs) if r.start["kind"] == "official"]
-    now, found = carried(events, "CURVES 4.3"), carried([e for e in events if all(r.follows(e) for r in official)], "CURVES 4.3")
+    """The decision on train-v1, its line, {naive or the arm that ends the gap: its run}, and the lines that were replaced. The line is the one in force when the first
+    training of a final seed started, of whatever kind: its curve is that of the official one. From then on nothing about these lines may change."""
+    before = [e for e in events if all(r.follows(e) for r in final_trainings(runs))]
+    now, found = carried(events, "CURVES 4.3"), carried(before, "CURVES 4.3")
     late = [e["data"]["id"] + (f" superseded by {gone}" if gone else "") for e, line, gone in now if (e, line, gone) not in found]
-    T.need(not late, f"a line CURVES 4.3 was filed or superseded after the first official training of a final seed, and 7.1 wants it before: {', '.join(late)}. {RULE} says what may change")
+    T.need(not late, f"a line CURVES 4.3 was filed or superseded after the first training of a final seed, and it has to be before: {', '.join(late)}. {RULE} says what may change")
     held = [(e["data"]["id"], line) for e, line, gone in found if not gone]
     T.need(len(held) == 1, f"{len(held)} decisions with the line CURVES 4.3 are in force ({', '.join(name for name, _ in held)}), and the curves are read with exactly one. {RULE} says what "
            "may change")
@@ -93,10 +94,21 @@ def in_force(events, runs):
     anchors = {"naive": line["naive"], line["top"]: line["run"]}
     for arm, run in anchors.items():
         T.need(run in runs and runs[run].arm == arm, f"{decision}: {run} is no run of {arm}")
-    replaced = [(e["data"]["id"], gone) for e, _, gone in found if gone]
-    for older, newer in replaced:
-        print(f"{newer} replaced the line of {older} before the first official training of a final seed")
+    replaced = [{"decision": e["data"]["id"], "replaced_by": gone, "changed": changed(before, found, e["data"]["id"], gone)} for e, _, gone in found if gone]
+    for x in replaced:
+        print(f"{x['replaced_by']} replaced the line of {x['decision']} before the first training of a final seed: "
+              + ("; ".join(f"{k}: {old or 'nothing'} -> {new or 'nothing'}" for k, (old, new) in x["changed"].items()) or "no field"))
     return decision, line, anchors, replaced
+
+
+def changed(events, found, older, newer):
+    """{field: [old, new]} between the lines of two decisions, or both first lines whole if one of them has no line that can be read."""
+    lines = {e["data"]["id"]: line and {"config": line["config"], "index": line["index"], "naive": line["naive"], line["top"]: line["run"]} for e, line, _ in found}
+    old, new = lines.get(older), lines.get(newer)
+    if not (old and new):
+        first = {e["data"]["id"]: e["data"]["choice"].partition("\n")[0] for e in events if e["type"] == "decision"}
+        old, new = {"line": first[older]}, {"line": first[newer]}
+    return {k: [old.get(k), new.get(k)] for k in old | new if old.get(k) != new.get(k)}
 
 
 def chosen(events, runs):
@@ -124,13 +136,22 @@ def on_these_worlds(decision, line, index):
 
 
 def check_line(decision, line, anchors, config, index, inputs, folder, constructed):
-    """D-0598: whether the line would hold for trainings from this configuration."""
+    """Whether the line would hold for trainings from this configuration. The index gives the path of each world, so no world file is opened."""
     T.need(R.sha(config) == line["config"], f"{decision}: its line has another configuration than {config}")
-    pairs = {(w["sha256"], s) for w in on_these_worlds(decision, line, index)["worlds"] if w["family"] == "dev" for s in T.DEV_SEEDS}
+    worlds, study = on_these_worlds(decision, line, index), json.loads(config.read_text())
+    gone = {"train_worlds", "curve_worlds", "curve_seeds"} - study.keys()
+    T.need(not gone, f"{config} is no configuration of a training: it lacks {', '.join(sorted(gone))}")
+    sha = {(index.parent / w["path"]).resolve(): w["sha256"] for w in worlds["worlds"]}
+    files = {w: sha.get((ev.ROOT / w).resolve(), "not in the index") for w in (*study["train_worlds"], *study["curve_worlds"])}
+    T.on_the_studys_worlds(SimpleNamespace(id=str(config), result={"config": study, "files": files}), worlds)
+    pairs = {(w["sha256"], s) for w in worlds["worlds"] if w["family"] == "dev" for s in T.DEV_SEEDS}
     these_inputs(inputs, set(anchors.values()))
     for arm, name in anchors.items():
-        gone = pairs - {(e["world_sha256"], e["eval_seed"]) for e in T.lines(opened(name, folder, constructed), "episodes.jsonl")}
+        run = opened(name, folder, constructed)
+        gone = pairs - {(e["world_sha256"], e["eval_seed"]) for e in T.lines(run, "episodes.jsonl")}
         T.need(not gone, f"{decision}: {name} of {arm} lacks {len(gone)} of the {len(pairs)} dev pairs of the index")
+        if arm == "hindsight":
+            bounds(run)
     print(f"the line holds: {decision}, with {' and '.join(f'{run} of {arm}' for arm, run in anchors.items())}, the configuration {line['config']} and the index {line['index']}")
 
 
@@ -145,12 +166,20 @@ def opened(name, results, constructed):
     return run
 
 
+def bounds(run):
+    """The episodes of hindsight with the bound in the place of the profit. One without a proven bound is not reported as hindsight (4.5)."""
+    rows = T.lines(run, "episodes.jsonl")
+    gone = [f"{e['world_id']}/{e['eval_seed']}" for e in rows if e.get("hindsight_bound") is None]
+    T.need(not gone, f"{run.id} of hindsight has no proven bound on {', '.join(gone)} (4.5)")
+    return [A.as_planner(e) for e in rows]
+
+
 def gap(versions, naive, top, fallback):
     """scale(), with the hindsight bound in the place of the profit of the arm that ends the gap under 5.4's fallback."""
     if not fallback:
         return T.scale(versions, naive, top)
     with tempfile.TemporaryDirectory() as folder:
-        Path(folder, "episodes.jsonl").write_text("".join(json.dumps(A.as_planner(e)) + "\n" for e in T.lines(top, "episodes.jsonl")))
+        Path(folder, "episodes.jsonl").write_text("".join(json.dumps(e) + "\n" for e in bounds(top)))
         return T.scale(versions, naive, SimpleNamespace(folder=Path(folder)))
 
 
