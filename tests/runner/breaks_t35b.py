@@ -168,6 +168,11 @@ def each(test, cases=("exit 1", "no exit")):
     """The test for both arms of round 2, with each of these cases or, for None, without any."""
     return [f"{test}[{arm}{'' if case is None else f'-{case}'}]" for arm in ("planned", "llm-A") for case in cases or [None]]
 
+# read()'s condition on the note that serves the run, and the tables of gone files
+OF_WHOSE = "(self.note.lost != 0 or self.arm in MODEL_ARMS) and "
+TABLE = "tests/runner/test_gone_files.py::test_every_set_of_gone_"
+ONE_OF_A_MODEL, TWO_OF_A_MODEL = f"{TABLE}files_of_one_earlier_run_of_a_model", f"{TABLE}logs_of_two_earlier_runs_of_a_model"
+
 
 # what T3.5b's code then does wrong, its replacements (None until the code exists), [the tests that must turn red]
 TO_COME = [
@@ -219,7 +224,7 @@ TO_COME = [
     ("a run stops if no run before it has a file", [(RUNNER, ENDS,
      '        if self.note and not (what or left):\n            raise Refused(f"no run before this one has {name}")\n' + ENDS)], [f"{THIRD}[neither_has_a_file]"]),
     ("a file that the note calls lost stops the run", [(RUNNER, READS, READS.replace("None if lost == 0 else ", "")),
-     (RUNNER, "if data is None and self.note.lost != 0 and (on_record", "if data is None and (on_record")], [f"{THIRD}[its_folder_is_gone]", f"{THIRD}[no_file_is_left]"]),
+     (RUNNER, f"if data is None and {OF_WHOSE}(on_record", "if data is None and (on_record")], [f"{THIRD}[its_folder_is_gone]", f"{THIRD}[no_file_is_left]"]),
     ("the day in files=lost:<day> is not read", [(RUNNER, 'n.lost = 0 if n.files == "lost" else n.day and int(n.day)', 'n.lost = 0 if n.files == "lost" else None')], [f"{THIRD}[lost_from_day_4]", f"{CALLS}a_log_counts_as_lost_from_the_day_that_the_note_gives"]),
     ("the days are read behind the day from which the file counts as lost too", [
         (RUNNER, "return days_on_file(itertools.islice(lines, lost))", "return days_on_file(lines)[:lost]")], LOST),
@@ -259,7 +264,14 @@ TO_COME = [
     ("no sha256 is compared", [(RUNNER, SHA, "return data")], [f"{REFUSED}[changed_after_the_harness_recorded_it]", f"{REFUSED}[changed_after_the_note]",
                                      f"{CALLS}a_log_that_is_not_what_the_first_attempt_left_is_refused[changed]"]),
     ("a file whose sha256 stands nowhere is played", [(RUNNER, SHA, "return data if data is not None and sha in (None, sha256(data)) else None")], [f"{REFUSED}[recorded_nowhere]"]),
-    ("a file that is gone counts as lost though the note does not say so", [(RUNNER, "if data is None and self.note.lost != 0 and (on_record or n and name in n.hashes):", "if False:")], [f"{REFUSED}[gone_and_not_noted_as_lost]"]),
+    ("a file that is gone counts as lost though the note does not say so", [(RUNNER, f"if data is None and {OF_WHOSE}(on_record or n and name in n.hashes):", "if False:")], [f"{REFUSED}[gone_and_not_noted_as_lost]"]),
+    # ---- files that are gone (round 2's last change; llm-engineer's proposals)
+    ("the serving note speaks for an earlier run of a model", [(RUNNER, OF_WHOSE, "self.note.lost != 0 and ")], [TWO_OF_A_MODEL]),
+    ("a file that is gone stops an arm that calls no model although the serving note says lost", [(RUNNER, OF_WHOSE, "")], [f"{THIRD}[no_file_is_left]"]),
+    ("a trajectory is no sign of a lost call log", [(RUNNER, 'any(folder.glob("trajectories/*.npz")) or ', "")], [ONE_OF_A_MODEL]),
+    ("a record is no sign of a lost call log", [(RUNNER, ' or (folder / "episodes.jsonl").is_file() and b"\\n" in (folder / "episodes.jsonl").read_bytes()', "")], [ONE_OF_A_MODEL]),
+    ("an empty episodes.jsonl is a sign", [(RUNNER, ' and b"\\n" in (folder / "episodes.jsonl").read_bytes()', "")],
+     [f"{NO_SIGN}[a model, {x}]" for x in ("api_calls 0", "no result.json")]),
     ("a gap in the days is passed over", [(RUNNER, 'if [d["day"] for d in days] != list(range(len(days))):', "if False:"),
      (CLIENT, 'if [c[-1]["context"]["day"] for c in calls] != list(range(len(calls))):', "if False:")], [f"{REFUSED}[without_the_line_of_day_2]", f"{CALLS}a_log_that_is_not_what_the_first_attempt_left_is_refused[a day missing]"]),
     ("a note of anybody counts", [(RUNNER, 'event["type"] == "note" and event["actor"] == "run-operator" and', 'event["type"] == "note" and')], [f"{NOTE}[of_somebody_else]"]),
