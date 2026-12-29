@@ -20,7 +20,7 @@ C1, C2 = "c1" * 32, "c2" * 32  # two configurations by their hashes
 FILES = {"experiments/ppo/train.py": "a1", "final.json": C1, "t1.json": "t1", "D1.json": "sha of D1", "D2.json": "sha of D2"}
 CONFIG = {"arm": "ppo", "store_days": 200_000, "train_worlds": ["t1.json"], "curve_worlds": ["D1.json", "D2.json"], "curve_seeds": [1000, 1001, 1002, 1003, 1004],
           "side_by_side": 3, "timing": False}
-INDEX = {"worlds": [{"family": "train", "sha256": "t1"}, {"family": "dev", "sha256": "sha of D1"}, {"family": "dev", "sha256": "sha of D2"}, {"family": "test", "sha256": "x"}]}
+INDEX = {"worlds": [{"family": f, "path": w, "sha256": h} for f, w, h in (("train", "t1.json", "t1"), ("dev", "D1.json", "sha of D1"), ("dev", "D2.json", "sha of D2"), ("test", "x.json", "x"))]}
 TRAIN, PLAY = ["python", "-m", "experiments.ppo.run"], ["python", "-m", "experiments.evaluate", "--arm", "ppo", "--train-seed"]
 FLAT = [200] * 20
 CURVES = {100: [0] * 15 + [10] * 5, 101: [0] * 15 + [9] * 5, 102: [0] * 10 + [10] * 5 + [0] * 5, 103: [0] * 10 + [9] * 5 + [0] * 5, 104: FLAT,
@@ -252,30 +252,66 @@ def test_another_decision_cannot_bring_other_anchors(lab):
 def test_two_decisions_with_the_line_stop_it(lab):
     older = lab.decision(lab.line({"naive": lab.anchor("naive"), "oracle": lab.anchor("oracle", times=5)}))
     campaign(lab, TEN_RISE)
-    refused(lab, [older, lab.decided, "2 decisions", "D-0576"])
+    refused(lab, [older, lab.decided, "2 decisions", "D-0606"])
 
 
-@pytest.mark.parametrize("fault", [{"times": 5}, {"config": "c1"}], ids=["another_oracle", "a_typing_error"])
+@pytest.mark.parametrize("fault", ["another_oracle", "a_typing_error", "the_bound"])
 def test_a_line_can_be_corrected_before_the_first_training(lab, capsys, fault):
-    """D-0598. The program says which decision replaced which."""
-    ids = {"naive": lab.anchor("naive"), "oracle": lab.anchor("oracle", times=fault.get("times", 1))}
-    older = lab.decision(lab.line(ids, **{k: v for k, v in fault.items() if k == "config"}))
-    campaign(lab, TEN_RISE, supersedes=older)
-    got = lab.do()
-    assert got.result["metrics"]["rising"] == 10 and got.result["campaign_decision"] == lab.decided
-    assert got.result["replaced_lines"] == [[older, lab.decided]] and f"{lab.decided} replaced the line of {older}" in capsys.readouterr().out
+    """D-0606. The program says which decision replaced which, and what changed."""
+    own, other = {}, lab.anchor("hindsight" if fault == "the_bound" else "oracle", times=5)
 
+    def wrong(ids):
+        own.update(ids)
+        lab.first = {"another_oracle": lab.line(ids, oracle=other), "a_typing_error": lab.line(ids, config="c1"), "the_bound": lab.line({"naive": ids["naive"], "hindsight": other})}[fault]
+        return lab.first
 
-@pytest.mark.parametrize("failed", [False, True], ids=["after_all", "after_a_failed_one"])
-def test_a_line_cannot_be_corrected_after_the_first_training(lab, failed):
     def correct(lab):
-        lab.train(100, exit=1, files=None)
-        lab.newer = lab.decision(lab.line({k: ids[k] for k in ids}), lab.decided)
-    ids = {"naive": lab.anchor("naive"), "oracle": lab.anchor("oracle")}
-    campaign(lab, before=correct if failed else None)
-    if not failed:
-        lab.newer = lab.decision(lab.line(ids), lab.decided)
-    refused(lab, [lab.decided, lab.newer, "after the first", "D-0576"])
+        lab.older, lab.decided = lab.decided, lab.decision(lab.line(own), lab.decided)
+    campaign(lab, TEN_RISE, text=wrong, before=correct)
+    got, right = lab.do(), own["oracle"]
+    changed = {"another_oracle": {"oracle": [other, right]}, "a_typing_error": {"line": [lab.first, lab.line(own)]}, "the_bound": {"hindsight": [other, None], "oracle": [None, right]}}[fault]
+    assert got.result["metrics"]["rising"] == 10 and got.result["campaign_decision"] == lab.decided
+    assert got.result["replaced_lines"] == [{"decision": lab.older, "replaced_by": lab.decided, "changed": changed}]
+    out = capsys.readouterr().out
+    assert f"{lab.decided} replaced the line of {lab.older} before the first training of a final seed: " in out and all(f"{k}: {a or 'nothing'} -> {b or 'nothing'}" in out for k, (a, b) in changed.items())
+
+
+TRAININGS = pytest.mark.parametrize("kind, exit", [("dev", 0), ("smoke", 0), ("tune", 0), ("official", 1), ("dev", None)], ids=["dev", "smoke", "tune", "official_and_failed", "broken_off"])
+
+
+@TRAININGS
+def test_any_training_of_a_final_seed_closes_the_time_for_a_correction(lab, kind, exit):
+    """prof-rl's probe J and prof-stats' A1: the curve of such a run is that of the official one."""
+    def correct(lab):
+        lab.train(100, TEN_RISE, kind=kind, exit=exit, campaign=None)
+        lab.newer = lab.decision(lab.line({"naive": lab.anchor("naive"), "oracle": lab.anchor("oracle", times=5)}), lab.decided)
+    campaign(lab, TEN_RISE, before=correct)
+    refused(lab, [f"{lab.decided} superseded by {lab.newer}", "after the first", "D-0606"])
+
+
+@TRAININGS
+def test_the_first_line_comes_before_any_training_of_a_final_seed(lab, kind, exit):
+    """prof-rl's probe J0."""
+    lab.train(100, TEN_RISE, kind=kind, exit=exit, campaign=None)
+    campaign(lab, TEN_RISE)
+    refused(lab, [lab.decided, "after the first", "D-0606"])
+
+
+def test_other_runs_close_nothing(lab):
+    def others(lab):
+        lab.train(0, kind="dev", campaign=None)
+        lab.run("ppo-ref", TRAIN, kind="dev", seed=100, files=None)
+        lab.run("ppo", [*PLAY, "100"], kind="dev", seed=100, files=None)
+        lab.decided = lab.decision(lab.line(own), lab.decided)
+    own = {"naive": lab.anchor("naive"), "oracle": lab.anchor("oracle")}
+    campaign(lab, text=lambda ids: lab.line(own), before=others)
+    lab.made |= own
+    assert lab.do().result["campaign_decision"] == lab.decided
+
+
+def test_a_line_cannot_be_corrected_after_all_trainings(lab):
+    ids = campaign(lab)
+    refused(lab, [lab.decided, lab.decision(lab.line(ids), lab.decided), "after the first", "D-0606"])
 
 
 def test_of_two_lines_none_can_be_taken_back_after_the_first_training(lab):
@@ -292,7 +328,7 @@ def test_a_line_that_was_only_taken_back_leaves_none(lab):
 def test_a_superseded_decision_stops_it(lab):
     """prof-rl's probe I."""
     campaign(lab)
-    refused(lab, [lab.decided, "superseded by " + lab.decision("Another text.", lab.decided), "D-0576"])
+    refused(lab, [lab.decided, "superseded by " + lab.decision("Another text.", lab.decided), "D-0606"])
 
 
 def test_a_decision_after_the_analysis_began_is_not_read(lab):
@@ -331,7 +367,7 @@ def test_the_configuration_names_stale_runs_and_nothing_else(lab, change):
 @pytest.mark.parametrize("who", [103, "naive", "oracle", "dev 104"])
 def test_a_stale_run_stops_it(lab, who):
     lab.config["stale"] = {campaign(lab)[who]: "D-0077"}
-    refused(lab, [lab.made[who], "stale by D-0077", "D-0576"])
+    refused(lab, [lab.made[who], "stale by D-0077", "D-0606"])
 
 
 def test_a_stale_run_that_is_not_read_does_not(lab):
@@ -378,22 +414,22 @@ def test_a_drift_is_printed_so_that_it_shows_its_reading(drift, shown):
 
 
 # ------------------------------------------------------------------ 4a: the check before any training
-TRAINING = '{"arm": "ppo"}'  # the configuration of the trainings, which the harness hashes
+def before_training(lab, change=None, how=None, top="oracle", study=None, **fields):
+    """The two anchors and their line, and no training. change and how: of the second anchor's episodes and of its run. study: what the trainings' configuration has instead."""
+    at = lambda *names: [str(lab.root / f"{n}.json") for n in names]
+    study = {"arm": "ppo", "train_worlds": at("t1"), "curve_worlds": at("D1", "D2"), "curve_seeds": [1000, 1001, 1002, 1003, 1004]} | {k: at(*v) if "worlds" in k else v for k, v in (study or {}).items()}
+    lab.training = json.dumps(study)  # the harness hashes this file
+    lab.made = {"naive": lab.anchor("naive"), top: lab.anchor(top, change, **how or {})}
+    lab.decided = lab.decision(lab.line(lab.made, **{"config": hashlib.sha256(lab.training.encode()).hexdigest()} | fields))
+    return lab.made
 
 
-def before_training(lab, change=None, how=None, anchor=lambda ids: ids, **fields):
-    """The two anchors and their line, and no training. change and how: of the oracle's episodes and of its run."""
-    ids = {"naive": lab.anchor("naive"), "oracle": lab.anchor("oracle", change, **how or {})}
-    lab.made = ids
-    lab.decided = lab.decision(lab.line(anchor(ids), **{"config": hashlib.sha256(TRAINING.encode()).hexdigest()} | fields))
-    return ids
-
-
-def test_the_check_says_that_the_line_holds(lab, capsys):
-    ids = before_training(lab)
-    lab.do(check=TRAINING)
+@pytest.mark.parametrize("top", ["oracle", "hindsight"])
+def test_the_check_says_that_the_line_holds(lab, capsys, top):
+    ids = before_training(lab, top=top)
+    lab.do(check=lab.training)
     out = capsys.readouterr().out
-    assert f"the line holds: {lab.decided}" in out and ids["naive"] in out and ids["oracle"] in out
+    assert f"the line holds: {lab.decided}" in out and ids["naive"] in out and ids[top] in out
     assert not list(lab.out.iterdir())
 
 
@@ -404,30 +440,52 @@ def test_the_check_says_that_the_line_holds(lab, capsys):
     ids=["form", "configuration", "index", "no_such_run", "not_official", "failed", "not_ended", "a_pair_less", "another_version"])
 def test_the_check_says_what_is_wrong(lab, says, kw):
     before_training(lab, **kw)
-    refused(lab, [says], check=TRAINING)
+    refused(lab, [says], check=lab.training)
+
+
+@pytest.mark.parametrize("says, study", [
+    ("train_worlds", {"train_worlds": []}), ("train_worlds", {"train_worlds": ["t1", "D1"]}), ("curve_worlds", {"curve_worlds": ["D1"]}), ("curve_worlds", {"curve_worlds": ["D1", "D1", "D2"]}),
+    ("curve_worlds", {"curve_worlds": ["D1", "D3"]}), ("1000 to 1004", {"curve_seeds": [1000]})],
+    ids=["a_train_world_less", "a_dev_world_trained_on", "a_dev_world_less", "a_dev_world_twice", "a_world_of_no_index", "one_seed"])
+def test_the_check_wants_the_studys_worlds_and_seeds_in_the_configuration(lab, says, study):
+    """prof-rl's probe Q: seen before ten trainings are paid for."""
+    before_training(lab, study=study)
+    refused(lab, ["config.json", says], check=lab.training)
+
+
+def test_a_bound_that_is_not_there_stops_the_check(lab):
+    """prof-rl's probe S (4.5)."""
+    gone = {("D1", 1002): {"hindsight_bound": None}}
+    run = before_training(lab, gone, top="hindsight")["hindsight"]
+    refused(lab, [run, "no proven bound on D1/1002"], check=lab.training)
+
+
+def test_a_bound_that_is_not_there_stops_the_analysis(lab):
+    ids = campaign(lab, top="hindsight", anchors={"hindsight": {("D1", 1002): {"hindsight_bound": None}}})
+    refused(lab, [ids["hindsight"], "no proven bound on D1/1002"])
 
 
 def test_the_check_reads_the_files_that_the_ledger_has(lab):
     path = lab.runs / before_training(lab)["oracle"] / "episodes.jsonl"
     path.write_text(path.read_text() + "\n")
-    refused(lab, ["episodes.jsonl", lab.made["oracle"]], check=TRAINING)
+    refused(lab, ["episodes.jsonl", lab.made["oracle"]], check=lab.training)
 
 
 def test_the_check_finds_the_line_in_force(lab, capsys):
     before_training(lab, config="c1")
     older = lab.decided
-    refused(lab, "not of the form", check=TRAINING)
+    refused(lab, "not of the form", check=lab.training)
     lab.out.rmdir(), lab.events.pop()  # that analysis is taken back, so that its run ID is free
-    lab.decided = lab.decision(lab.line(lab.made, config=hashlib.sha256(TRAINING.encode()).hexdigest()), older)
-    lab.do(check=TRAINING)
+    lab.decided = lab.decision(lab.line(lab.made, config=hashlib.sha256(lab.training.encode()).hexdigest()), older)
+    lab.do(check=lab.training)
     assert f"the line holds: {lab.decided}" in (out := capsys.readouterr().out) and f"{lab.decided} replaced the line of {older}" in out
 
 
 def test_the_check_is_an_analysis_run_of_the_two_anchors(lab):
     ids = before_training(lab)
-    refused(lab, "kind analysis", kind="dev", check=TRAINING)
+    refused(lab, "kind analysis", kind="dev", check=lab.training)
     lab.out.rmdir(), lab.events.pop()  # that analysis is taken back, so that its run ID is free
-    refused(lab, ["inputs", ids["oracle"]], ids["naive"], check=TRAINING)
+    refused(lab, ["inputs", ids["oracle"]], ids["naive"], check=lab.training)
 
 
 # ------------------------------------------------------------------ 5: the starts
@@ -478,7 +536,7 @@ def moved(some):
     ("episodes", {"trains": {103: {"change": lambda result, rows: rows.pop()}}}),
     ("holds moved", {"trains": {103: {"change": lambda result, rows: rows[5].update(held_input_days=1)}}}),
     ("1 to 20", {"trains": {103: {"change": lambda result, rows: result["checkpoints"].reverse()}}}),
-    (["seed 103", "D1", "1002", "D-0576"], {"repeats": {103: {("D1", 1002): 1000.0000000001}}}), (["seed 109", "D2", "1004"], {"repeats": {109: {("D2", 1004): None}}})],
+    (["seed 103", "D1", "1002", "D-0606"], {"repeats": {103: {("D1", 1002): 1000.0000000001}}}), (["seed 109", "D2", "1004"], {"repeats": {109: {("D2", 1004): None}}})],
     ids=["failed", "no_end", "of_kind_dev_alone", "another_campaign", "two_of_train_v1", "one_in_a_second_campaign", "other_code", "another_configuration", "another_configuration_file",
          "a_configuration_not_on_record", "another_seed_on_record", "a_world_in_two_versions_at_one_point", "a_world_in_two_versions_by_evaluation_seed", "a_world_in_two_versions_by_run",
          "naive_elsewhere", "oracle_elsewhere", "a_dev_world_less", "other_evaluation_seeds", "an_episode_less", "a_held_input_moved", "checkpoints_in_another_order", "dev_v1_differs", "dev_v1_lacks_a_pair"])
@@ -530,16 +588,10 @@ def test_dev_v1_was_played_on_the_same_version_of_a_world(lab):
     refused(lab, ["seed 103", "another version"])
 
 
-@pytest.mark.parametrize("late", [False, True], ids=["after_a_failed_one", "after_all"])
-def test_a_line_after_the_first_training_is_late(lab, late):
-    """7.1 wants the decision before the campaign's first run, and a run that failed was one."""
-    if late:
-        campaign(lab, text=lambda ids: "Nothing yet.")
-        lab.decided = lab.decision(lab.line(lab.made))
-    else:
-        lab.train(100, exit=1, files=None)
-        campaign(lab)
-    refused(lab, [lab.decided, "after the first"])
+def test_a_line_after_all_trainings_is_late(lab):
+    """7.1 wants the decision before the campaign's first run."""
+    campaign(lab, text=lambda ids: "Nothing yet.")
+    refused(lab, [lab.decision(lab.line(lab.made)), "after the first"])
 
 
 @pytest.mark.parametrize("left_out", [100, "naive", "oracle", "dev 104"])
