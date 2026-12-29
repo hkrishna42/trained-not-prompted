@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T16:13:13Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 75/141 done. Ledger: 5185 events.
+== LAB BRIEF 2026-12-29T16:13:56Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 75/141 done. Ledger: 5186 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T2.10 [in_progress] stats-analyst: Realism report: simulated against held-out data
@@ -19,10 +19,10 @@ Ready to start (dependencies met):
   T2.6f calibration-analyst The six dev worlds a second time, with the other fit's demand for slow sellers: D-0445's exploratory comparison
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it
   T2.9e sim-engineer       The changed end value of D-0310, built ahead on a branch: the simulator and the reference planners, on constructed stores
-Last handover (2026-12-29T16:00:07Z by lead):
-  T2.8's ladder is made: R-20261229-143020-5a4d0d (random), R-20261229-150810-e748ed (naive), R-20261229-153217-934c2a (basestock), R-20261229-154813-15cd02 (ladder), all exit 0 and clean. ladder_holds true, 36 of 36 worlds in order, 180 replayed, capacity-clip share 0.00011 against the limit of 0.05; every short_cover group is closed (numbers of items only). The integrity-auditor cleared the files (event 5146) and they are committed; by_sku.jsonl stays here. Eight branches are read and scanned and wait for the merge, seven named in the last handover, with T2.8's count now at 199d8dec8ed349176d75fb9626cffe660e0beca3, and T3.7e round 3 at 153d14b00f064036ca0f99f5829878ae7691ae3d (D-0562, D-0563
-  NEXT: (1) When the analysis tests on mg-22 have passed: merge the eight branches one at a time, compare main with mg-22 after joining 199d8dec there too, ./h check, freeze verify, push. (2) Runs from main by run-operator: cover_split (T2.8-expected.md, section 7), open_check and then calibration_report (T2.6e), slow_tail (T2.10), one test run for each of T2.9d, T3.7e, T3.14a, T3.6a (three commands), T4.
-  RISKS: The episodes.jsonl of any later run on the study's worlds goes into git only after a look of its own (event 5146 and the lead's note on T2.8); this is settled for the official runs before T3.12. T2.8 is not reviewed yet, and P39 is judged only with D-0561's count. The ladder says that sensible play 
+Last handover (2026-12-29T16:13:50Z by lead):
+  Eight branches are merged and pushed (origin/main 8a264c20). analysis/tests in the joined copy: 1709 of 1710; the one failure depends on the order of its file and is repaired on the branch of T2.10 (2472ca6d1510424e29318cf63bf4293687556488, not merged yet). Runs from main, all exit 0: open check record R-20261229-160750-76852d and the count of short covers R-20261229-160821-9bf361 (both cleared by the integrity-auditor and committed), slow_tail R-20261229-160845-397ad6 (42, 26, 35 of 200 as expected), T2.9d 143 passed R-20261229-160756-b104a3, T3.14a 70 passed R-20261229-160854-481a00 and 60 of 60 faults R-20261229-160909-00eaab, T4.4a 299 passed R-20261229-161151-ae0669, the calibration rep
+  NEXT: (1) Nothing is pushed until the integrity-auditor has answered whether the public weekday rows of the realism run, together with R-20261229-160821-9bf361, narrow anything down; if they do, that record is changed before any push. (2) After its look at R-20261229-161143-2f5e48: commit the folder, put the new link and hash into docs/calibration_report.md, write T2.6e's package, request prof-stats and
+  RISKS: The merge of the eight branches was made in the same command that showed the failed test; its cause was found before the push. T2.8: one class has five cases, each another item; the reviewer is asked whether the wording can stand on that. An early scratch estimate says that the end-game probe may fi
 Reviews not yet passed:
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r2.md)
 Budget: api $0/$600, gpu $0/$150
