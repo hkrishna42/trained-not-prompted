@@ -297,7 +297,8 @@ def test_the_first_line_comes_before_any_training_of_a_final_seed(lab, kind, exi
     refused(lab, [lab.decided, "after the first", "D-0606"])
 
 
-def test_other_runs_close_nothing(lab):
+def test_other_runs_close_nothing(lab, capsys):
+    """The new line is the old one word for word, and the output says that no field changed."""
     def others(lab):
         lab.train(0, kind="dev", campaign=None)
         lab.run("ppo-ref", TRAIN, kind="dev", seed=100, files=None)
@@ -306,7 +307,9 @@ def test_other_runs_close_nothing(lab):
     own = {"naive": lab.anchor("naive"), "oracle": lab.anchor("oracle")}
     campaign(lab, text=lambda ids: lab.line(own), before=others)
     lab.made |= own
-    assert lab.do().result["campaign_decision"] == lab.decided
+    got = lab.do().result
+    assert got["campaign_decision"] == lab.decided and got["replaced_lines"][0]["changed"] == {}
+    assert "before the first training of a final seed: no field\n" in capsys.readouterr().out
 
 
 def test_a_line_cannot_be_corrected_after_all_trainings(lab):
@@ -445,11 +448,15 @@ def test_the_check_says_what_is_wrong(lab, says, kw):
 
 @pytest.mark.parametrize("says, study", [
     ("train_worlds", {"train_worlds": []}), ("train_worlds", {"train_worlds": ["t1", "D1"]}), ("curve_worlds", {"curve_worlds": ["D1"]}), ("curve_worlds", {"curve_worlds": ["D1", "D1", "D2"]}),
-    ("curve_worlds", {"curve_worlds": ["D1", "D3"]}), ("1000 to 1004", {"curve_seeds": [1000]})],
-    ids=["a_train_world_less", "a_dev_world_trained_on", "a_dev_world_less", "a_dev_world_twice", "a_world_of_no_index", "one_seed"])
+    ("curve_worlds", {"curve_worlds": ["D1", "D3"]}), ("1000 to 1004", {"curve_seeds": [1000]}),
+    ("lacks curve_worlds, train_worlds", None)],
+    ids=["a_train_world_less", "a_dev_world_trained_on", "a_dev_world_less", "a_dev_world_twice", "a_world_of_no_index", "one_seed", "another_file"])
 def test_the_check_wants_the_studys_worlds_and_seeds_in_the_configuration(lab, says, study):
     """prof-rl's probe Q: seen before ten trainings are paid for."""
     before_training(lab, study=study)
+    if study is None:
+        lab.training = '{"arm": "ppo", "curve_seeds": [1000, 1001, 1002, 1003, 1004]}'
+        lab.decided = lab.decision(lab.line(lab.made, config=hashlib.sha256(lab.training.encode()).hexdigest()), lab.decided)
     refused(lab, ["config.json", says], check=lab.training)
 
 
