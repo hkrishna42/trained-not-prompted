@@ -335,7 +335,7 @@ def test_other_runs_close_nothing(lab, capsys):
 
 def test_a_line_cannot_be_corrected_after_all_trainings(lab):
     ids = campaign(lab)
-    refused(lab, [lab.decided, lab.decision(lab.line(ids), lab.decided), "after the first", "D-0608"])
+    refused(lab, [f": {lab.decided} superseded by {lab.decision(lab.line(ids), lab.decided)}. ", "after the first", "D-0608"])
 
 
 def test_of_two_lines_none_can_be_taken_back_after_the_first_training(lab):
