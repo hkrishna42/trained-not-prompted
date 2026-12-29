@@ -94,7 +94,7 @@ class Loop(T.Pilot):
     def pto(self, *which, **more):
         """pto's loop: attempt 0 and the attempts, each (a, b), (a, b, what else) or CRASH. Every run, crashed or not."""
         self.hashed("pto")
-        runs = [self.version("pto", *x[:2], at_0=not i, words=[f"ATTEMPT_0_SHA256={FILE['pto']}"] if not i else (), **(x[2] if len(x) > 2 else {})) for i, x in enumerate(which)]
+        runs = [self.version("pto", *x[:2], **{"at_0": not i, "words": [f"ATTEMPT_0_SHA256={FILE['pto']}"] if not i else ()} | (x[2] if len(x) > 2 else {})) for i, x in enumerate(which)]
         self.loop_of("pto", runs[0], **more)
         return runs
 
@@ -698,7 +698,7 @@ def test_what_may_stand_under_crashes(lab):
         own["crashes"] = lab.aside("pto", run)
         lab.stops("pto", inputs, f"`crashes` names {run}")
     own["crashes"] = {runs[2]: lab.lab.decision("Something else.")}
-    lab.stops("pto", inputs, f"{runs[2]}.*does not name")
+    lab.stops("pto", inputs, f"D-.*does not name {runs[2]}")
 
 
 # ------------------------------------------------------------------------------------------------- 12. the pilot's trainings
@@ -744,7 +744,7 @@ def test_all_of_them_are_counted_where_e_was_doubled(lab):
 
 def test_the_pilot_is_read_and_held_before_a_version_is_scored(lab):
     """E was doubled and the new attempt 0 crashed: nothing is scored, and the reading is an input all the same."""
-    inputs, trained, runs = doubled(lab, first=CRASH)
+    inputs, _, runs = doubled(lab, first=CRASH)
     lab.lab.events[[e["data"].get("run_id") for e in lab.lab.events].index(runs[0])]["data"]["cmd"].insert(1, f"ATTEMPT_0_SHA256={FILE['ppo']}")
     o, _ = lab.judged("ppo", inputs)
     assert verdicts(o) == {"ppo, attempt 0": LISTED} and one(o, "threshold")["pilot"] == inputs[3]
@@ -916,6 +916,16 @@ def test_three_crashes_stop_the_loop_until_a_decision_has_closed_them(lab):
     lab.stops("pto", inputs, f"`closed` names {runs[4]}")
 
 
+def test_the_pilots_own_mode_stays_as_it_was(lab):
+    """There a later attempt that is scored takes the crashes off the line, and a signal counts as one (T3.3e's page)."""
+    inputs = lab.whole(None, None, None, 5)
+    o, _ = lab.read("versions", inputs)
+    assert loop(o)[0] == 4 and loop(o)[3] == ""
+    lab.config["attempts"]["heuristic"]["closed"] = {}
+    new, _ = lab.judged("heuristic", inputs[:3] + inputs[4:])
+    assert "for the same reason" in loop(new)[3]
+
+
 def test_no_attempt_starts_while_the_arm_is_frozen(lab):
     inputs, _ = frozen(lab)
     late = lab.version("pto", 120, 120)
@@ -923,7 +933,7 @@ def test_no_attempt_starts_while_the_arm_is_frozen(lab):
     lab.lab.event("freeze_lift", "lead", {"name": "arm:pto", "decision": lab.lab.decision("Lifted.")})
     again = lab.version("pto", 130, 130)
     lab.config["attempts"]["pto"]["no_attempt"] = lab.aside("pto", late)
-    assert loop(lab.judged("pto", [*inputs, again])[0])[2] == "pto, attempt 3"
+    assert loop(lab.judged("pto", [*inputs, again])[0])[2] == "pto, attempt 4"
 
 
 # ------------------------------------------------------------------------------------------------- 1. the program
