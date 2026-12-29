@@ -21,13 +21,16 @@ BOUND, WORDS = "test_under_the_fallback_the_bound_ends_the_gap", "test_the_words
 INPUTS, NO_OTHER = "test_the_inputs_are_all_that_is_read", "test_the_inputs_hold_no_other_run"
 ONLY_LINE, OTHER, TWO, GONE = ("test_only_the_line_says_which_anchors_are_read", "test_another_decision_cannot_bring_other_anchors", "test_two_decisions_with_the_line_stop_it",
                                "test_a_superseded_decision_stops_it")
-WHOLE, OF_ARM, LATE, NO_LINE = ("test_the_line_is_whole_and_fits_the_runs", "test_a_run_in_the_line_is_of_the_arm_that_it_stands_for", "test_a_line_after_the_first_training_is_late",
+WHOLE, OF_ARM, LATE, NO_LINE = ("test_the_line_is_whole_and_fits_the_runs", "test_a_run_in_the_line_is_of_the_arm_that_it_stands_for", "test_a_line_after_all_trainings_is_late",
                                 "test_without_the_line_it_stops")
+CLOSED, FIRST, OPEN = ("test_any_training_of_a_final_seed_closes_the_time_for_a_correction", "test_the_first_line_comes_before_any_training_of_a_final_seed", "test_other_runs_close_nothing")
+STUDY, NO_BOUND, NO_BOUND_HERE = ("test_the_check_wants_the_studys_worlds_and_seeds_in_the_configuration", "test_a_bound_that_is_not_there_stops_the_check",
+                                  "test_a_bound_that_is_not_there_stops_the_analysis")
 KEYS, STALE, STALE_ELSEWHERE = "test_the_configuration_names_stale_runs_and_nothing_else", "test_a_stale_run_stops_it", "test_a_stale_run_that_is_not_read_does_not"
 CAUSE, NO_CAUSE, CORRECTED, SAME_WORLD = ("test_a_mismatch_with_a_cause_leaves_the_curves_in_use_and_is_printed", "test_a_mismatch_that_no_decision_explains_stops_it",
                                           "test_a_cause_that_was_mistyped_can_be_corrected", "test_dev_v1_was_played_on_the_same_version_of_a_world")
 IS_THE_LEDGERS, NO_HASH, SPREAD = ("test_a_file_that_is_read_is_the_one_that_the_ledger_has", "test_a_file_without_a_hash_in_the_ledger_is_not_read", "test_the_spread_of_a_drift_over_the_pairs")
-CORRECTION, TOO_LATE, NONE_BACK, TAKEN_BACK = ("test_a_line_can_be_corrected_before_the_first_training", "test_a_line_cannot_be_corrected_after_the_first_training",
+CORRECTION, TOO_LATE, NONE_BACK, TAKEN_BACK = ("test_a_line_can_be_corrected_before_the_first_training", "test_a_line_cannot_be_corrected_after_all_trainings",
                                                "test_of_two_lines_none_can_be_taken_back_after_the_first_training", "test_a_line_that_was_only_taken_back_leaves_none")
 HOLDS, WRONG, CHECK_FILES, CHECK_FORCE, CHECK_RUN = ("test_the_check_says_that_the_line_holds", "test_the_check_says_what_is_wrong", "test_the_check_reads_the_files_that_the_ledger_has",
                                                      "test_the_check_finds_the_line_in_force", "test_the_check_is_an_analysis_run_of_the_two_anchors")
@@ -38,7 +41,7 @@ SAME = 'T.need(all(r.result[k] == first.result[k] for k in ("files", "config")),
 RECORD = 'r.result["train_seed"] == seed and r.result["files"].get(r.filed["config"]) == r.filed["config_sha"]'
 VERSION = 'of_world.setdefault(e["world_id"], e["world_sha256"])'
 HASH = 'T.need(R.sha(run.folder / file) == filed if there else file == "arm_process.jsonl" and not filed,'
-HELD, FITS, CUT = 'T.need(len(held) == 1,', 'T.need(run in runs and runs[run].arm == arm,', 'if all(r.follows(e) for r in official)]'
+HELD, FITS, CUT = 'T.need(len(held) == 1,', 'T.need(run in runs and runs[run].arm == arm,', 'if all(r.follows(e) for r in final_trainings(runs))]'
 AT_HAND = 'T.need(pair in explained,'
 
 BREAKS = [  # (point of the acceptance, what is taken out, file, old, new, tests that must turn red)
@@ -55,7 +58,6 @@ BREAKS = [  # (point of the acceptance, what is taken out, file, old, new, tests
     ("2", "a rising curve is not converged", F, 'count["flat"] == len(SEEDS)', 'not count["falling"]', [SAID]),
     ("2", "the three numbers in their places", F, "rising for {{rising}}, flat for {{flat}} and falling for {{falling}}", "rising for {{falling}}, flat for {{flat}} and falling for {{rising}}", [SAID]),
     ("2", "the label", F, 'ON = "development worlds"', 'ON = "test worlds"', [READ, SAID]),
-    ("2", "the bound ends the gap under the fallback", F, "json.dumps(A.as_planner(e))", "json.dumps(e)", [BOUND]),
     ("2", "the sentence is a claim", F, '"where": "results", "text": sentence}])', '"where": "results", "text": sentence}][:0])', [SAID]),
     ("3", "no more than one completed run", F, ONE, "T.need(done and done[0].campaign == CAMPAIGN,", [REFUSED]),
     ("3", "of train-v1", F, ONE, "T.need(len(done) == 1,", [REFUSED]),
@@ -125,21 +127,38 @@ BREAKS = [  # (point of the acceptance, what is taken out, file, old, new, tests
     ("4", "a start of any kind counts", F, 'Counter(r.start["seed"] for r in trainings)', 'Counter(r.start["seed"] for r in trainings if r.start["kind"] == "official")', [STARTS]),
     ("3", "one line is in force", F, HELD, "held = held[-1:]\n    T.need(held,", [TWO]),
     ("3", "and not none", F, HELD, "held = held or [(found[0][0]['data']['id'], found[0][1])] if found else [('', carried(events, 'CURVES 4.3')[0][1])]\n    T.need(True,", [TAKEN_BACK, NO_LINE]),
-    ("3", "a line can be corrected", F, "for e, line, gone in found if not gone]", "for e, line, gone in found]", [CORRECTION, TAKEN_BACK, CHECK_FORCE]),
-    ("3", "but not after the first training", F, "T.need(not late,", "T.need(True,", [GONE, LATE, TOO_LATE, NONE_BACK]),
-    ("3", "a line filed by then is not simply left out", F, 'if (e, line, gone) not in found]', 'if gone and (e, line, gone) not in found]', [LATE]),
-    ("3", "nor one taken back by then", F, 'if (e, line, gone) not in found]', 'if e not in [x[0] for x in found]]', [GONE, NONE_BACK]),
-    ("3", "a failed first training counts there too", F, CUT, "if all(r.follows(e) for r in official if r.ok)]", [LATE, TOO_LATE]),
-    ("3", "the output names both decisions", F, 'print(f"{newer} replaced the line of {older} before', 'print(f"{newer} counts before', [CORRECTION, CHECK_FORCE]),
-    ("3", "and so does the result", F, '"replaced_lines": replaced,', '"replaced_lines": [],', [CORRECTION]),
     ("3", "the line's index is the one given", F, 'T.need(ev.sha256(text) == line["index"],', "T.need(True,", [WHOLE, WRONG]),
+    ("3", "the check: its inputs are the two anchors", F, "    these_inputs(inputs, set(anchors.values()))\n", "", [CHECK_RUN]),
+    ("3", "the check says so", F, 'print(f"the line holds: {decision}, with', 'print(f"{decision}, with', [HOLDS, CHECK_FORCE]),
+    ("3", "a training closes the time: any kind but official", F, CUT, 'if all(r.follows(e) for r in final_trainings(runs) if r.start["kind"] == "official")]', [CLOSED, FIRST]),
+    ("3", "a training closes the time: dev", F, CUT, 'if all(r.follows(e) for r in final_trainings(runs) if r.start["kind"] != "dev")]', [CLOSED, FIRST]),
+    ("3", "a training closes the time: smoke", F, CUT, 'if all(r.follows(e) for r in final_trainings(runs) if r.start["kind"] != "smoke")]', [CLOSED, FIRST]),
+    ("3", "a training closes the time: tune", F, CUT, 'if all(r.follows(e) for r in final_trainings(runs) if r.start["kind"] != "tune")]', [CLOSED, FIRST]),
+    ("3", "a training closes the time: official and failed", F, CUT, 'if all(r.follows(e) for r in final_trainings(runs) if r.ok or r.start["kind"] != "official")]', [CLOSED, FIRST]),
+    ("3", "a training closes the time: broken off", F, CUT, 'if all(r.follows(e) for r in final_trainings(runs) if r.end)]', [CLOSED, FIRST]),
+    ("3", "a training closes the time: one that is not of train-v1", F, CUT, 'if all(r.follows(e) for r in final_trainings(runs) if r.campaign == CAMPAIGN)]', [CLOSED, FIRST]),
+    ("3", "other runs of ppo close nothing", F, CUT, "if all(r.follows(e) for r in runs.values() if r.arm.startswith('ppo'))]", [OPEN]),
+    ("3", "a line can be corrected", F, "for e, line, gone in found if not gone]", "for e, line, gone in found]", [CORRECTION, TAKEN_BACK, CHECK_FORCE, OPEN]),
+    ("3", "but not after the first training", F, "T.need(not late,", "T.need(True,", [GONE, LATE, TOO_LATE, NONE_BACK, CLOSED, FIRST]),
+    ("3", "a line filed by then is not simply left out", F, "if (e, line, gone) not in found]", "if gone and (e, line, gone) not in found]", [LATE, FIRST]),
+    ("3", "nor one taken back by then", F, "if (e, line, gone) not in found]", "if e not in [x[0] for x in found]]", [GONE, NONE_BACK]),
+    ("3", "the output names both decisions and what changed", F, """for k, (old, new) in x["changed"].items())""", "for k, (old, new) in ())", [CORRECTION]),
+    ("3", "and so does the result", F, '"replaced_lines": replaced,', '"replaced_lines": [],', [CORRECTION]),
+    ("3", "only the fields that changed", F, "for k in old | new if old.get(k) != new.get(k)}", "for k in old | new}", [CORRECTION]),
+    ("3", "the old one first", F, "{k: [old.get(k), new.get(k)]", "{k: [new.get(k), old.get(k)]", [CORRECTION]),
+    ("3", "a field that is gone", F, "for k in old | new if", "for k in new if", [CORRECTION]),
+    ("3", "a line that cannot be read is given whole", F, "    if not (old and new):", "    old, new = old or {}, new or {}\n    if False:", [CORRECTION]),
+    ("2", "the bound ends the gap under the fallback", F, "return [A.as_planner(e) for e in rows]", "return rows", [BOUND]),
+    ("2", "an episode without a bound stops it", F, 'T.need(not gone, f"{run.id} of hindsight', 'T.need(True, f"{run.id} of hindsight', [NO_BOUND, NO_BOUND_HERE]),
+    ("3", "the check: that too", F, "            bounds(run)\n", "            pass\n", [NO_BOUND]),
+    ("3", "the check: only for hindsight", F, '        if arm == "hindsight":\n            bounds(run)', '        if arm != "naive":\n            bounds(run)', [HOLDS, CHECK_FORCE]),
     ("3", "the check: the configuration of the trainings", F, 'T.need(R.sha(config) == line["config"],', "T.need(True,", [WRONG]),
+    ("3", "the check: the study's worlds and seeds", F, '    T.on_the_studys_worlds(SimpleNamespace(id=str(config), result={"config": study, "files": files}), worlds)\n', "", [STUDY]),
+    ("3", "the check: a world that the index has", F, '.resolve(), "not in the index")', '.resolve(), "sha of " + Path(w).stem.replace("3", "2"))', [STUDY]),
     ("3", "the check: every dev pair", F, 'T.need(not gone, f"{decision}: {name} of', 'T.need(True, f"{decision}: {name} of', [WRONG]),
     ("3", "the check: on the version of the index", F, '- {(e["world_sha256"], e["eval_seed"])', '- {("sha of " + e["world_id"], e["eval_seed"])', [WRONG]),
     ("3", "the check: the dev worlds alone", F, 'if w["family"] == "dev" for s in T.DEV_SEEDS}', "for s in T.DEV_SEEDS}", [HOLDS, CHECK_FORCE]),
-    ("3", "the check: finished official runs with the ledger's files", F, 'T.lines(opened(name, folder, constructed), "episodes.jsonl")', 'T.lines(SimpleNamespace(folder=folder / name), "episodes.jsonl")', [WRONG, CHECK_FILES]),
-    ("3", "the check: its inputs are the two anchors", F, "    these_inputs(inputs, set(anchors.values()))\n", "", [CHECK_RUN]),
-    ("3", "the check says so", F, 'print(f"the line holds: {decision}, with', 'print(f"{decision}, with', [HOLDS, CHECK_FORCE]),
+    ("3", "the check: finished official runs with the ledger's files", F, "run = opened(name, folder, constructed)", "run = SimpleNamespace(id=name, folder=folder / name)", [WRONG, CHECK_FILES]),
 ]
 
 if __name__ == "__main__":
