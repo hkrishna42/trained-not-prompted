@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T16:34:00Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 75/141 done. Ledger: 5216 events.
+== LAB BRIEF 2026-12-29T16:37:12Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 75/141 done. Ledger: 5220 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T2.10 [in_progress] stats-analyst: Realism report: simulated against held-out data
@@ -24,13 +24,14 @@ Last handover (2026-12-29T16:31:24Z by lead):
   NEXT: (1) When run-operator a250b2c990fa84423 reports runs 11a (R-20261229-162524-bd29e9) and 11b: fill in RUN_37 and OUT_37 in docs/review_packages/T3.7e.md with both runs, commit, request T3.7e round 3 and send it to integrity-auditor affff3555a477e554. (2) When red-team has filed T2.9d: both reports to test-engineer aaa03ae7abceca77b. (3) Nothing is merged under src, experiments, analysis, tests, scr
   RISKS: The report's run names commit 2a613090 in the ledger and 56c79d31 in result.json, because the lead committed while it started; no code differs. Do not commit in the main checkout while a run starts. Open for Hari later in one signature: the amendment, and T2.9e's change if the end-game probe fires. 
 Reviews not yet passed:
-  task:T3.14a prof-stats: revise (docs/reviews/task-T3.14a__prof-stats__r1.md)
-  task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r1.md)
+  task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
   task:T2.10 prof-or: revise (docs/reviews/task-T2.10__prof-or__r1.md)
   task:T2.10 prof-stats: revise (docs/reviews/task-T2.10__prof-stats__r1.md)
-  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
-  task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r2.md)
+  task:T3.14a prof-stats: revise (docs/reviews/task-T3.14a__prof-stats__r1.md)
+  task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r1.md)
+  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
+  task:T3.6a prof-rl: revise (docs/reviews/task-T3.6a__prof-rl__r1.md)
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
