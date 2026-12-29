@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T17:48:32Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 77/142 done. Ledger: 5348 events.
+== LAB BRIEF 2026-12-29T17:56:49Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 77/142 done. Ledger: 5356 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
@@ -19,20 +19,21 @@ Ready to start (dependencies met):
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it
   T2.9e sim-engineer       The changed end value of D-0310, built ahead on a branch: the simulator and the reference planners, on constructed stores
   T2.10b stats-analyst      The later count on simulated sales whose weeks hang together
-Last handover (2026-12-29T17:33:21Z by lead):
-  T2.6e is done (events 5336, 5337; both round 2 reviews filed; minor findings noted on T7.1a, event 5334), committed at fb16d90a; origin/main is bc82c1a9. Sixth amendment: the joined passage of A11.5 is agreed by prof-rl with one more sentence (event 5335) and by the integrity-auditor up to that sentence (event 5332); protocol-author a2a2bf4cf076dbac4 writes the final commit on top of 508fda2c with that sentence, a clearer reference and a decision that supersedes D-0599. G2 still needs T2.8, T2.9d, T2.9 and the four board reviews. The tests of T3.14a and T4.4a on the joined copy mg-25 are still running.
-  NEXT: Take the auditor's line on the added sentence and the author's final hashes; check them, bring the pages to main as files (never merge that branch), and put the one signing command before Hari. When mg-25's tests have ended, compare the counts with ids.txt and merge 0b035595, then 2dd8a05e.
-  RISKS: No version of the words for Hari so far may be signed: the hashes change with the final commit. T2.8's run waits for the auditor's look at the changed lines. Never git add -A: kept-out run folders lie in results.
+Last handover (2026-12-29T17:56:40Z by lead):
+  The sixth amendment is final and before Hari: page a3d114e1..., words docs/ops/merge_day/amendment-v1.12-words.txt (2ed8f03b...), on main at 80c12a4c; the lead rebuilt both documents and got the three hashes that the words name (protocol 13ef8ce1..., env_spec 04fae043...). It is not in force. T2.8: merged at b88511e0 (D-0601), second analysis R-20261229-174552-ed945c equal to the first in every shared metric, cleared by the auditor (event 5348), committed at 534952fc, round 2 with test-engineer. T2.9d: round 1 repaired at 0441c05e, read and scanned by the lead, its two test files run on the joined copy mg-27; the brief of T2.9 has the new sentences. T3.14a and T4.4a are still under test on m
+  NEXT: Read the auditor's ruling on C4 and run ./h check; then the test results of mg-27 (T2.9d) and mg-25 (T3.14a, T4.4a), and merge one branch at a time. Look in the ledger for Hari's note on the amendment (task T2.9); if it is there, apply docs/ops/merge_day/README.md.
+  RISKS: No task can be closed while C4 fails. If Hari wants the stricter line in A11, the page, both hashes and the words change. Between steps 2 and 3 of T2.9 nothing may be merged that changes the simulator, the two anchors' files or evaluate.py. Never git add -A.
 Reviews not yet passed:
+  task:T3.14a prof-stats: revise (docs/reviews/task-T3.14a__prof-stats__r1.md)
+  task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r1.md)
+  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r3.md)
+  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
+  task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
   task:T3.6a prof-rl: revise (docs/reviews/task-T3.6a__prof-rl__r1.md)
   task:T3.6a test-engineer: revise (docs/reviews/task-T3.6a__test-engineer__r1.md)
   task:T2.8 test-engineer: revise (docs/reviews/task-T2.8__test-engineer__r1.md)
-  task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
-  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r3.md)
-  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
-  task:T3.14a prof-stats: revise (docs/reviews/task-T3.14a__prof-stats__r1.md)
-  task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r1.md)
 Budget: api $0/$600, gpu $0/$150
-Integrity: all checks pass.
+INTEGRITY FAILURES (fix before anything else):
+  C4-runs: R-20261229-164936-2c9e2d/stdout.log changed after the run
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
 ```
