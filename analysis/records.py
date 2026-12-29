@@ -24,6 +24,8 @@ The configuration is one JSON object:
                  what covers a missing episode is in 7.1's own list
   stale          {run: the decision of 10.6}, read in the mode sensitivity too
   standing       {old run of episodes that a decision of 10.6 makes stale: the decision by which it stays an attempt (7.1)}
+  reviewed       {10.6's decision: the number of the ledger event that is the last of its reviews}. The checks print a repair that is not named
+  early          {new run that started before 10.6's decision or its review: {decision, seen: whether any of its scores or profits had been seen}} (7.1)
   set_aside      {official run whose file is gone or changed, or that is under a waiver of the harness: the decision by which 10.4 sets it aside}
   lost_remote    [{run_id, arm, campaign, worlds, cmd, decision}], remote runs that left no manifest
   cost_decision  T4.3's decision, which stands before the lists of tier1-v1; null only while `release` is given
@@ -184,6 +186,7 @@ class Run:
     stale: str | None = None       # the decision of 10.6
     aside: str | None = None       # the decision by which 10.4 sets it aside
     waived: str | None = None      # the reason of a waiver of the harness
+    early: dict | None = None      # `early`'s entry: it started before the decision on a repair or its review, and is set aside (7.1)
     tried: list = field(default_factory=list)     # the keys it was an attempt at
     note: object = None            # the note that counts for it
 
@@ -358,9 +361,13 @@ def on_sealed(run, log):
 def afresh(log):
     """10.6 and 7.1, by arm: the runs that a decision makes stale are attempts no more, and those that started after it are counted
     afresh. Another run of the arm is an old one if it records the same freezes as a stale run, or was lost and records none. Then the
-    configuration has to name it too, if it holds an episode of theirs. Otherwise it is a new run that started before the decision, and
-    nothing of the arm is counted afresh."""
-    stale, standing = log.config["stale"], log.config.get("standing", {})
+    configuration has to name it too, if it holds an episode of theirs. Otherwise it is a new run that started before the decision or its review, and
+    nothing of the arm is counted afresh unless a decision sets that run aside (`early`)."""
+    stale, standing, set_aside = log.config["stale"], log.config.get("standing", {}), log.config.get("early", {})
+    reviews = {d: next((e for e in log.events if e["seq"] == n and e["type"] in ("review", "note") and e["actor"] != log.decision(d)["actor"]), None)
+               for d, n in log.config.get("reviewed", {}).items()}
+    if none := [d for d, e in reviews.items() if not e]:
+        raise Refused(f"`reviewed` gives {none[0]} an event that is no review or note of somebody else than its author")
     for name, d in (*stale.items(), *standing.items()):
         if name not in log.runs or name in stale and name in standing:
             raise Refused(f"the configuration calls {name} stale or standing, which is no official run in the ledger, or calls it both")
@@ -371,14 +378,23 @@ def afresh(log):
     for arm, d in dict.fromkeys((log.runs[name].arm, d) for name, d in stale.items()):
         gone, early = [log.runs[name] for name, by in stale.items() if by == d and log.runs[name].arm == arm], False
         for run in log.runs.values():
-            if run.arm != arm or not run.sealed or run.id in stale or run.follows(log.decision(d)):
+            if run.arm != arm or not run.sealed or run.id in stale or all(run.follows(e) for e in (log.decision(d), reviews.get(d)) if e):
                 continue
             if not run.lost and trees(run) not in map(trees, gone):
-                early = True
+                run.early = set_aside.get(run.id)
+                early = early or not run.early
             elif run.id not in standing and any(set(run.keys) & set(r.keys) for r in gone):
                 raise Refused(f"{run.id} is an old run of episodes that {d} makes stale, and the configuration names it neither as stale nor as standing (7.1)")
         for run in gone if not early else ():
             run.stale = d
+    for name, x in set_aside.items():
+        if not (run := log.runs.get(name)) or not run.early:
+            raise Refused(f"`early` names {name}, which is no new run that started too early (7.1)")
+        log.decision(x["decision"])
+        if not isinstance(x.get("seen"), bool):
+            raise Refused(f"`early` does not say whether any score or profit of {name} had been seen (7.1)")
+        if what := files_differ(run, []):
+            raise Refused(f"{name}, which started too early: {what}")
 
 
 def in_id(run_id):
@@ -646,6 +662,7 @@ class Checked:
     on_file: dict = field(default_factory=dict)    # key of a missing episode: its records that are still on file with their hash (7.1, 10.4)
     notes: list = field(default_factory=list)
     stale: list = field(default_factory=list)
+    early: list = field(default_factory=list)      # (key, its finished record, its run) of the runs that started before a repair was reviewed, in the blocks read
     deviations: list = field(default_factory=list)  # declared family, W19
     time_limit: list = field(default_factory=list)  # 10.4's exception for hindsight
     extra: list = field(default_factory=list)      # finished records of an episode that is on no list
@@ -657,7 +674,8 @@ def check(log, blocks):
     """7.1's checks on the blocks that an analysis run reads. It prints no score, and its texts hold no value."""
     c, blocks = Checked(log=log), tuple(blocks)
     c.stale = [r for r in log.runs.values() if r.stale]
-    live = [r for r in log.runs.values() if r.sealed and not r.stale]
+    c.early = [(k, x, r) for r in log.runs.values() if r.early and r.ok for k, x in r.records.items() if log.listed.get(k, (None,))[0] in blocks]
+    live = [r for r in log.runs.values() if r.sealed and not r.stale and not r.early]
     holders, tries = defaultdict(list), defaultdict(list)
     for run in live:
         for k in dict.fromkeys(run.keys if run.tried else []):
@@ -875,8 +893,9 @@ def results_on_file(c, tried):
 
 
 def not_counted(run):
-    """Why no record of a run counts, whatever its files hold: 10.4 sets it aside, or it is under a waiver; or ""."""
-    return "; ".join(filter(None, (run.aside and f"set aside by {run.aside} (10.4)", run.waived is not None and f"under a waiver of the harness: {run.waived}")))
+    """Why no record of a run counts, whatever its files hold: 7.1 or 10.4 sets it aside, or it is under a waiver; or ""."""
+    return "; ".join(filter(None, (run.early and f"it started before the decision on a repair or its review; set aside by {run.early['decision']} (7.1)",
+                                   run.aside and f"set aside by {run.aside} (10.4)", run.waived is not None and f"under a waiver of the harness: {run.waived}")))
 
 
 def differences(first, later, k, replaced=False):
@@ -1242,6 +1261,9 @@ def report(c, counts=None):
                   for n in c.notes],
         "declared_family_deviations": c.deviations, "hindsight_time_limit": c.time_limit, "started_out_of_order": c.out_of_order,
         "stale": [{"run": r.id, "arm": r.arm, "decision": r.stale} for r in c.stale],
+        "repairs": [{"decision": d, "reviewed": log.config.get("reviewed", {}).get(d, "the configuration's `reviewed` does not name its review")}
+                    for d in dict.fromkeys(log.config["stale"].values())],
+        "early": [{"run": r.id, "arm": r.arm} | r.early for r in log.runs.values() if r.early],
         "set_aside": [{"run": r.id, "arm": r.arm, "decision": r.aside} for r in log.runs.values() if r.aside],
         "waived": [{"run": r.id, "arm": r.arm, "reason": r.waived, "set_aside": r.aside} for r in log.runs.values() if r.waived is not None],
         "playing_differs": playing_differs(r for r in log.runs.values() if r.sealed),

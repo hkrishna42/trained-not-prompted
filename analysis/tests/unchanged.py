@@ -22,7 +22,7 @@ from campaigns import checked, one_shift_level, small_models, tier2, whole
 from analysis import confirm as A
 
 ADDED = {"pairs_with_a_seed_missing_otherwise", *(f"pairs_{k}" for k in range(100, 110))}  # 7.1 and 7.2: the counts beside the figures
-NEW_TABLES = {"further_tests", "closing_notes", "closing_notes_without_outcome"}  # they have to be empty here
+NEW_TABLES = {"further_tests", "closing_notes", "closing_notes_without_outcome", "early_runs"}  # they have to be empty here
 BESIDE = [A.WORDS.get(name) for name in ("smaller", "of H4")]  # 5.4's two sentences, which the older code does not have
 REWORDED = {"its episodes failed twice": "its episodes twice lost days to technical failures"}  # 13.2 of v1.11.0
 FAMILIES = ("H2", "H1", "H3", "H4", "H5")

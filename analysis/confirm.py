@@ -444,6 +444,9 @@ def under_each(last, under, by=()):
                    **({"nominal": under_each(last.nominal, {k: x.nominal for k, x in under.items()}, by)} if isinstance(last, Curve) else {}))
 
 
+EARLY, LATER, TOO_EARLY = "with the early runs", "with the later runs", "the runs that had started before the repair was reviewed"
+
+
 def noted(x, abstract=False):
     """10.3's sentence, if the result is not the same under every closing note that counts. Two notes are what the protocol has words for; more go on in the same
     form. 8.5's category and its tests at the outermost level stay in the results."""
@@ -453,6 +456,8 @@ def noted(x, abstract=False):
     if not parts:
         return []
     says = {label: join(r[what] for what in r if what in parts or what in ("lead", "none")) for label, r in found.items()}
+    if says.keys() == {EARLY, LATER}:
+        return [WORDS["early"].format(decisions=join(x.by), early=says[EARLY], later=says[LATER])]
     first, *more = says
     said = [f"{first[0].upper()}{first[1:]} the result is {says[first]}",
             *(f"{label.replace('the closing notes', 'those').replace('the closing note', 'that')} it is {says[label]}" for label in more)]
@@ -1333,6 +1338,9 @@ WORDS = {
     # 10.3, for a block with more than one closing note
     "corrected": "The record of missing episodes was corrected after a score or a profit had been read ({decisions}). {outcomes}. We claim only what holds "
                  "under every note.",
+    # 7.1, for runs that started before a repair was reviewed
+    "early": "Some episodes were played again before the decision on the repair and its review were on file, and a score or a profit of theirs had been seen "
+             "({decisions}). With those runs the result is {early}, and with the later ones it is {later}. We claim only what holds with both.",
     # 13.4 (7.1, 10.4)
     "no lead for the title": "With the {episodes}, {model} would be ahead of these policies, so the title claims no lead.",
     # 8.3 (D-0271) and 8.6
@@ -1963,16 +1971,24 @@ def results(c, families, sens=None):
     @lru_cache(None)
     def earlier(family):
         """[(how a sentence names it, the checked records)] of every combination of notes that counts for the blocks of this family, the last notes left out, how
-        it names those, and the decisions on the corrections."""
-        found = R.under_notes(whole, {b: notes[b] for b in READS[family]})
-        if not found:
-            return [], "", []
+        it names those, and the decisions on the corrections. Runs that started before a repair was reviewed and had been seen double them (7.1)."""
+        found, early = R.under_notes(whole, {b: notes[b] for b in READS[family]}), {}
+        for k, record, run in whole.early:
+            if run.early["seen"] and whole.log.listed[k][0] in READS[family]:
+                early.setdefault(k, (record, run))
         moved_on = [b for b in READS[family] if any(b in u.notes for u in found)]
-        for u in found:
-            hold_to_bound(res, u.checked, set(held_to_the_bound(u.checked)["above"]))
-        return ([(named_notes([(b, dates[n.event["seq"]], bool(why)) for b in moved_on for n, why in [u.notes.get(b) or (R.closing_notes(whole.log, (b,))[b][-1], None)]]),
-                  fallback(u.checked)) for u in found],
-                named_notes([(b, dates[ends[b]["seq"]], False) for b in moved_on]), list(dict.fromkeys(d for u in found for d in u.by)))
+        named = [(named_notes([(b, dates[n.event["seq"]], bool(why)) for b in moved_on for n, why in [u.notes.get(b) or (R.closing_notes(whole.log, (b,))[b][-1], None)]]),
+                  u.checked) for u in found]
+        now, by = named_notes([(b, dates[ends[b]["seq"]], False) for b in moved_on]) if found else "", [d for u in found for d in u.by]
+        if early:  # 7.1: the early scores in the place of the later ones, under every closing note that counts
+            res.used.update(run.id for _, run in early.values())
+            by += [run.early["decision"] for _, run in early.values()]
+            named += [(f"{label} and with {TOO_EARLY}" if found else EARLY, replace(x, records=x.records | {k: r for k, (r, _) in early.items()}, missing={
+                k: why for k, why in x.missing.items() if k not in early})) for label, x in [*named, (now, whole)]]
+            now = now or LATER
+        for _, x in named:
+            hold_to_bound(res, x, set(held_to_the_bound(x)["above"]))
+        return [(label, fallback(x)) for label, x in named], now, list(dict.fromkeys(by))
 
     def under_all(family, make):
         """What make gives for the checked records, held to every closing note that counts for this family."""
@@ -2299,6 +2315,8 @@ def tables_of(res, c):
                                   for n, x in res.studies.items() for label, s in x.under.items()])
         + [{"notes": label, "comparison": f"H4 {s.data.b} {s.key}"} | curve_row(s, s.main) for x in curves for label, s in x.under.items()],
         closing_notes_without_outcome=res.stopped,
+        early_runs=[{"episode": R.show(k), "run": run.id, "decision": run.early["decision"], "seen": run.early["seen"], "early_profit": num(r["profit"], 2),
+                     "later_profit": num(c.records[k]["profit"], 2) if k in c.records else ""} | waits(k[0]) for k, r, run in c.early],
         pairs_left_out=[{"comparison": n, "analysis": h.name} | r for n, s in both for h in (MAIN, *RERUNS)
                         if h is MAIN or h.scale in ("NS_h", "share") for r in left_out(s.data, h)],
         pairs_with_fewer_seeds=[{"comparison": n} | r for n, s in both for r in s.fewer_seeds],
