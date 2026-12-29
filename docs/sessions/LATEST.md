@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T04:37:01Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 73/139 done. Ledger: 5062 events.
+== LAB BRIEF 2026-12-29T04:38:03Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 73/139 done. Ledger: 5063 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
@@ -20,10 +20,10 @@ Ready to start (dependencies met):
   T4.4a llm-engineer       The cost rule's second use: before each prompt attempt as a warning, and once more after the last model arm is frozen
   T4.2e llm-engineer       A reply under another model's name: the client and the runner follow protocol v1.11.0
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it
-Last handover (2026-12-29T04:35:19Z by baseline-engineer):
-  T2.8: replay() built in ladder.py as D-0548 rules; 17 tests in test_ladder.py pass on constructed records and stores; ruff clean; page sections 2, 3, 6 up to date; block lifted. No world opened, no run made. The guard refused one inline edit script that held the text results/ (a temporary folder name in a test); the same source edits were made with the Edit tool.
-  NEXT: Lead merges; test-engineer reviews; after Hari approves the worlds, run-operator makes runs 1 to 4 from main.
-  RISKS: Replay exactness is shown on constructed stores only; it is for run 4 to show it on train worlds.
+Last handover (2026-12-29T04:38:00Z by lead):
+  Closed today: T3.5b (event 5044) and T3.5c (its runs 1, 2 and 4 again on the final runner: R-20261229-041623-05bb19 219 passed, R-20261229-042351-05bc07 116 of 116 faults caught, R-20261229-043130-60218a 20 checkpoints with the hashes of R-20261228-171750-ac5d7c). T2.8 is prepared and merged, no run made: experiments/ladder.py replays basestock's episodes for the short covers and stops at any difference (17 tests, joined copy), docs/review_responses/T2.8-expected.md has the commands and the pass rule. D-0548: train worlds, as protocol 4.2 says; the lead's brief and the task text had said dev worlds, and baseline-engineer found it. The draft of T3.5's first decision has prof-rl's points. Main
+  NEXT: (1) Look for a new event signed by hari on T2.6e. When it is there: check its text, ./h question answer Q-044 with --signed, lift the hold by a note, then run-operator makes T2.8's runs 1 to 3 and run 4 from main (page T2.8-expected.md, section 2; environment run-env-t28-main filled from uv.lock at that commit), request T2.6b's review (fresh prof-or), D-0535's open record by calibration-analyst a3
+  RISKS: D-0538 waits for Hari: no run on the study's worlds until then. No official run of an arm that calls a model before T4.2e is closed, and none played on from file before the integrity-auditor's check of its note is filed; code enforces neither, the task list holds the first through T4.3 and T5.5. Nev
 Reviews not yet passed:
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
