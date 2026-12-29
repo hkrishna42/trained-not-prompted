@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T16:45:01Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 75/141 done. Ledger: 5237 events.
+== LAB BRIEF 2026-12-29T16:46:18Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 75/141 done. Ledger: 5238 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T2.10 [in_progress] stats-analyst: Realism report: simulated against held-out data
@@ -24,14 +24,14 @@ Last handover (2026-12-29T16:37:35Z by lead):
   NEXT: (1) When test-engineer a5452263ab34b2802 has filed T3.6a: send both reports to stats-analyst aa412bd39481d5bb5 with rulings; prof-rl's blocking point is a late second run of attempt 0. (2) When run-operator a250b2c990fa84423 reports runs 11a and 11b: fill in RUN_37 and OUT_37 in docs/review_packages/T3.7e.md, commit, request round 3, send it to integrity-auditor affff3555a477e554. (3) Read, scan a
   RISKS: The new text of docs/realism_report.md needs the integrity-auditor's look before it reaches main. T2.4d stays on the list (note of today). The amendment needs reviews and Hari's signature, together with T2.9e's change if the end-game probe fires. Not pushed: everything after 3011c5cc. Five run folde
 Reviews not yet passed:
-  task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
-  task:T2.6e prof-stats: revise (docs/reviews/task-T2.6e__prof-stats__r1.md)
-  task:T3.6a prof-rl: revise (docs/reviews/task-T3.6a__prof-rl__r1.md)
   task:T2.10 prof-or: revise (docs/reviews/task-T2.10__prof-or__r1.md)
   task:T2.10 prof-stats: revise (docs/reviews/task-T2.10__prof-stats__r1.md)
-  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r2.md)
-  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
   task:T3.14a prof-stats: revise (docs/reviews/task-T3.14a__prof-stats__r1.md)
+  task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r1.md)
+  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
+  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r2.md)
+  task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
+  task:T2.6e prof-stats: revise (docs/reviews/task-T2.6e__prof-stats__r1.md)
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.

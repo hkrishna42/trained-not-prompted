@@ -138,7 +138,7 @@ The recorded sales are full of long runs of days on which an item sold nothing i
   (calibration report, section 5).
 - **How often a shelf is normally empty** does not settle it either. Shelf audits put the share of consumer-goods items missing at any
   one moment at about 8 percent (Gruen and Corsten 2007, *A Comprehensive Guide to Retail Out-of-Stock Reduction in the Fast-Moving
-  Consumer Goods Industry*, p. 13, an industry report that restates their 2002 study; `gruen2007outofstock`). That is a share of items
+  Consumer Goods Industry*, p. 13, an industry report funded by Procter & Gamble that restates their 2002 study; `gruen2007outofstock`). That is a share of items
   at one moment, and the table above gives a share of days in long runs, so the two are not to be compared as they stand. The 8 percent
   says little about how long an item stays missing, and we found no verified figure for gaps of a week or more that fits a
   general-merchandise chain's food departments. So it cannot tell how many of these runs were empty shelves.
