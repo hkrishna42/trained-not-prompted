@@ -1,4 +1,5 @@
-"""The first pilot's programs beside the runner (T3.3e): what T3.3a reads off runs on development worlds, after protocol 10.1, 4.2, 4.10, 5.4, 5.6, 8.9 and 13.5.
+"""The first pilot's programs beside the runner (T3.3e): what T3.3a reads off runs on development worlds, after protocol 10.1, 4.2, 4.10, 5.4, 5.6, 8.9 and 13.5;
+and `loop`, 4.2's verdict on each attempt of T3.6's three loops (T3.6a), whose page is docs/review_responses/T3.6a-expected.md.
 
 `python -m analysis.pilot <mode>`, in a registered run of a kind that KINDS has for the mode. The commands stand in section 10 of
 docs/review_responses/T3.3e-expected.md, with the expected answers before it; "P n" is a row of its section 11.
@@ -10,10 +11,12 @@ is printed, and no message names an item or an amount, because a run's output is
 The keep rule is analysis/keep.py's. Scores, shares, intervals and which run is which attempt are analysis/describe.py's. 5.4's lists, the bound of one SKU and the
 rule for groups of items are analysis/products.py's. An episode is played by experiments/evaluate.py's own functions."""
 import argparse
+import itertools
 import json
 import os
 import sys
 from collections import defaultdict
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -24,9 +27,14 @@ from analysis import describe, keep, products
 from analysis import records as R
 from analysis.products import CLOSED, DEV, OPEN, UNSEEN
 from experiments import evaluate
+from experiments.ppo import pilot as ppo_pilot
 from experiments.tests.plain_hstar import Plain
 
-KINDS = {"first": ("analysis",), "versions": ("analysis",), "count": ("dev", "official"), "move": ("dev",), "shifts": ("analysis",)}  # that a run of the mode may have
+KINDS = {"first": ("analysis",), "versions": ("analysis",), "count": ("dev", "official"), "move": ("dev",), "shifts": ("analysis",),
+         "loop": ("analysis",)}  # that a run of the mode may have
+OF_ATTEMPT_0 = {"attempt_0", "decision", "hash", "stale", "no_attempt", "numbers"}
+LOOPS = {"heuristic": OF_ATTEMPT_0 | {"fits"}, "pto": OF_ATTEMPT_0 | {"fits"}, "ppo": OF_ATTEMPT_0 | {"pilot"}}  # T3.6's, and what the configuration says of each
+LAST = ppo_pilot.CHECKPOINTS[-1]  # the checkpoint that is scored (4.3)
 CAMPAIGN = "pilot-v1"  # of the pilot's official runs (7.1)
 REFERENCES, HEURISTIC, ATTEMPT_0 = ("naive", "oracle", "hindsight"), describe.KEPT, describe.ATTEMPT_0
 SEED = 1000        # the evaluator's first seed (4.2), and the one of 8.9's check
@@ -41,6 +49,9 @@ SAYS = {
     "crashes": "three attempts in a row crashed for the same reason, by what their files show; a person reads whether it was one error (4.2)",
     "three": "three attempts in a row crashed, and their files show it differently; a person reads the messages, since one cause can show in two ways (4.2)",
     "audit": "4.2 asks for an audit of {}, and the loop waits until it has closed",
+    "place": "attempt 0 crashed, so this version takes its place and is kept whatever its score (4.2)",
+    "chosen": "kept out of {} versions on these same pairs, so it is no estimate of what the version earns on new ones (4.2)",
+    "fits": "the frozen version fitted with three fitting seeds; the three scores decide nothing (4.2)",
     "blocks": "a ratio to a noisy first block can read above 1 without any drift, and most for slow items",  # P7
     "still": "did not change the oracle's behaviour on dev worlds",  # 8.9
     "empty": "the mean price moved only through the SKU-days that open with nothing on hand, on which a price has no effect (8.6)"}
@@ -55,9 +66,16 @@ def on_file(run, runs):
     return run
 
 
-def opened(ledger, runs, inputs, run_id, config, constructed):
-    """The ledger as this run found it when it started, with its inputs: the log that describe.py and products.py ask."""
-    R.dev_records(ledger, runs, inputs, constructed, config.get("stale"))  # for its refusals; the records are read below, run by run
+def apart(ledger, inputs, config, constructed):
+    """{input: the kinds that it may have} for those of ppo's loop that R.dev_records cannot take: a training plays each pair 20 times, which it would call second
+    looks, and the run that read the pilot has no episode."""
+    every, read = R.started(R.lines(ledger, constructed)), config.get("attempts", {}).get("ppo", {}).get("pilot")
+    return {x: ("analysis",) if x == read else ("official", "tune", "dev") for x in inputs if x == read or x in every and every[x].arm == "ppo"}
+
+
+def opened(ledger, runs, inputs, run_id, config, constructed, beside=()):
+    """The ledger as this run found it when it started, with its inputs: the log that describe.py and products.py ask. beside: apart()'s."""
+    R.dev_records(ledger, runs, [x for x in inputs if x not in beside], constructed, config.get("stale"))  # for its refusals; the records are read below, run by run
     events = R.lines(ledger, constructed)
     own = [i for i, e in enumerate(events) if e["type"] == "run_start" and e["data"]["run_id"] == run_id]
     if not own:
@@ -66,6 +84,11 @@ def opened(ledger, runs, inputs, run_id, config, constructed):
     every = R.started(events)
     if late := [name for name in inputs if name not in every or not every[name].ok]:
         raise R.Refused(f"{late[0]} had not ended ok when this run started")
+    for name in beside:
+        if (kind := every[name].start["kind"]) not in beside[name]:
+            raise R.Refused(f"{name} is a run of kind {kind}, and what it is read as is of kind {' or '.join(beside[name])}")
+        if name in config.get("stale", {}):
+            raise R.Refused(f"{name} is an input, and is stale by {config['stale'][name]} (7.1)")
     # `models` has an arm that nobody freezes, so that products.lists holds back the number of plans without a markdown for good
     return R.Log(events, {name: on_file(every[name], runs) for name in inputs}, {"stale": {}} | config | {"models": {"no arm": None}}, {}, {}, {}, {}, (),
                  folder=Path(runs))
@@ -90,14 +113,32 @@ def as_many_worlds(n, where):
         raise R.Refused(f"{where} {n} dev world{'' if n == 1 else 's'}, and the evaluator has {describe.DEV_WORLDS} (4.2)")
 
 
+def result_of(run, constructed):
+    file = run.folder / "result.json"
+    return R.evidence([json.loads(file.read_text())], file, constructed)[0]
+
+
+def curve_of(run, constructed):
+    """The episodes of a training of ppo, 20 checkpoints on each pair, by experiments/ppo/pilot.py's own check, which ends the process where it fails."""
+    run.result = result_of(run, constructed)
+    try:
+        ppo_pilot.curve_records(run)
+    except SystemExit as e:
+        raise R.Refused(e) from None
+    return R.lines(run.folder / "episodes.jsonl", constructed)
+
+
 def gathered(log, names, constructed, shifted=False):
     """The inputs' episodes, each held against its world file and its line of by_sku.jsonl: (the checked records, {key: the profits by SKU, the line, the world and
-    hindsight's bounds, as products.py takes them}, {name: its records}). A key has the name in the arm's place. shifted: whether shifted worlds are read too."""
+    hindsight's bounds, as products.py takes them}, {name: its records}). A key has the name in the arm's place. shifted: whether shifted worlds are read too.
+    pto and ppo write no line by SKU (5.1), so none of their episodes is in the second. Of a training of ppo it has the last checkpoint's alone (4.3)."""
     c, items, rows, files, played, size = R.Checked(log=log), {}, defaultdict(list), {}, {}, None
     for run in log.runs.values():
-        paths, by_sku = {Path(w).stem: R.ROOT / w for w in R.split(run.start["cmd"])[1].get("--world", [])}, run.folder / "by_sku.jsonl"
+        by_sku, ppo = run.folder / "by_sku.jsonl", run.arm == "ppo"
         lines = {R.place(x): x for x in R.lines(by_sku, constructed)} if by_sku.is_file() else {}
-        for r in R.lines(run.folder / "episodes.jsonl", constructed):
+        episodes = [r for r in curve_of(run, constructed) if r["checkpoint"] == LAST] if ppo else R.lines(run.folder / "episodes.jsonl", constructed)
+        paths = {Path(w).stem: R.ROOT / w for w in (run.result["config"]["curve_worlds"] if ppo else R.split(run.start["cmd"])[1].get("--world", []))}
+        for r in episodes:
             what, file, line = R.show((run.arm, *R.place(r))), paths.get(r["world_id"]), lines.get(R.place(r))
 
             def need(ok, words, what=what, run=run):
@@ -111,16 +152,19 @@ def gathered(log, names, constructed, shifted=False):
             need(digest == r["world_sha256"], "its world file has another sha256 than its record")
             before = played.setdefault(r["world_id"], (digest, what))
             need(before[0] == digest, f"it played another world file than {before[1]}")
-            need(line, "it has no line in by_sku.jsonl")
+            need(line or run.arm not in products.FIVE, "it has no line in by_sku.jsonl")
+            key = names[run.id], *R.place(r)[:2], None  # a tuning attempt of ppo has the training seed 0 (4.3), and keep.py asks for it
+            rows[key[0]].append(r)
+            c.records[key] = r
+            if not line:
+                continue
             profit, report = np.array(line["profit_by_sku"], float), line["reference_report"]
             size = size or len(profit)
             need({len(profit), len(world["skus"]["shelf_life"]), len(report["skus"]) if report else size} == {size}, "its files have another number of SKUs")
             bound = np.array([x["bound"] for x in report["skus"]], float) if run.arm == "hindsight" else None
             need(products.close(profit.sum(), r["profit"]), "its profits by SKU do not add up to its profit")
             need(bound is None or products.close(bound.sum(), r["hindsight_bound"]), "the bounds of its SKUs do not add up to its bound")
-            key = names[run.id], *R.place(r)
-            rows[key[0]].append(r)
-            c.records[key], items[key] = r, {"profit": profit, "line": line, "world": world, "bound": bound}
+            items[key] = {"profit": profit, "line": line, "world": world, "bound": bound}
     return c, items, rows
 
 
@@ -141,12 +185,12 @@ def on_the_pairs(rows):
 
 
 def with_the_references(page, f, log, names, constructed):
-    """What `first` and `versions` read. No episode, and no SKU of one, may have earned more than its hindsight bound (D-0345)."""
+    """What `first`, `versions` and `loop` read. No episode, and no SKU of one, may have earned more than its hindsight bound (D-0345)."""
     c, items, rows = gathered(log, names, constructed)
     pairs, rows = on_the_pairs(rows)
     describe.hold(c, DEV, f)
     A.stop_above(sorted(f.above), {})
-    over, row = products.above_a_bound(c, items)
+    over, row = products.above_a_bound(replace(c, records={k: r for k, r in c.records.items() if k in items}), items)
     page.put("products_held_to_the_bound", {"on": DEV} | row, OPEN)
     try:
         A.stop_above(sorted(over), {})
@@ -222,30 +266,39 @@ def first(page, f, log, constructed):
 
 
 # ----------------------------------------------------------------------------- 4.2 and 10.1: the heuristic's loop so far
-def versions(page, f, log, constructed):
-    """The keep rule's verdict on each attempt, and what the pilot gives for each version."""
-    tried = the_loop(log)
-    names = named(log, (*REFERENCES, "oracle-list"), {name: runs for name, runs in tried.items() if name == ATTEMPT_0 or runs[0].ok})
-    c, items, pairs, rows = with_the_references(page, f, log, names, constructed)
+def verdicts(page, log, tried, rows, pairs, c):
+    """Writes the keep rule's verdict on each version of a loop and what the loop waits for, and gives the version kept. tried: {name: its runs}, in the order in which
+    they ran. rows: the records by name, of the reference arms and of each version that was scored. c: the threshold, as keep.py takes it."""
     as_one_run = {name: [r | {"run_id": runs[0].id} for r in rows[name]] for name, runs in tried.items() if name in rows}  # attempt 0 may have several runs
     kept, crashes, waits = None, [], []
     for name, runs in tried.items():
         row = {"on": DEV, "arm": name, "run": ", ".join(run.id for run in runs)}
         if name in rows:
-            v = by_the_rule(keep.judge, as_one_run[name], as_one_run.get(kept), **{arm: rows[arm] for arm in REFERENCES}, pairs=pairs, c=keep.PAIRED)
+            v = by_the_rule(keep.judge, as_one_run[name], as_one_run.get(kept), **{arm: rows[arm] for arm in REFERENCES}, pairs=pairs, c=c)
+            note = SAYS["place"] if crashes and kept is None else ""
             crashes.append(None)
             row |= {"ended": "scored", "pairs": len(pairs) - len(v["undefined"]), "m": v["m"], "c": v["c"], "mean_e": v["mean_e"],
                     "kept": "yes" if v["kept"] else "no", "refused_by": ", ".join(v["refused_by"]), "audit": ", ".join(v["stops"])}
             kept = name if v["kept"] else kept
             waits += [SAYS["audit"].format(name)] if v["stops"] else []
         else:
-            crashes.append(R.shows(on_file(runs[0], log.folder)))  # P5. A cause in result.json is one of an arm that calls a model
+            note = ""
+            crashes.append(R.shows(on_file(next(run for run in runs if not run.ok), log.folder)))  # P5. A cause in result.json is one of an arm that calls a model
             row |= {"ended": crashes[-1], **dict.fromkeys(("pairs", "m", "c", "mean_e", "kept", "refused_by", "audit"), "")}
-        page.put("attempts", row, OPEN, digits=6)
-    if None not in crashes[-3:]:  # attempt 0 did not crash
+        page.put("attempts", row, OPEN, digits=6, note=note)
+    if len(crashes) > 2 and None not in crashes[-3:]:
         waits.append(SAYS["crashes" if keep.crashed_out(crashes) else "three"])
     n = len(tried) - 1
     page.put("loop", {"on": DEV, "attempts": n, "left_of_30": describe.BUDGET[HEURISTIC] - n, "kept_version": kept, "stop": "; ".join(dict.fromkeys(waits))}, OPEN)
+    return kept
+
+
+def versions(page, f, log, constructed):
+    """The keep rule's verdict on each attempt, and what the pilot gives for each version."""
+    tried = the_loop(log)
+    names = named(log, (*REFERENCES, "oracle-list"), {name: runs for name, runs in tried.items() if name == ATTEMPT_0 or runs[0].ok})
+    c, items, pairs, rows = with_the_references(page, f, log, names, constructed)
+    kept = verdicts(page, log, tried, rows, pairs, keep.PAIRED)
 
     played = [name for name in tried if name in rows]
     f.put("scores", [r | {"note": SAYS["best"] if r["arm"] == kept else ""} for r in describe.per_arm(c, (*REFERENCES, "oracle-list", *played), pairs, f.used, dev=True)], on=DEV)
@@ -274,6 +327,118 @@ def versions(page, f, log, constructed):
         for k in evaluate.CLASSES if arm in played else ():  # 4.10
             clipped, of_all = (describe.read(c, arm, pairs, f.used, lambda r, k=k, x=x: r["order_clips_by_class"][k][x])[:, 0] for x in ("clipped", "sku_days"))
             put("clipped at capacity", arm, k, describe.ratio(clipped, of_all, pairs))
+
+
+# --------------------------------------------------------------------------------------------- 4.2 and 4.3: T3.6's loops
+def numbered(log, arm, own):
+    """The versions of a loop in the order in which they started, {name: its runs}. An attempt has the number that `numbers` gives its run, since one that is run again
+    after a fault of the lab's own keeps its number (4.2), or else the next one that `numbers` does not have."""
+    found = describe.attempts_of(R.Checked(log=log), arm)
+    if found is None:
+        raise R.Refused(describe.NO_ATTEMPT_0)
+    given, later = own.get("numbers", {}), sorted(found["attempts"].values(), key=lambda run: run.order)
+    if odd := [run for run, n in given.items() if run not in found["attempts"] | found["no_attempt"] or type(n) is not int or n < 1]:
+        raise R.Refused(f"`numbers` gives {odd[0]} the number {given[odd[0]]!r}: it has a whole number from 1 on for an attempt of {arm} or a run under `no_attempt`")
+    free, tried = (n for n in itertools.count(1) if n not in given.values()), {f"{arm}, attempt 0": [*found["attempt_0"].values()]}
+    for run in later:
+        n = given.get(run.id) or next(free)
+        if n > describe.BUDGET[arm]:
+            raise R.Refused(f"{run.id} is attempt {n} of {arm}, and its loop has {describe.BUDGET[arm]} (4.1)")
+        if before := tried.get(name := f"{arm}, attempt {n}"):
+            raise R.Refused(f"{before[0].id} and {run.id} are both {name}")
+        tried[name] = [run]
+    return tried
+
+
+def setup(result):
+    """What a training was made with and no attempt may change (4.2), each file with its content. Its budget is held on its own."""
+    config, files = result["config"], result["files"]
+    return {k: (v, [files.get(x) for x in (v if isinstance(v, list) else [v])]) for k, v in config.items() if k not in ("store_days", "side_by_side")}
+
+
+def threshold(page, log, read, scored, constructed):
+    """ppo's three dev scores, from the run `read` that read its pilot (4.2, 4.3; event 3497), and whether the versions were trained as the pilot was. That run
+    leaves the log, and so does the pilot's training with seed 0 where E was doubled: no episode of either is judged."""
+    if read not in log.runs:
+        raise R.Refused(f"{read} is the run that read ppo's pilot, and is no input" if read else
+                        "`attempts.ppo` names no `pilot`, the run that read ppo's pilot, and without its three scores no attempt is judged (4.3)")
+    told = result_of(log.runs.pop(read), constructed)
+    if "sigma2_train" not in told["metrics"]:
+        raise R.Refused(f"{read} is no run of experiments.ppo.pilot read")
+    if odd := [run.id for run in log.runs.values() if run.arm in ("naive", "oracle") and run.id not in told["inputs"]]:
+        raise R.Refused(f"{odd[0]} is not the run of its arm that {read} read, so the pilot's scores are on another scale")
+    first, doubled, E = told["seeds"]["0"]["run_id"], told["metrics"]["doubled"], told["metrics"]["E_from_now_on"]
+    if first not in log.runs:
+        raise R.Refused(f"{first} is the pilot's training with seed 0, and is no input")
+    pilot, start = result_of(log.runs[first], constructed), next((runs[0].id for runs in scored.values()), None)
+    if start and (start == first) == doubled:
+        raise R.Refused(f"{start} is the first version, and by 4.3 that is " + ("a new training, since E was doubled" if doubled else f"{first}, the pilot's own with seed 0"))
+    if doubled:
+        log.runs.pop(first)
+    for run in (run for run in log.runs.values() if run.arm == "ppo"):
+        own = result_of(run, constructed)
+        if run.id == start and own["files"][ppo_pilot.TRAIN] != pilot["files"][ppo_pilot.TRAIN]:
+            raise R.Refused(f"{run.id} trained another {ppo_pilot.TRAIN} than the pilot, and the first version is the pilot's file (4.3)")
+        if own["config"]["store_days"] != E:
+            raise R.Refused(f"{run.id} was trained for {own['config']['store_days']} store-days, and E is {E} (4.3)")
+        ours, theirs = setup(own), setup(pilot)
+        if odd := sorted(k for k in ours.keys() | theirs.keys() if ours.get(k) != theirs.get(k)):
+            raise R.Refused(f"{run.id} was trained with another {odd[0]} than the pilot, and an attempt changes the arm's one file alone (4.2)")
+    scores = {f"dev_score_seed_{k}": told["metrics"][f"dev_score_seed_{k}"] for k in ppo_pilot.SEEDS}
+    page.put("threshold", {"on": DEV, "pilot": read} | scores | {"training_noise_term": told["metrics"]["training_noise_term"]}, OPEN, digits=6)
+    return [*scores.values()]
+
+
+def hold_the_curves(f, log, c, constructed):
+    """4.5 for the checkpoints that no verdict reads: each was played as ppo, and an arm above the bound on any pair is a fault."""
+    over, n = [], 0
+    for run in log.runs.values():
+        for r in R.lines(run.folder / "episodes.jsonl", constructed) if run.arm == "ppo" else ():
+            if r["checkpoint"] == LAST:
+                continue
+            top, what = c.records["hindsight", *R.place(r)[:2], None], f"{R.show(('ppo', *R.place(r)))} at checkpoint {r['checkpoint']} of {run.id}"
+            if r["world_sha256"] != top["world_sha256"]:
+                raise R.Refused(f"{what}: its world file has another sha256 than hindsight's")
+            n += 1
+            over += [what] if A.above(r["profit"], top["hindsight_bound"]) else []
+    f.put("dev_held_to_the_bound", [{"on": f"{DEV}, the checkpoints before the last", "compared": n, "without_a_bound": 0, "above": len(over)}])
+    A.stop_above(sorted(over), {})
+
+
+def refits(log, arm, fits):
+    """4.2: the frozen version fitted twice more after the freeze, with the fitting seeds 1 and 2: {its name: its run}."""
+    if fits and (fits.keys() != {"1", "2"} or fits["1"] == fits["2"]):
+        raise R.Refused("`fits` has one run for the fitting seed 1 and another for 2, since the version kept is the fit with seed 0 (4.2)")
+    freeze = [e for e in log.events if e["type"] == "freeze" and e["data"]["name"] == f"arm:{arm}"][-1:]
+    for run in (log.runs[name] for name in fits.values() if name in log.runs):
+        if run.arm != arm or run.start["kind"] != "dev":
+            raise R.Refused(f"{run.id} is named under `fits`, and is a run of {run.arm} of kind {run.start['kind']} and not one of {arm} of kind dev (4.2)")
+        if not freeze or not run.follows(freeze[0]):
+            raise R.Refused(f"{run.id} is named under `fits`, and started before {arm} was frozen (4.2)")
+    if gone := [name for name in fits.values() if name not in log.runs]:
+        raise R.Refused(f"{gone[0]} is named under `fits`, and is no input")
+    return {f"{arm}, fitting seed {k}": [log.runs[name]] for k, name in sorted(fits.items())}
+
+
+def loop(page, f, log, constructed, arm):
+    """The keep rule's verdict on each attempt so far of one of T3.6's loops."""
+    own = log.config.get("attempts", {}).get(arm, {})
+    if odd := sorted(own.keys() - LOOPS[arm]):
+        raise R.Refused(f"`attempts.{arm}` has {odd[0]}, which this program does not read for {arm}")
+    tried = numbered(log, arm, own)
+    scored, fits = {name: runs for name, runs in tried.items() if all(run.ok for run in runs)}, refits(log, arm, own.get("fits", {}))
+    c_of = threshold(page, log, own.get("pilot"), scored, constructed) if arm == "ppo" and (scored or own.get("pilot")) else keep.PAIRED
+    c, _, pairs, rows = with_the_references(page, f, log, named(log, REFERENCES, scored | fits), constructed)
+    if arm == "ppo" and scored:
+        hold_the_curves(f, log, c, constructed)
+    kept = verdicts(page, log, tried, rows, pairs, c_of)
+    chosen = SAYS["chosen"].format(len(scored))
+    f.put("scores", [r | {"note": chosen if r["arm"] == kept else ""} for r in describe.per_arm(c, (*REFERENCES, *scored), pairs, f.used, dev=True)], on=DEV)
+    describe.both_lists_of_gaps(c, pairs, f, DEV)
+    if fits:
+        f.put("three_fits", [{"fitting_seed": k, "run": (scored | fits)[r["arm"]][0].id} | {x: r[x] for x in ("arm", "mean", "mean_95", "warning")} | {"note": SAYS["fits"]}
+                             for k, r in enumerate(describe.per_arm(c, (kept, *fits), pairs, f.used, dev=True))], on=DEV)
+    return {"arm": arm}, {}
 
 
 # -------------------------------------------------------------------- 13.5 and 4.10: attempt 0's episodes played again
@@ -498,12 +663,15 @@ def main(argv=None, constructed=False):
     p.add_argument("--ledger", type=Path, help="for every mode but move")
     p.add_argument("--runs", type=Path, help="for every mode but move")
     p.add_argument("--index", type=Path, help="for move: the index of the set of worlds")
+    p.add_argument("--arm", choices=LOOPS, help="for loop: whose attempts")
     a = p.parse_args(argv)
     env = {k: os.environ.get(f"HARNESS_{k}", "") for k in ("RUN_KIND", "RUN_DIR", "RUN_ID", "CONFIG", "INPUTS")}
     if env["RUN_KIND"] not in KINDS[a.mode]:
         raise R.Refused(f"{a.mode} is a run of kind {' or '.join(KINDS[a.mode])}, and this is one of kind {env['RUN_KIND'] or 'none'}")
     if gone := [x for x in (("index",) if a.mode == "move" else ("ledger", "runs")) if not getattr(a, x)]:
         p.error(f"{a.mode} needs --{gone[0]}")
+    if (a.mode == "loop") != bool(a.arm):
+        p.error("loop needs --arm, and no other mode has it")
     inputs, out = sorted(x for x in env["INPUTS"].split(",") if x), Path(env["RUN_DIR"])
     page = products.Page(A.Results(first=True))  # so the small groups that Q-042 lets out stay closed, until Hari's signed event is on file (event 3506)
     f = describe.Found(page.res.used)
@@ -513,8 +681,9 @@ def main(argv=None, constructed=False):
         config = R.evidence([json.loads(Path(env["CONFIG"]).read_text())], env["CONFIG"], constructed)[0]
         if odd := sorted(config.keys() - {"stale", "attempts", "constructed"}):
             raise R.Refused(f"the configuration has {odd[0]}, which this program does not read")
-        log = opened(a.ledger, a.runs, inputs, env["RUN_ID"], config, constructed)
-        more, files = {"first": first, "versions": versions, "count": count, "shifts": shifts}[a.mode](page, f, log, constructed) or ({}, {})
+        log = opened(a.ledger, a.runs, inputs, env["RUN_ID"], config, constructed, apart(a.ledger, inputs, config, constructed) if a.arm == "ppo" else ())
+        mode, own = {"first": first, "versions": versions, "count": count, "shifts": shifts, "loop": loop}[a.mode], (a.arm,) if a.arm else ()
+        more, files = mode(page, f, log, constructed, *own) or ({}, {})
         kinds = A.join(sorted({run.start["kind"] for run in log.runs.values()}))
         told = {"made_from": f"runs of kind {kinds} on development worlds; no figure here is a claim (7.1, 13.2)", "last_event": log.last}
     (out / "blobs").mkdir()
