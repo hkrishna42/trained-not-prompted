@@ -2039,6 +2039,21 @@
     "prof-stats"
    ],
    "gate": "G3"
+  },
+  {
+   "id": "T0.11",
+   "phase": "3",
+   "title": "The harness patch that lets a finished official run stand after a change that Hari has signed: prepared, tested and reviewed, for Hari to apply",
+   "owner": "sim-engineer",
+   "deps": [
+    "T0.10"
+   ],
+   "accept": "A patch with its page under docs/ops/harness_patch/, prepared and tested on a copy outside any checkout, that Hari can apply with one command. It meets the seven points of ledger event 5288 (D-0593), each with a test in tests/harness that is red without it and with planted faults: a run stands only by an event that Hari signed, for one named pair of trees; the harness works out the affected runs of models and of policy-as-code itself and refuses an incomplete or a longer list; the changed files come from git, and an arm's own file, the simulator, a world or a reference arm is refused, protocol 4.5's case apart; the three reviews are on file as passed first; every file keeps its hash and a run that did not end ok backs no claim; one function says what is stale, for the checks, the runner and the counting code; ./h check names every run that stands in this way. ./h check on the real ledger says after the patch what it said before. Nothing in a protected file is changed by an agent. It is before Hari before the first official run on any test or shift world.",
+   "review": [
+    "integrity-auditor",
+    "test-engineer"
+   ],
+   "gate": "G5"
   }
  ]
 }
