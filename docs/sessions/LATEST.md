@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T16:14:36Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 75/141 done. Ledger: 5188 events.
+== LAB BRIEF 2026-12-29T16:22:06Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 75/141 done. Ledger: 5196 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T2.10 [in_progress] stats-analyst: Realism report: simulated against held-out data
@@ -24,7 +24,11 @@ Last handover (2026-12-29T16:13:50Z by lead):
   NEXT: (1) Nothing is pushed until the integrity-auditor has answered whether the public weekday rows of the realism run, together with R-20261229-160821-9bf361, narrow anything down; if they do, that record is changed before any push. (2) After its look at R-20261229-161143-2f5e48: commit the folder, put the new link and hash into docs/calibration_report.md, write T2.6e's package, request prof-stats and
   RISKS: The merge of the eight branches was made in the same command that showed the failed test; its cause was found before the push. T2.8: one class has five cases, each another item; the reviewer is asked whether the wording can stand on that. An early scratch estimate says that the end-game probe may fi
 Reviews not yet passed:
+  task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r2.md)
+  task:T3.14a prof-stats: revise (docs/reviews/task-T3.14a__prof-stats__r1.md)
+  task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r1.md)
+  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
