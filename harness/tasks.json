@@ -309,7 +309,7 @@
    "deps": [
     "T2.3"
    ],
-   "accept": "Random, naive and a simple base-stock policy run on dev worlds through registered runs and rank in that order; if they do not, the simulator is investigated before anything else. Also (T2.6b): for the SKU-worlds whose capacity covers fewer than 10 days of the window's mean demand, the report says how often capacity binds and what sales are lost, over groups of five SKUs or more.",
+   "accept": "Random, naive and a simple base-stock policy run on train worlds (protocol 4.2, D-0548) through registered runs and rank in that order; if they do not, the simulator is investigated before anything else. Also (T2.6b): for the SKU-worlds whose capacity covers fewer than 10 days of the window's mean demand, the report says how often capacity binds and what sales are lost, over groups of five SKUs or more.",
    "review": [
     "test-engineer"
    ],
