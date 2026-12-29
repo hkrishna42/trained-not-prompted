@@ -1,0 +1,250 @@
+{
+ "metrics": {
+  "breaks": 17,
+  "caught": 17,
+  "red_without_a_break": 0
+ },
+ "commit": "44e5bec7e311e85bf04ded507dc63468c6dca2cc",
+ "not_caught": [],
+ "red_without_a_break": [],
+ "breaks": [
+  {
+   "item": "T2.6a",
+   "point": "r of an edge SKU beyond the draws' limit",
+   "file": "worlds.py",
+   "tests": [
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw",
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"
+   ],
+   "red": [
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others",
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6a",
+   "point": "r of an edge SKU inside the draws' limit but not 1",
+   "file": "worlds.py",
+   "tests": [
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw",
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"
+   ],
+   "red": [
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others",
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6a",
+   "point": "only the elasticity of an edge SKU carries an r, beyond the limit; draw_r says 1",
+   "file": "worlds.py",
+   "tests": [
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw",
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"
+   ],
+   "red": [
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others",
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6a",
+   "point": "only draw_r of an edge SKU is not 1",
+   "file": "worlds.py",
+   "tests": [
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw",
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"
+   ],
+   "red": [
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others",
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6a",
+   "point": "r of an edge SKU is -1",
+   "file": "worlds.py",
+   "tests": [
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw",
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"
+   ],
+   "red": [
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others",
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6a",
+   "point": "only the elasticity of an edge SKU has the wrong sign",
+   "file": "worlds.py",
+   "tests": [
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw",
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"
+   ],
+   "red": [
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others",
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6a",
+   "point": "only draw_r of an edge SKU has the wrong sign",
+   "file": "worlds.py",
+   "tests": [
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw",
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"
+   ],
+   "red": [
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others",
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6a",
+   "point": "the generator draws r for edge_inelastic",
+   "file": "worlds.py",
+   "tests": [
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw",
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"
+   ],
+   "red": [
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others",
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6a",
+   "point": "the generator draws r for edge_elastic",
+   "file": "worlds.py",
+   "tests": [
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw",
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"
+   ],
+   "red": [
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others",
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6a",
+   "point": "the generator draws r for wrong_sign",
+   "file": "worlds.py",
+   "tests": [
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw",
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"
+   ],
+   "red": [
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others",
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6a",
+   "point": "edge_inelastic is no edge source to generator and loader alike",
+   "file": "../src/storegym/world.py",
+   "tests": [
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw",
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"
+   ],
+   "red": [
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others",
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6a",
+   "point": "edge_elastic is no edge source to generator and loader alike",
+   "file": "../src/storegym/world.py",
+   "tests": [
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw",
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"
+   ],
+   "red": [
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others",
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6a",
+   "point": "wrong_sign is no edge source to generator and loader alike",
+   "file": "../src/storegym/world.py",
+   "tests": [
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw",
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"
+   ],
+   "red": [
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others",
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6a",
+   "point": "every edge SKU is drawn as a data SKU is",
+   "file": "worlds.py",
+   "tests": [
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw",
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"
+   ],
+   "red": [
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others",
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6a",
+   "point": "a data SKU is treated as an edge SKU",
+   "file": "worlds.py",
+   "tests": [
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw",
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"
+   ],
+   "red": [
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others",
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6a",
+   "point": "a weak SKU is treated as an edge SKU",
+   "file": "worlds.py",
+   "tests": [
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw",
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"
+   ],
+   "red": [
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others",
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"
+   ],
+   "caught": true
+  },
+  {
+   "item": "T2.6a",
+   "point": "edge SKUs are drawn and the others are not",
+   "file": "worlds.py",
+   "tests": [
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw",
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"
+   ],
+   "red": [
+    "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others",
+    "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"
+   ],
+   "caught": true
+  }
+ ]
+}
