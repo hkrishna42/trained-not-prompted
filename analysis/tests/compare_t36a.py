@@ -5,8 +5,9 @@ under ./h run exec:
 
 It runs test_pilot_runs.py, whose stores are constructed. Each call of the program's main() there is made twice, by this checkout's file and by the file as it was
 at BEFORE, with the same arguments, settings and inputs. Every file that the two write has to be the same byte for byte, and where one refuses, the other has to
-refuse with the same words. The tests that start the program as a process of its own are run and not compared. The script writes result.json, with the number of calls
-for each mode, and fails if a call differs, a mode had none, or a test fails."""
+refuse with the same words. Where a test starts the program as a process of its own, as those of `count` do, a second process does the same in a clone of the last commit
+that has the file as it was. The script writes result.json, with the number of calls for each mode, and fails if a call differs, a mode has none that wrote its files,
+or a test fails."""
 import importlib.util
 import json
 import os
@@ -21,6 +22,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 BEFORE = "daaabd9b"  # the last commit without the mode `loop`
 FILE = "analysis/pilot.py"
+MODES = ("first", "versions", "count", "move", "shifts")
 
 
 def load(folder):
@@ -31,16 +33,20 @@ def load(folder):
     return module
 
 
+def files_in(folder):
+    return {f.relative_to(folder).as_posix(): f.read_bytes() for f in sorted(Path(folder).rglob("*")) if f.is_file()}
+
+
 def outcome(main, out, argv, constructed):
     """(what main() raised, the files that it wrote into `out`). It imports here, because the script's main() puts the repository's root on the path."""
     from analysis import records as R
     os.environ["HARNESS_RUN_DIR"] = str(out)
-    raised = None
+    raised, there = None, files_in(out)
     try:
         main(argv, constructed)
     except (R.Refused, ValueError, SystemExit) as e:  # anything else ends the test, which then fails
         raised = e
-    return raised, {f.relative_to(out).as_posix(): f.read_bytes() for f in sorted(Path(out).rglob("*")) if f.is_file()}
+    return raised, {name: x for name, x in files_in(out).items() if there.get(name) != x}
 
 
 class Both:
@@ -57,14 +63,34 @@ class Both:
         with tempfile.TemporaryDirectory() as other:
             before, old = outcome(self.old.main, other, argv, constructed)
             now, new = outcome(self.new.main, own, argv, constructed)
-        self.calls[argv[0]] += 1
-        self.refused[argv[0]] += now is not None
-        self.files += len(new)
-        if (type(before), str(before), old) != (type(now), str(now), new):
-            self.differ.append({"argv": argv[:1], "test": os.environ.get("PYTEST_CURRENT_TEST"), "before": str(before), "now": str(now),
-                                "files": sorted(name for name in old.keys() | new.keys() if old.get(name) != new.get(name))})
+        self.compare(argv[0], now is not None, [type(before).__name__, str(before)], old, [type(now).__name__, str(now)], new)
         if now is not None:
             raise now
+
+    def compare(self, mode, refused, before, old, now, new):
+        self.calls[mode] += 1
+        self.refused[mode] += refused
+        self.files += len(new)
+        if (before, old) != (now, new):
+            self.differ.append({"mode": mode, "test": os.environ.get("PYTEST_CURRENT_TEST"), "before": before, "now": now,
+                                "files": sorted(name for name in old.keys() | new.keys() if old.get(name) != new.get(name))})
+
+    def in_a_process(self, T, clone):
+        """T.played, which starts a second process in the clone for each that runs the program."""
+        def played(root, run, *command, **more):
+            folder, done = start(root, run, *command, **more)
+            if mode := next((x for x in command if x in MODES), None):
+                own, T.ROOT = T.ROOT, clone
+                try:
+                    with tempfile.TemporaryDirectory() as other:
+                        there, before = start(Path(other), run, *command, **more)
+                        old = files_in(there)
+                finally:
+                    T.ROOT = own
+                said = [[x.returncode, x.stdout, x.stderr.strip().split("\n")[-1]] for x in (before, done)]
+                self.compare(mode, done.returncode != 0, said[0], old, said[1], files_in(folder))
+            return folder, done
+        start, T.played = T.played, played
 
 
 def main():
@@ -76,15 +102,18 @@ def main():
 
             def pytest_collection_finish(self):
                 import test_pilot_runs as T
-                Plugin.both = Both(T.pilot(), load(folder))
+                Plugin.both, clone = Both(T.pilot(), load(folder)), Path(folder, "clone")
                 T.pilot = lambda: Plugin.both
+                subprocess.run(["git", "clone", "--quiet", str(ROOT), str(clone)], check=True)
+                (clone / FILE).write_text(Path(folder, "pilot_before.py").read_text())
+                Plugin.both.in_a_process(T, clone)
         failed = pytest.main(["-q", "-p", "no:cacheprovider", "analysis/tests/test_pilot_runs.py"], plugins=[Plugin()])
-    both, modes = Plugin.both, ("first", "versions", "count", "move", "shifts")
+    both = Plugin.both
     result = {"metrics": {"calls": both.calls.total(), "refused": both.refused.total(), "files": both.files, "differ": len(both.differ)}, "before": BEFORE,
               "calls": dict(both.calls), "refused": dict(both.refused), "differ": both.differ, "tests_failed": int(failed)}
     (out / "result.json").write_text(json.dumps(result, indent=1) + "\n")
     print(json.dumps(result, indent=1))
-    if failed or both.differ or not all(both.calls[mode] > both.refused[mode] for mode in modes):
+    if failed or both.differ or not all(both.calls[mode] > both.refused[mode] for mode in MODES):
         sys.exit(1)
 
 
