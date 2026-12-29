@@ -581,7 +581,7 @@ def test_what_left_out_cannot_say_is_refused(lab, left_out, says):
 @pytest.mark.parametrize("seed, days", [(1000, 180), (7, 30), (1030, 30)])
 def test_only_a_pair_of_the_guard_or_a_practice_episode_can_be_left_out(cost, seed, days):
     """10.4: an attempt at a prompt whose request is itself the cause is a crash, and stays in the mean."""
-    more = played("R-1", 181, range(days), world="w2", seed=seed, days=days)
+    more = [line("R-1", 181 + day, day, 0.09, world="w2", seed=seed, days=days) for day in range(days)]
     with pytest.raises(ValueError, match="10.4 leaves out"):
         cost({"R-1": played("R-1", seed=seed) + more}, ["R-1"], left_out=[OUT[0] | {"episode": f"w2/{seed}"}])
 
