@@ -1,6 +1,6 @@
 """What it costs to have each day on the drive itself and not only with it (T3.5b, round 2; D-0539). Not a test module. Run under ./h run exec:
 
-    uv run --locked --no-editable python experiments/tests/cost_flush_t35b.py
+    uv run --locked --no-editable python -m experiments.tests.cost_flush_t35b
 
 It adds 180 lines, the days of an episode, to a file in the run's folder, as the runner does, and times each flush: with os.fsync alone, as before
 round 2, and with the runner's to_drive(). A line has 400 bytes, a day of 50 items, or 20,000, a long line of the call log. Three rounds, the two
