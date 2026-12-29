@@ -159,6 +159,8 @@ BREAKS = [  # (point of the acceptance, what is taken out, file, old, new, tests
     ("3", "the check: on the version of the index", F, '- {(e["world_sha256"], e["eval_seed"])', '- {("sha of " + e["world_id"], e["eval_seed"])', [WRONG]),
     ("3", "the check: the dev worlds alone", F, 'if w["family"] == "dev" for s in T.DEV_SEEDS}', "for s in T.DEV_SEEDS}", [HOLDS, CHECK_FORCE]),
     ("3", "the check: finished official runs with the ledger's files", F, "run = opened(name, folder, constructed)", "run = SimpleNamespace(id=name, folder=folder / name)", [WRONG, CHECK_FILES]),
+    ("3", "the check: a configuration of a training", F, 'T.need(not gone, f"{config} is no', 'T.need(True, f"{config} is no', [STUDY]),
+    ("3", "a new line without a change says so", F, 'or "no field"))', 'or ""))', [OPEN]),
 ]
 
 if __name__ == "__main__":

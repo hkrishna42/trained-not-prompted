@@ -97,7 +97,7 @@ def in_force(events, runs):
     replaced = [{"decision": e["data"]["id"], "replaced_by": gone, "changed": changed(before, found, e["data"]["id"], gone)} for e, _, gone in found if gone]
     for x in replaced:
         print(f"{x['replaced_by']} replaced the line of {x['decision']} before the first training of a final seed: "
-              + "; ".join(f"{k}: {old or 'nothing'} -> {new or 'nothing'}" for k, (old, new) in x["changed"].items()) or "no field")
+              + ("; ".join(f"{k}: {old or 'nothing'} -> {new or 'nothing'}" for k, (old, new) in x["changed"].items()) or "no field"))
     return decision, line, anchors, replaced
 
 
@@ -139,6 +139,8 @@ def check_line(decision, line, anchors, config, index, inputs, folder, construct
     """Whether the line would hold for trainings from this configuration. The index gives the path of each world, so no world file is opened."""
     T.need(R.sha(config) == line["config"], f"{decision}: its line has another configuration than {config}")
     worlds, study = on_these_worlds(decision, line, index), json.loads(config.read_text())
+    gone = {"train_worlds", "curve_worlds", "curve_seeds"} - study.keys()
+    T.need(not gone, f"{config} is no configuration of a training: it lacks {', '.join(sorted(gone))}")
     sha = {(index.parent / w["path"]).resolve(): w["sha256"] for w in worlds["worlds"]}
     files = {w: sha.get((ev.ROOT / w).resolve(), "not in the index") for w in (*study["train_worlds"], *study["curve_worlds"])}
     T.on_the_studys_worlds(SimpleNamespace(id=str(config), result={"config": study, "files": files}), worlds)
