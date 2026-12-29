@@ -356,7 +356,7 @@ def test_the_new_attempt_0_trained_the_pilots_file(lab):
 
 
 @pytest.mark.parametrize(("more", "words"), [
-    ({"days": 2 * E}, "20000 store-days.*10000"), ({"timing": True}, "timing"), ({"train_worlds": ["worlds/open/dev/D1-1.json"]}, "train_worlds"),
+    ({"days": 2 * E}, "trained for 20000 store-days.*10000"), ({"days": E // 2}, "trained for 5000 store-days.*10000"), ({"timing": True}, "timing"), ({"train_worlds": ["worlds/open/dev/D1-1.json"]}, "train_worlds"),
     ({"curve_seeds": [*reversed(SEEDS)]}, "curve_seeds")])
 def test_an_attempt_that_was_trained_otherwise_than_the_pilot(lab, more, words):
     inputs, runs = lab.ppo((110, 190, more))
@@ -572,7 +572,7 @@ def test_a_number_waits_for_the_run_that_is_made_again(lab):
 def test_the_numbers_that_may_be_given(lab):
     anchors, runs = late(lab)
     inputs, own = [*anchors, *runs[:2], runs[3]], lab.config["attempts"]["pto"]
-    for numbers, words in (({runs[1]: 2, runs[3]: 2}, "attempt 2"), ({runs[0]: 1}, f"{runs[0]}"), ({runs[1]: 0}, f"{runs[1]}"), ({"R-none": 1}, "R-none"), ({runs[3]: 0}, f"{runs[3]}"), ({runs[3]: "2"}, f"{runs[3]}"),
+    for numbers, words in (({runs[1]: 2, runs[3]: 2}, "are both pto, attempt 2"), ({runs[0]: 1}, f"{runs[0]}"), ({runs[1]: 0}, f"{runs[1]}"), ({"R-none": 1}, "R-none"), ({runs[3]: 0}, f"{runs[3]}"), ({runs[3]: "2"}, f"{runs[3]}"),
                            ({runs[3]: True}, f"{runs[3]}"), ({runs[3]: 2.0}, f"{runs[3]}"), ({runs[3]: 31}, "30")):
         own["numbers"] = numbers
         lab.stops("pto", inputs, words)
@@ -643,6 +643,13 @@ def test_numbers_that_no_repeat_explains(lab):
     for numbers, words in (({runs[1]: 2, runs[2]: 1}, f"{runs[2]} is attempt 1.*no repeat"), ({runs[2]: 29}, "no attempt 2"), ({runs[1]: 2, runs[2]: 3}, "no attempt 1")):
         own["numbers"] = numbers
         lab.stops("pto", inputs, words)
+
+
+def test_a_run_that_had_another_number_explains_no_repeat(lab):
+    runs = lab.pto((80, 80), CRASH, (90, 90), (100, 100))
+    own = lab.config["attempts"]["pto"]
+    own["no_attempt"], own["numbers"] = lab.aside("pto", runs[1]), {runs[1]: 3, runs[2]: 2, runs[3]: 1}
+    lab.stops("pto", [*lab.references(), runs[0], *runs[2:]], f"{runs[3]} is attempt 1.*no repeat")
 
 
 def test_a_run_that_was_imported_stands_where_it_started(lab):

@@ -404,7 +404,7 @@ def decided(log, arm, tried, own):
     for what in ("crashes", "closed"):
         for name, decision in own.get(what, {}).items():
             run = every.get(name)
-            if not run or what == "crashes" and (run.ok or not R.shows(on_file(run, log.folder)).startswith(BROKEN_OFF)):
+            if not run or what == "crashes" and not R.shows(on_file(run, log.folder)).startswith(BROKEN_OFF):
                 raise R.Refused(f"`{what}` names {name}, which is no run of the loop" + (" that was broken off" if what == "crashes" else ""))
             d = named_by(log, arm, run, decision)
             if what == "closed" and not (run.end and run.ended_before(d)):

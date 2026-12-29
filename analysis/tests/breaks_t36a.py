@@ -36,6 +36,7 @@ AGAIN_0, ON_FILE, NO_REPEAT = ("test_attempt_0_run_again_late_is_judged_against_
                                "test_an_attempt_0_that_started_late_and_is_no_repeat")
 Q4, Q5, Q6 = ("test_reading_Q4_attempt_0s_runs_on_both_sides_of_a_later_attempt", "test_reading_Q5_ppos_attempt_0_run_again_late",
               "test_reading_Q6_one_that_was_broken_off_is_no_third_crash")
+OTHER_NUMBER = "test_a_run_that_had_another_number_explains_no_repeat"
 IMPORTED = "test_a_run_that_was_imported_stands_where_it_started"
 HOLES, STALE_NUMBER = "test_numbers_that_no_repeat_explains", "test_a_stale_attempt_keeps_its_number_until_its_repeat"
 BROKEN, BETWEEN, BROKEN_0, CALLED = ("test_a_run_that_was_broken_off_waits", "test_one_between_crashes_ends_the_row",
@@ -135,7 +136,7 @@ BREAKS = [  # (point, what, file, old, new, tests that must turn red)
     ("7", "by when they started, not by the ledger's order", P, 'sorted(found["attempts"].values(), key=lambda run: run.order), (n for', '[*found["attempts"].values()], (n for', [IMPORTED]),
     ("7", "attempt 0 among them", P, "key=lambda x: x[1][0].order):", "key=lambda x: (x[0] > 0, x[1][0].order)):", [AGAIN_0, ON_FILE, NO_REPEAT, Q5]),
     ("7", "a lower number is a repeat", P, "        if higher is not None and not any(", "        if False and not any(", [NO_REPEAT, HOLES]),
-    ("7", "of a run that had the number", P, "if higher is not None and not any(given.get(x) == n and ", "if higher is not None and not any(", [HOLES]),
+    ("7", "of a run that had the number", P, "if higher is not None and not any(given.get(x) == n and ", "if higher is not None and not any(", [OTHER_NUMBER]),
     ("7", "and started before the higher one", P, " and run.order < tried[higher][0].order for x", " for x", [NO_REPEAT]),
     ("7", "no attempt between two runs of attempt 0", P, "if zero[0].order < run.order < zero[-1].order]:", "if False]:", [Q4]),
     ("7", "ppo's attempt 0 is not judged late", P, '    if arm == "ppo" and next(iter(tried)):', "    if False:", [Q5]),
@@ -150,8 +151,7 @@ BREAKS = [  # (point, what, file, old, new, tests that must turn red)
     ("10.4", "it ends the row of crashes", P, "crashes.append(None if broken else how)", "crashes.extend([] if broken else [how])", [BETWEEN]),
     ("10.4", "the loop says that it waits", P, 'waits += [SAYS["broken"].format(name, run.id)] if broken else []', "waits += []", [BROKEN, Q6, BETWEEN, BROKEN_0]),
     ("10.4", "a decision can call it a crash", P, "how.startswith(BROKEN_OFF) and run.id not in called", "how.startswith(BROKEN_OFF)", [Q6, SEEDS]),
-    ("10.4", "only a run that was broken off", P, 'if not run or what == "crashes" and (', 'if not run or what == "crashes" and False and (', [CALLED]),
-    ("4.2", "a run that ended ok is none", P, "(run.ok or not R.shows(", "(not R.shows(", [CALLED]),
+    ("10.4", "only a run that was broken off", P, 'if not run or what == "crashes" and not', 'if not run or what == "crashes" and False and not', [CALLED]),
     ("4.2", "a stop stays until a decision", P, "        waits = [*waits, *asks]\n", "        waits = asks\n", [AUDIT, STOPPED]),
     ("4.2", "which closes it", P, "for run in runs if run.id in closed), None)):", "for run in runs if False), None)):", [AUDIT, STOPPED]),
     ("4.2", "and nothing else", P, "    if closed:\n        raise R.Refused(f\"`closed` names", "    if False:\n        raise R.Refused(f\"`closed` names", [STOPPED]),
