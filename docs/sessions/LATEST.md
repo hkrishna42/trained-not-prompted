@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T16:54:03Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 75/141 done. Ledger: 5254 events.
+== LAB BRIEF 2026-12-29T16:56:18Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 75/141 done. Ledger: 5261 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T2.10 [in_progress] stats-analyst: Realism report: simulated against held-out data
@@ -19,19 +19,19 @@ Ready to start (dependencies met):
   T2.6f calibration-analyst The six dev worlds a second time, with the other fit's demand for slow sellers: D-0445's exploratory comparison
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it
   T2.9e sim-engineer       The changed end value of D-0310, built ahead on a branch: the simulator and the reference planners, on constructed stores
-Last handover (2026-12-29T16:47:26Z by lead):
-  T2.10's page is rewritten after round 1, cleared by the integrity-auditor (event 5234) and merged; round 2 is with prof-or a04f7e4df83277b5a and prof-stats ad54cd327b526fba3. T2.6e round 1: prof-or passes, prof-stats asks for changes; calibration-analyst a3c8b4f02b31a4a90 repairs. D-0581 (the expected spread of the draws, in the form of event 5232: the limit first, confirmed by prof-stats) and D-0582 (one pooled figure for the calendar effects beside H2) are recorded. The amendment page v1.12.0 is with protocol-author a2a2bf4cf076dbac4 for the changes of event 5233. T3.7f is built (dab903c8, 97 of 97 faults caught by the author's count), not merged: it waits for T3.14a, which changes the sam
-  NEXT: (1) When R-20261229-163755-676dcb has ended (run-operator a250b2c990fa84423 reports): fill in RUN_37 and OUT_37 in docs/review_packages/T3.7e.md with both runs, commit, request T3.7e round 3, send it to integrity-auditor affff3555a477e554; only then merge code. (2) T3.14a (a20211d23402b1712) and T4.4a (a2aa4af7513646c30): joined copy mg-24, tests, merge T3.14a first, then tell stats-analyst a21f49
-  RISKS: The branch of the amendment page is NOT merged: its commit b86042f6 holds words that the auditor refused. The finished page comes to main as a new file. No number of drawn SKUs by department stands anywhere (event 5232). Nothing after 3011c5cc is pushed. Load is about 24 on 10 cores: no further heav
+Last handover (2026-12-29T16:56:10Z by lead):
+  T2.10: the page after round 2 is merged (89e294c5), cleared by the integrity-auditor (event 5253); round 3 is with prof-or a04f7e4df83277b5a and prof-stats ad54cd327b526fba3, words only. T2.8 round 1: test-engineer recomputed the ladder and it holds; blocking is that run 4 gives no figure on the short covers. D-0585 (count different items over all worlds), D-0586 (corrects D-0537's reason) and D-0587 (the printing form of event 5250) are recorded; baseline-engineer add7ba4ea5e42bd37 repairs. The amendment draft v1.12.0 is on main as a new file (853af168's page, cleared by event 5247), package docs/review_packages/amendment-v1.12.md. Filed as notes on T2.9: integrity-auditor (event 5254) and 
+  NEXT: (1) When prof-stats and prof-rl have filed on the amendment: all four notes with rulings to protocol-author a2a2bf4cf076dbac4; decide prof-or's proposal on A8 (a clause in protocol section 1, H4, on the order target that grows with the lead time) and the auditor's on policy-as-code in A1.2. (2) When R-20261229-163755-676dcb has ended: RUN_37 and OUT_37 in docs/review_packages/T3.7e.md, commit, req
+  RISKS: The three runs that are going (R-20261229-163755-676dcb, R-20261229-164922-ae3427, R-20261229-164936-2c9e2d): only the first reads the main checkout's code. The new analysis of T2.8 needs the auditor's look before its first commit. The amendment branch of protocol-author stays unmerged. Nothing afte
 Reviews not yet passed:
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r2.md)
-  task:T2.10 prof-or: revise (docs/reviews/task-T2.10__prof-or__r2.md)
-  task:T2.10 prof-stats: revise (docs/reviews/task-T2.10__prof-stats__r2.md)
+  task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
   task:T3.6a prof-rl: revise (docs/reviews/task-T3.6a__prof-rl__r1.md)
   task:T2.8 test-engineer: revise (docs/reviews/task-T2.8__test-engineer__r1.md)
-  task:T2.6e prof-stats: revise (docs/reviews/task-T2.6e__prof-stats__r1.md)
   task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
+  task:T2.6e prof-stats: revise (docs/reviews/task-T2.6e__prof-stats__r1.md)
   task:T3.14a prof-stats: revise (docs/reviews/task-T3.14a__prof-stats__r1.md)
+  task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r1.md)
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
