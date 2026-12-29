@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T00:47:08Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 70/139 done. Ledger: 4995 events.
+== LAB BRIEF 2026-12-29T00:47:41Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 70/139 done. Ledger: 4998 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
@@ -19,15 +19,15 @@ Ready to start (dependencies met):
   T2.6f calibration-analyst The six dev worlds a second time, with the other fit's demand for slow sellers: D-0445's exploratory comparison
   T4.4a llm-engineer       The cost rule's second use: before each prompt attempt as a warning, and once more after the last model arm is frozen
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it
-Last handover (2026-12-29T00:37:06Z by lead):
-  Since the handover of 00:10 UTC. T2.6a is done (closed by test-engineer at 00:09:26 UTC). T2.7c, the summary's five counts as bands: tests by test-engineer (a00bf2c030673bb07), code by sim-engineer (a4e23baa746125241, who started the task), merged as b669fd65 and bd5b104c from 08b2f1f6 and 71cf5fec. Before the merge, on a joined copy and outside the ledger: tests/sim 1069, tests/worlds 496, tests/calibration 667 passed, 11 of 11 deliberate breaks caught, ruff clean; main equals the tested copy; every freeze intact, check without FAIL. tests/sim/same_bytes_t27c.py holds the output files of the generator and of the fit against those of 765c862e on constructed inputs (event 2888, point 7). run-
-  NEXT: (1) When run-operator reports the five runs of T2.7c: hold them against docs/review_responses/T2.7c-expected.md, commit their folders by name, write docs/review_packages/T2.7c.md and request the review: prof-rl and a test-engineer who did not write the tests. The package names test-engineer's doubt that soldout_share, a whole per cent of days, may narrow down a short episode's length. (2) When llm
-  RISKS: D-0538 waits for Hari: no T2.8 and no pilot run on the study's worlds until then, and none before T3.5b has passed its review. The same-bytes check of T2.7c covers one small constructed case of each program. main is not pushed since 6c473541. Never git add -A: four run folders on docs/ops/kept_out_r
+Last handover (2026-12-29T00:47:39Z by lead):
+  Since the last handover. T2.7c: the five registered runs from main at bd5b104c came out as the page expected (R-20261229-003053-568156 1069 passed, R-20261229-003338-129b3c 496, R-20261229-003515-d233d4 667, R-20261229-003640-4ce60d 11 of 11 breaks caught, R-20261229-003830-632cce 157 and 11 files with none different). Package docs/review_packages/T2.7c.md; both reviews are filed and pass (prof-rl aad890e2fb7d56d5b, test-engineer a4758f3dd0edc14ed), minor findings only. D-0543 carries their points for the practice arm into T4.5's acceptance. Two slips of the lead are on record in notes on T2.7c: the package named a command that prints other reviewers' verdicts, and the title of commit 17cbd7
+  NEXT: (1) Check that T2.7c is done (./h task show T2.7c) and that its evidence names D-0543. (2) When llm-engineer (ae8a2e2840925a911) reports T3.5b's part 2: read its branch and D-0542, ask about the run R-20261229-002434-e37443 that failed if the report does not say, scan, test on a joined copy (rec/parttests2.sh for tests/runner, experiments/tests), merge, affected runs from main, Round 2 on top of d
+  RISKS: D-0538 waits for Hari: no T2.8 and no pilot run on the study's worlds until then, and none before T3.5b has passed its review. The second reviewer of T2.7c saw the first one's verdict line before judging and says so in the report. No test plays the summary at 50 SKUs and 180 days; both reviewers tri
 Reviews not yet passed:
-  task:T3.5b integrity-auditor: revise (docs/reviews/task-T3.5b__integrity-auditor__r1.md)
-  task:T3.5b prof-rl: revise (docs/reviews/task-T3.5b__prof-rl__r1.md)
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
+  task:T3.5b integrity-auditor: revise (docs/reviews/task-T3.5b__integrity-auditor__r1.md)
+  task:T3.5b prof-rl: revise (docs/reviews/task-T3.5b__prof-rl__r1.md)
 Waiting on Hari:
   Q-044 D-0497's last clause: by event 4820, point 5, something about one unnamed item can be worked out from the public record of the fit (R-20261228-151524-51529e). I
 Budget: api $0/$600, gpu $0/$150
