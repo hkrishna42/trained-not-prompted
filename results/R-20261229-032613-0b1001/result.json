@@ -1,0 +1,34 @@
+{
+ "metrics": {
+  "official_runs_in_the_throwaway_ledger": 1,
+  "checkpoints": 20,
+  "checkpoints_compared": 20,
+  "episodes": 100,
+  "trajectories": 100,
+  "files_of_the_days": 100,
+  "differences": 0,
+  "faults_planted": 4,
+  "faults_noticed": 4,
+  "throwaway_events_in_our_ledger": 0,
+  "events_of_this_run_in_our_ledger": 1
+ },
+ "beside": "R-20261228-173849-d9b0df",
+ "differences": [],
+ "noticed": {
+  "a file of the days lacks its last line": [
+   "the days of 20__small-8__seed1000"
+  ],
+  "episodes.jsonl lacks its last line": [
+   "episodes.jsonl",
+   "the days of 20__small-8__seed1004"
+  ],
+  "a trajectory is missing": [
+   "20__small-8__seed1004: FileNotFoundError"
+  ],
+  "a checkpoint has one other byte": [
+   "checkpoint 20"
+  ]
+ },
+ "strays": [],
+ "note": "simulated stores in a throwaway lab that is deleted; counts and comparisons only"
+}
