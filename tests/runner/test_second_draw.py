@@ -242,6 +242,17 @@ def test_a_models_episode_of_a_stale_run_that_ended_ok_is_played(tmp_path, finis
     assert len(run.asked) == CALL_DAYS
 
 
+def test_a_models_finished_episode_stays_finished_after_a_run_without_an_end(tmp_path, finished_run):
+    """By llm-engineer, with the code. Run 2 was started and has no end on record, so it is an attempt (7.1), and a note can serve a run after
+    it. Run 1 is no longer the latest attempt, but its episode is as complete as before."""
+    lab = Calls(tmp_path)
+    again(lab, finished_run)
+    lab.earlier(2, arm="llm-A", extra=("--cap-usd", "1000"), code=None, **lab.sha)
+    lab.note(2, arm="llm-A", files=lab.hashes(2, "episodes.jsonl"))
+    run = lab.plays(3)
+    assert refused(run, rid(1)) and run.asked == [], run.said
+
+
 # ------------------------------------------------------------------ 5: a file of the days that the note does not mention
 @pytest.mark.parametrize("arm, sign", [("llm-A", "api_calls"), ("planned", "a trajectory"), ("planned", "the note's hash")])
 def test_a_file_of_days_that_is_gone_without_a_word_is_refused(tmp_path, arm, sign):

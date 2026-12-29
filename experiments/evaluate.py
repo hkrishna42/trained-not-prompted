@@ -3,7 +3,7 @@
     python -m experiments.evaluate --arm ARM --world W.json [W.json ...] --seeds S [S ...] [--campaign NAME]
                                    [--train-seed N]   (required for ppo and ppo-ref, refused for every other arm)
                                    [--cap-usd USD]    (required for llm-A, llm-B and llm-C)
-                                   [--anew]           (no day comes from file, as in protocol 10.8's reruns)
+                                   [--anew]           (no day comes from file, as in protocol 10.8's reruns; not for a model)
 
 Run from the repository root under ./h run exec, which sets HARNESS_RUN_KIND, HARNESS_WORLDS,
 HARNESS_RUN_DIR and HARNESS_RUN_ID. For each world in turn and each seed in the order given, it starts a
@@ -87,27 +87,30 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
 The days on file (protocol 10.4, 10.5, 9.4 and 7.1). In an official run each answer of an arm is on the disk before it is played: a
 line {"day": 0, "action": {"price": [...], "order": [...]}} in blobs/<world_id>__seed<s>.jsonl, for the reference arms too. This
 process writes it and the episode's waits, so nothing is added once the run has ended. For llm-A, llm-B and llm-C the client's
-call log is that file. "On the disk" means that os.fsync has returned. A Mac that crashes or loses its power can still lose what its
-drive had not written out by then: some of the last lines or all of them, and a later line can be there without an earlier one (its
-manual of fsync).
+call log is that file. "On the disk" means on the drive itself, also on a Mac, whose os.fsync alone does not see to that (to_drive()).
 An official run that plays an episode again whose last attempt failed, or has no end on record, is refused unless a note of
 run-operator's in the form of 7.1 serves it: an attempt without its note is never used. The runner finds both in the harness's
 ledger, which it reads once, up to the run's own start and before it starts any process for an episode. Nothing of it goes to
-those processes.
+those processes. No note opens these (D-0539): a model's episode that an earlier run finished, unless that run is stale or set aside, and
+any arm's after a run that ended ok and has no episodes.jsonl on record.
 - The arm hears the same mornings from day 0. Up to the last day on file what is on file is played, whatever the arm answers now, and
   the days on which it answers otherwise are counted. After that the arm's answers are played. The run's own file has the days from
   file before the first morning, all in one step.
 - For a language-model arm a reply on file is handed down without a call if the prompt has the logged hash, and if it has not the run
   stops. llm_client.on_file() says from which day on the calls are new.
 - The first attempt is the run that the note cites. If that one left no file for the episode, or the note calls it lost, the latest
-  run before it that has one takes its place. If that run finished the episode, it is played anew, a model's apart. Attempts count
+  run before it that has one takes its place. If that run finished the episode, it is played anew, a model's apart. With
+  files=lost:<day> the later days come from the latest run before it that has them, and if the two files differ on a day that both
+  have, the run is refused. Attempts count
   that are not stale (as C4 of ./h check has it) and, outside the test and shift worlds, only those of the same campaign and version of the arm.
-- The run is refused if a file has not the sha256 on record, if one is gone and the note does not say files=lost, and if one has a line
+- The run is refused if a file has not the sha256 on record, if one is gone and the note does not say files=lost (it was there if the
+  ledger or a note has its sha256, or if api_calls or a trajectory shows that a day was played), and if one has a line
   that cannot be read or lacks a day before one that it has. With files=lost:<day> the file is read up to that day only, so nothing behind
   it matters. On record is the ledger's or, if the harness recorded no end of that run, the one in the last note that cites it.
 - An episode of a run that is set aside, by the decision that this run or the one that it repeats was started with, is played from that run's
   file to its last day. If its record or its answers have not the sha256 on record, it is played anew, and a model's is refused.
-- The reference arms are played from day 0, whatever is on file. So is every arm with --anew, and no note serves such a run.
+- The reference arms are played from day 0, whatever is on file. So is an arm with --anew, and no note serves such a run.
+  An official run of a language-model arm is refused with it.
 Not checked here: the cause that a note names, a provider's record of the calls, whether a decision was reviewed and approved, and
 whether an episode that is played anew comes back identical. 7.1, 10.3 and 10.4 say who looks at each.
 
@@ -164,13 +167,16 @@ line in episodes.jsonl, flushed):
                                    without "metrics". Official runs add note_seq, the sequence number of the note
                                    that serves the run or null, and from_file, for each episode with days from file its
                                    world_id and eval_seed, first_attempt (the run whose file was played), days (their
-                                   number) and otherwise (on how many of them the arm now answered otherwise; null for a
-                                   language-model arm). Such an arm's also have calls_from_file, the number of lines
-                                   in the run's call log that are from file
+                                   number), otherwise (on how many of them the arm now answered otherwise; null for a
+                                   language-model arm and without such days) and not_played (the other days with an answer in
+                                   the files that were looked at, as far as they can be read; an episode with days 0 is
+                                   there if it has any). A language-model arm's also have calls_from_file, the number of
+                                   lines in the run's call log that are from file, and a run with --anew has anew: true
 """
 import argparse
 import base64
 import contextlib
+import fcntl
 import hashlib
 import importlib.util
 import io
@@ -785,6 +791,24 @@ def days_on_file(lines):
     return [d["action"] for d in days]
 
 
+def answered(data, model):
+    """The days that have an answer in these bytes of a file of the days or, for a language-model arm, of a call log. A line that cannot be read
+    has none, and the lines behind it count."""
+    for line in data.split(b"\n")[:-1]:
+        with contextlib.suppress(ValueError, KeyError, TypeError):
+            d = json.loads(line)
+            if not model or d["counted_as"]:
+                yield d["context"]["day"] if model else d["day"]
+
+
+def to_drive(f):
+    """Returns once what was written to this file is on the drive itself. A Mac's os.fsync leaves it with the drive, which may not have written
+    it out yet (its manual of fsync)."""
+    os.fsync(f.fileno())
+    if hasattr(fcntl, "F_FULLFSYNC"):
+        fcntl.fcntl(f, fcntl.F_FULLFSYNC)
+
+
 def put(path, lines):
     """These lines as a new file, in one step: they are on the disk before the file has its name, so that half of them never stands."""
     if path.exists():
@@ -793,7 +817,7 @@ def put(path, lines):
     with os.fdopen(fd, "w") as f:
         f.writelines(line + "\n" for line in lines)
         f.flush()
-        os.fsync(fd)
+        to_drive(f)
     os.replace(tmp, path)
 
 
@@ -836,8 +860,10 @@ class Past:
                        for name, tree in (d.get("freezes") or {}).items())
 
         def attempt(run):
-            """7.1: a run that ended without an episodes.jsonl played nothing; one without an end or a folder counts as an attempt."""
-            return run.ended is None or "episodes.jsonl" in run.files or not (self.results / run.id).is_dir()
+            """7.1: a run that ended without an episodes.jsonl played nothing; one without an end or a folder counts as an attempt. So does one
+            that has a call log or a file of the days on record: a day was played (D-0539, stricter than 7.1's words)."""
+            files = {"episodes.jsonl", LOG, *(days_name(*e.rsplit("/", 2)[:2]) for e in run.episodes)}
+            return run.ended is None or not files.isdisjoint(run.files) or not (self.results / run.id).is_dir()
 
         def work(d):
             return d.get("campaign"), (d.get("freezes") or {}).get(f"arm:{a.arm}") or d.get("config_sha")
@@ -845,6 +871,11 @@ class Past:
         self.runs = [r for r in runs.values() if r.episodes and attempt(r) and not stale(r.start) and (sealed or work(r.start) == work(start["data"]))]
         self.notes = [n for e in self.before if (n := read_note(e))]
         self.note = next((n for n in reversed(self.notes) if not self.why_not(n)), None)  # of two that count, the later one
+        for e in self.this.episodes:                             # a model's answers do not repeat, so one run that ended ok is enough (D-0539)
+            done = next((r for r in reversed(self.runs) if e in r.episodes and (r.exit == 0 or a.arm not in MODEL_ARMS)), None)
+            if done and done.exit == 0 and (a.arm in MODEL_ARMS or "episodes.jsonl" not in done.files) and not self.aside(e):
+                raise Refused(f"{done.id} played {e} and ended ok, " + ("and a model is not asked anew" if "episodes.jsonl" in done.files
+                                                                        else "but no episodes.jsonl of it is on record"))
         broken = next((r for e in self.this.episodes if (r := self.latest(e)) and r.exit != 0), None)
         if broken and not self.note:                             # an attempt without its note could never be used (7.1), whatever it played
             n = self.told(broken)
@@ -872,10 +903,21 @@ class Past:
         data, folder = self.intact(run, name), self.results / run.id
         if data is None and (folder / name).exists():
             raise Refused(f"{name} of {run.id} has not the sha256 on record")
-        n, on_record = self.told(run), name in run.files or not folder.is_dir()
+        n, on_record = self.told(run), name in run.files or not folder.is_dir() or self.shows(run, name)
         if data is None and self.note.lost != 0 and (on_record or n and name in n.hashes):
             raise Refused(f"{name} of {run.id} is gone, and note {self.note.seq} does not say files=lost")
         return data
+
+    def shows(self, run, name):
+        """Whether another file of the run shows that a day was played whose answer stood in this one (D-0539): result.json's api_calls or the
+        episode's trajectory. A result.json that cannot be read rules nothing out."""
+        folder = self.results / run.id
+        if name != LOG:
+            return name.startswith("blobs/") and (folder / "trajectories" / Path(name).with_suffix(".npz").name).exists()
+        try:
+            return (folder / "result.json").is_file() and json.loads((folder / "result.json").read_bytes()).get("api_calls", 0) > 0
+        except ValueError:
+            return True
 
     def failed_at(self, run):
         """The episodes whose failure a run's is: the one that was being played or, if the file that shows it is lost, every one (10.4)."""
@@ -928,7 +970,7 @@ class Past:
 
     def kept(self, episode):
         """What of an episode of this run comes from file, as (the ID of the run whose file it is, the first days' actions or a language-model
-        arm's calls), or None if it is played from day 0 (10.4)."""
+        arm's calls, the number of other days with an answer on file), or None if no day has an answer on file that counts (10.4)."""
         world_id, seed, _ = episode.rsplit("/", 2)
         model = self.arm in MODEL_ARMS
         name = LOG if model else days_name(world_id, seed)
@@ -948,19 +990,30 @@ class Past:
         if old := self.aside(episode):
             record, data = self.intact(old, "episodes.jsonl"), self.intact(old, name)
             if record is not None and data is not None and episode in finished(old, record):
-                return old.id, days(old, data, whole=True)
+                return old.id, days(old, data, whole=True), 0
             if model:                                            # its answers do not repeat, so the episode is missing
                 raise Refused(f"{old.id} is set aside, its {name} or episodes.jsonl has not the sha256 on record, and a model is not asked anew")
+        first, what, held = None, [], {}                         # held: the days with an answer on file, each with the latest run that has it
         for run in reversed(self.runs if self.note else []):
-            n = self.told(run)
-            if episode not in run.episodes or n and n.lost == 0:
+            if episode not in run.episodes:
                 continue
-            if run.exit == 0 or not model and episode in finished(run, self.read(run, "episodes.jsonl") or b""):
-                return None                                      # finished there, so played anew
-            if (data := self.read(run, name)) is not None:       # the latest run that has a file decides
-                what = days(run, data, n and n.lost)
-                return (run.id, what) if what else None
-        return None
+            n, file = self.told(run), self.results / run.id / name
+            lost = n and n.lost
+            if lost != 0 and (run.exit == 0 or not model and episode in finished(run, self.read(run, "episodes.jsonl") or b"")):
+                break                                            # finished there, so played anew
+            data = None if lost == 0 else self.read(run, name)
+            for day in answered(file.read_bytes(), model) if file.is_file() else ():
+                held.setdefault(day, run.id)
+            if data is None:
+                continue
+            theirs = days(run, data, lost)
+            if differ := [day for day, (x, y) in enumerate(zip(what, theirs, strict=False)) if x != y]:  # on_file() leaves out what 10.4 has asked again
+                raise Refused(f"{name} of {run.id} and that of {first} differ on day {differ[0]}, which both have")
+            first, what = first or (run.id if theirs else None), what + theirs[len(what):]
+            if lost is None:                                     # a whole file has all that the ones before it had
+                break
+        left = held.keys() - range(len(what))
+        return (first or held[min(left)], what, len(left)) if what or left else None
 
 
 def converse(ask, msg, client):
@@ -980,6 +1033,8 @@ def converse(ask, msg, client):
         if rec["served_mismatch"]:                               # neither played nor a fallback day (protocol 10.4)
             fail("served-model mismatch (protocol 9.4, 10.4)", served_model_mismatches=1, frozen=client.served,
                  served=[rec["served_model"], rec["served_provider"]])
+        with open(client.log, "rb") as log:                      # before the day is played, as every other arm's answer (10.4)
+            to_drive(log)
         outages += rec["counted_as"] == "transport"
         if outages / msg["context"]["days"] > OUTAGE:            # the count never falls, so the episode is lost already
             fail("provider outage (protocol 10.4)", fallback_days_transport=outages, days=msg["context"]["days"])
@@ -1025,7 +1080,7 @@ def episode(arm, world_path, seed, campaign, run_dir, client=None, given=None, t
                     return converse(ask, msg, client)
                 while "day" in msg:                              # an answer; the episode goes on once it is on the disk
                     print(encode(msg), file=days, flush=True)
-                    os.fsync(days.fileno())
+                    to_drive(days)
                     msg = ask({})
                 return msg
 
@@ -1122,6 +1177,8 @@ def main(argv=None, **double):
         played["config_sha"] = hashlib.sha256(raw).hexdigest()
         if filed.get("kind") == "official":
             faults = official_faults(a.arm, len(a.world) * len(a.seeds), path, config["prompt"])
+            if a.anew:
+                faults.append("--anew would draw a model's answers a second time, and 10.8 reruns no arm that calls one (D-0539)")
     if filed.get("kind") == "official" and lab != ROOT:
         faults.append(f"it starts from the main checkout, whose files the harness checks, not from {ROOT}")
     if not test:
@@ -1143,10 +1200,13 @@ def main(argv=None, **double):
                 past = Past(harness, run_id, a, ids, sealed)
                 for w, s in [(w, s) for w in a.world for s in a.seeds]:
                     if found := past.kept(named(ids[w], s, a.train_seed)):
-                        kept[w, s] = {"world_id": ids[w], "eval_seed": s, "first_attempt": found[0], "days": len(found[1]), "otherwise": None}, found[1]
+                        kept[w, s] = {"world_id": ids[w], "eval_seed": s, "first_attempt": found[0], "days": len(found[1]), "otherwise": None,
+                                      "not_played": found[2]}, found[1]
             except Refused as e:
                 p.error(f"this run of {a.arm} is refused: {e}")
             said = {"note_seq": past.note and past.note.seq, "from_file": [entry for entry, _ in kept.values()]}
+        if a.anew:
+            said["anew"] = True
         if a.arm in MODEL_ARMS:
             said["calls_from_file"] = sum(len(call) for _, calls in kept.values() for call in calls)
     if a.arm in MODEL_ARMS:
