@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T04:16:03Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 71/139 done. Ledger: 5040 events.
+== LAB BRIEF 2026-12-29T04:16:44Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 71/139 done. Ledger: 5042 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
@@ -18,10 +18,10 @@ Ready to start (dependencies met):
   T2.6f calibration-analyst The six dev worlds a second time, with the other fit's demand for slow sellers: D-0445's exploratory comparison
   T4.4a llm-engineer       The cost rule's second use: before each prompt attempt as a warning, and once more after the last model arm is frozen
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it
-Last handover (2026-12-29T03:33:55Z by lead):
-  T3.5b, round 2, is merged (4df4815939a2f29cac0a9900f1b23b4dc1562323, pushed) and back with both reviewers. After D-0544 test-engineer found two more ways to a second draw where files are gone; a table over all combinations (tests/runner/test_gone_files.py, 372 rows) had 12 red rows of those two kinds, closed in 6035b25673f9b8b152162321af5e3fde4e0ea281. D-0545: which files show a played day, and D-0542 (c) for arms that call a model only; D-0546: the same for T3.7f. Before the merge, on a joined copy outside the ledger: tests/runner 391, experiments/tests 1056 passed; a first try failed widely because the lead's environment held the simulator from before T2.7c (note on T3.5b). Six registered 
-  NEXT: (1) Wait for prof-rl (ad36846d5a9fb05b2) and integrity-auditor (ae54f14723681966e) on T3.5b, round 2, and for run-operator (a5895b9336367dbd1) with 1d, 5, 6 and breaks_t33b.py made again (rec/brief-t35b-runs3.md); put those IDs into a note on T3.5b, look at the folders, commit them by name. No verdict in a note or commit title before both have filed. (2) If both pass: llm-engineer closes T3.5b (a 
-  RISKS: D-0538 waits for Hari: no run on the study's worlds until then. Known limits of the runner stand in the package: a lost file of the days of a broken episode of an arm that calls no model shows only to the auditor; a model's run of which every sign is removed before its end is recorded counts as no a
+Last handover (2026-12-29T04:16:41Z by lead):
+  Both reviewers pass T3.5b in round 2 (docs/reviews/task-T3.5b__prof-rl__r2.md with two major findings to be answered in writing, docs/reviews/task-T3.5b__integrity-auditor__r2.md with minor ones). D-0547 puts what they leave open about arms that call a model into T4.2e (four points, tests first), T4.5 and T5.5 (MODEL_ARMS; T5.5 now depends on T4.2e). The four older runs were made again on the new runner, all as expected: R-20261229-033345-f2c0e7 381 passed, R-20261229-035224-b53545 67 of 67 faults caught, R-20261229-040207-eb5e1d 38 of 38, R-20261229-040727-d9bc74 35 of 35. T3.5c's third round (one test case, one planted fault, the page for runs 1, 2 and 4) is merged at 390c0fe62de370d8f289f
+  NEXT: (1) llm-engineer (ae522a973dc0b2ffd, sonnet) writes docs/review_responses/T3.5b-round2.md and closes T3.5b: read the page, commit it by name with the records. (2) run-operator (a5895b9336367dbd1) makes T3.5c's runs 1, 2 and 4 from main (rec/brief-t35c-r3.md; expected 219 passed, 116 of 116, the 20 checkpoints of R-20261228-171750-ac5d7c): look at the folders, commit, then rl-engineer closes T3.5c 
+  RISKS: D-0538 waits for Hari: no run on the study's worlds until then. No official run of an arm that calls a model before T4.2e is closed, and none played on from file before the integrity-auditor's check of its note is filed; code enforces neither, the task list holds the first through T4.3 and T5.5. No 
 Reviews not yet passed:
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
