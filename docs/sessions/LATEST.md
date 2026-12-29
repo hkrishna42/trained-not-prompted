@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T14:09:18Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 73/139 done. Ledger: 5086 events.
+== LAB BRIEF 2026-12-29T14:27:06Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 73/140 done. Ledger: 5093 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
@@ -16,7 +16,6 @@ In flight:
 Ready to start (dependencies met):
   T2.10 stats-analyst      Realism report: simulated against held-out data
   T5.2 run-operator       vast.ai dry run under one GPU-hour
-  T3.3a baseline-engineer  Phase 2 pilot: how much room the store leaves
   T2.6f calibration-analyst The six dev worlds a second time, with the other fit's demand for slow sellers: D-0445's exploratory comparison
   T4.2e llm-engineer       A reply under another model's name: the client and the runner follow protocol v1.11.0
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it

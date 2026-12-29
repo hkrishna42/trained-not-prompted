@@ -1051,7 +1051,9 @@
     "T3.3b",
     "T4.2d",
     "T3.5b",
-    "T3.3e"
+    "T3.3e",
+    "T2.9",
+    "T2.12"
    ],
    "accept": "oracle-list (the oracle with every price held at list) is built; registered dev runs of naive, the oracle, oracle-list and the heuristic's attempts 0 to 5 exist on the protocol's pilot worlds (protocol v1.3 section 10.1); the pricing share PS = 1 - NS(oracle-list) and the heuristic's dev NS are reported with the protocol's fixed sentences (sections 5.6 and 13); no pilot result changes the simulator, the margin band, the shift grid, the arms, budgets, hypotheses or analysis.",
    "review": [
@@ -2007,6 +2009,21 @@
     "prof-stats"
    ],
    "gate": "G7"
+  },
+  {
+   "id": "T2.9e",
+   "phase": "2",
+   "title": "The changed end value of D-0310, built ahead on a branch: the simulator and the reference planners, on constructed stores",
+   "owner": "sim-engineer",
+   "deps": [
+    "T2.9a"
+   ],
+   "accept": "(D-0555) On a branch that is not merged before T2.9's gate has fired: leftover perishable units on the last day are taken oldest first, a unit of age a can still be sold on S - 1 - a days, units count at full cost as long as their running total is at most mu times those days (mu: the SKU's true mean daily demand at list averaged over the episode's days), the others at v = 0.50 of cost, both times v_T, word for word as D-0310 has it; v is a parameter of the world with the range 0 to 1 and today's store is the case v = 1. (1) The simulator, the runner's profit identities and every reference planner and bound (refdp, refmip, refmodel, naive_exact, bruteforce) use the same value; the oracle and the hindsight bound are checked against brute force on small stores. (2) At v = 1 every record is byte for byte that of today's code. (3) An arm's play does not depend on v, so records can be scored again at v = 0 and 1, shown on constructed stores. (4) Tests by test-engineer come first, with hand cases on each limit (the running total just at mu times the days and one unit above, S of 1 day, a non-perishable, stock of several ages). (5) The words that env_spec would need stand on the page as a proposal. No world of the study is played.",
+   "review": [
+    "prof-or",
+    "test-engineer"
+   ],
+   "gate": "G3"
   }
  ]
 }
