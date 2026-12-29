@@ -88,6 +88,7 @@ BREAKS = [  # file, old text, new text, test file, the names of the tests that s
     (PILOT, 'need(filed.get("exit") == 0,', 'need(not filed.get("exit"),', TP, "refused_from"),
     (PILOT, 'need(sorted(r.result["train_seed"] for r in runs) == SEEDS,', "need(True,", TP, "a_measurement_is"),
     (PILOT, 'need(sorted(r.result["train_seed"] for r in runs) == SEEDS,', 'need(sorted({r.result["train_seed"] for r in runs}) == SEEDS,', TP, "a_measurement_is"),
+    (PILOT, 'need(sorted(r.result["train_seed"] for r in runs) == SEEDS,', 'need(len(runs) == 3 == len({r.result["train_seed"] for r in runs}),', TP, "a_measurement_is"),
     (PILOT, '"store_days": result["metrics"]["E"], ', "", TP, "slowest"),
     (PILOT, 'need(first["metrics"]["hours"] == HOURS or families == ["small"],', "need(True,", TP, "other_hours"),
     (PILOT, 'or families == ["small"],', 'or "small" in families,', TP, "other_hours"),

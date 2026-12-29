@@ -147,13 +147,14 @@ def test_e_comes_only_from_timed_runs_that_all_went_on_at_one_moment(lab, starts
             lab.do("budget", *TIMED)
 
 
-@pytest.mark.parametrize("names", [("R-a",), ("R-a", "R-b"), ("R-a", "R-a", "R-a"), ("R-a", "R-0b", "R-0c"), (*TIMED, "R-0b")],
-                         ids=["one", "two", "one_named_three_times", "three_of_one_seed", "a_fourth"])
+@pytest.mark.parametrize("names", [("R-a",), ("R-a", "R-b"), ("R-a", "R-a", "R-a"), ("R-a", "R-0b", "R-0c"), (*TIMED, "R-0b"), (*TIMED[:2], "R-0d")],
+                         ids=["one", "two", "one_named_three_times", "three_of_one_seed", "a_fourth", "seeds_0_1_and_3"])
 def test_a_measurement_is_three_timed_runs_with_the_seeds_0_1_and_2(lab, names):
     """D-0514: the slowest decides, so an E from fewer runs can be too large and would not show it."""
     measurement(lab)
     timed(lab, "R-0b", 0)
     timed(lab, "R-0c", 0)
+    timed(lab, "R-0d", 3)
     with pytest.raises(SystemExit, match="0, 1 and 2"):
         lab.do("budget", *names)
 
