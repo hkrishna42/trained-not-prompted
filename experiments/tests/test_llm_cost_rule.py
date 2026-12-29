@@ -582,6 +582,7 @@ def test_a_left_out_episode_with_days_from_file_costs_what_was_booked_for_them(c
 @pytest.mark.parametrize("left_out, says", [
     ("w2/1030", "left_out"), (["w2/1030"], "left_out"), ([], "left_out"), ({"episode": "w2/1030", "decision": "D-0601"}, "left_out"),
     ([{"episode": "w2/1030"}], "left_out"), ([OUT[0] | {"decision": "10.4 says so"}], "left_out"), ([OUT[0] | {"decision": 601}], "left_out"),
+    ([OUT[0] | {"decision": "D-0601 or so"}], "left_out"), ([OUT[0] | {"decision": "D-"}], "left_out"),
     ([OUT[0] | {"why": "dear"}], "left_out"), ([OUT[0] | {"episode": ["w2/1030"]}], "left_out"), (OUT * 2, "left_out"),
     ([OUT[0] | {"episode": "w3/1030"}], "w3/1030 is in no log"), ([OUT[0] | {"episode": "w2/103"}], "w2/103 is in no log")])
 def test_what_left_out_cannot_say_is_refused(lab, left_out, says):
@@ -691,7 +692,7 @@ def test_the_second_decision_from_the_logs_to_the_step(lab, capsys, unspent, ste
     assert {a: (D(c["usd_per_day"]), c["from"], c["episodes"]) for a, c in out["second_use"]["costs"].items()} == {
         "llm-A": (D("0.09"), "guard", 2), "llm-B": (D("0.036"), "evaluator", 1), "llm-A-practice": (D("0.12"), "practice", 6)}
     said = capsys.readouterr().out
-    assert "| llm-B | constructed/b | R-2 | 0.036000 | evaluator | 1 | 180 | 0.00 |" in said and R.CUTS[step] in said
+    assert "| llm-B | constructed/b | R-2 | 0.036000 | evaluator | 1 of 2 | 180 | 0 days, 0.00 | 0.00 |" in said and R.CUTS[step] in said
     assert ("Nothing more is spent" in said) == (step == 7)
 
 
@@ -793,7 +794,7 @@ def test_the_arms_that_need_a_reason_are_those_open_at_t4_3s_step(step, models, 
 @pytest.mark.parametrize("wrong, says", [
     ({"models": {}}, "models"), ({"models": []}, "models"), ({"models": "constructed/a"}, "models"), ({"models": ["constructed/a", "constructed/a"]}, "models"),
     ({"models": ["constructed/a", ""]}, "models"), ({"models": ["constructed/a", 2]}, "models"), ({"models": [f"constructed/{x}" for x in "abcd"]}, "models"),
-    ({"t4_3": "T4.3"}, "t4_3"), ({"t4_3": None}, "t4_3"), ({"absent": ["pac-A"]}, "absent"), ({"absent": {"pac-A": " "}}, "absent"), ({"absent": {"pac-A": True}}, "absent"),
+    ({"t4_3": "T4.3"}, "t4_3"), ({"t4_3": None}, "t4_3"), ({"t4_3": "D-0600 or so"}, "t4_3"), ({"t4_3": "see D-0600"}, "t4_3"), ({"absent": ["pac-A"]}, "absent"), ({"absent": {"pac-A": " "}}, "absent"), ({"absent": {"pac-A": True}}, "absent"),
     ({"absent": {"pac-A": "constructed", "llm-B": "constructed"}}, "llm-B")])
 def test_a_statement_that_cannot_be_one_is_refused(lab, wrong, says):
     with pytest.raises(ValueError, match=says):
@@ -839,7 +840,8 @@ def test_everything_that_the_input_states_is_printed_and_in_the_result(lab, caps
     assert out["costs"]["llm-A"]["runs"] == ["R-1"] and out["costs"]["llm-B"]["model"] == "constructed/b"
     said = capsys.readouterr().out
     for words in ("before round 3", "T4.3's step 3 (D-0600)", "1,959.30 USD unspent", "fee 0.055", "models, A first: constructed/a, constructed/b, constructed/c", "step 7 in the calculation before", "declined at 5 attempts",
-                  "| llm-A | constructed/a | R-1 | 0.090000 | guard | 1 | 180 | 0.00 |", "| llm-B | constructed/b | R-2 | 0.036000 | evaluator | 1 | 180 | 0.00 |",
+                  "| llm-A | constructed/a | R-1 | 0.090000 | guard | 1 of 2 | 180 | 0 days, 0.00 | 0.00 |",
+                  "| llm-B | constructed/b | R-2 | 0.036000 | evaluator | 1 of 2 | 180 | 0 days, 0.00 | 0.00 |",
                   "| llm-A-practice | constructed/a | at llm-A's cost |", "llm-B is passed over", "pac-A: 12 iterations at 0.45 USD each",
                   "llm-A leaves out w2/1030: 180 days, 48.60 USD, D-0601", "llm-C is not in the sum: D-0603: not run",
                   "R-4 gave nothing to the sum: constructed/b, guard, 9.00 USD", "R-5 gave nothing to the sum: no call log"):
@@ -854,7 +856,8 @@ def test_an_outage_is_seen_beside_the_mean_with_the_number_that_the_free_tenth_h
     monkeypatch.setenv("HARNESS_INPUTS", "R-0,R-1,R-2,R-3")
     out = lab(second())["second_use"]
     assert D(out["costs"]["llm-A"]["asked_again_usd"]) == D("13.68") and out["costs"]["llm-A"]["outages_in_the_free_tenth"] == 3
-    assert "| llm-A | constructed/a | R-1 | 0.090000 | guard | 2 | 360 | 13.68 | 3 |" in capsys.readouterr().out
+    assert "| llm-A | constructed/a | R-1 | 0.090000 | guard | 2 of 2 | 360 | 0 days, 0.00 | 13.68 | 3 |" in (said := capsys.readouterr().out)
+    assert "complete only if every run of each arm is among the inputs. Runs named: llm-A 2, llm-B 1, llm-A-practice 1." in said
     assert out["inputs_not_in_the_sum"] == {}                    # R-0 gave the price of 280 days
 
 
@@ -864,9 +867,53 @@ def test_at_the_second_decision_hari_is_told_when_the_step_falls(lab, capsys, st
     """Case 6: he may raise the cap in place of the cut (9.6)."""
     out = lab(second(unspent=unspent, step=start))
     assert out["metrics"]["step"] == step and out["second_use"]["tell_hari"] is tell
-    assert (f"Tell Hari: the step was {start} at T4.3's decision and is {step} now" in capsys.readouterr().out) is tell
+    assert (f"Tell Hari: the step was {start} at T4.3's decision and is {step} now" in (said := capsys.readouterr().out)) is tell
+    assert ("He may raise the cap in place of the cut" in said) is tell
 
 
 def test_a_fall_to_step_1_cuts_no_pair_and_hari_is_told():
     p = decision("2275.19", 0)
     assert (p["step"], p["pairs"], p["tell_hari"]) == (1, 24, True) and decision("2275.20", 0)["tell_hari"] is False
+
+
+# ------------------------------------------------------------------ round 2 (section 10)
+STANDING = GUARD_RUN[:280] + FAILED[:36] + played("R-1", 299, range(118, 180), world="w2")
+
+
+def test_fallback_days_that_stand_are_in_the_mean_and_shown_beside_it(cost):
+    """The hand case, in the run that asked and from its file; a left-out episode has none."""
+    for found in (cost({"R-1": STANDING}, ["R-1"]), cost({"R-1": STANDING, "R-2": from_file(STANDING)}, ["R-2"])):
+        assert (found["usd_per_day"], found["fallback_days"], found["fallback_usd"], found["asked_again_usd"]) == (D("0.1215"), 18, D("12.96"), 0)
+    assert cost({"R-1": BROKEN, "R-2": FURTHER}, ["R-2"])["fallback_days"] == 0
+    assert cost({"R-1": STANDING}, ["R-1"], left_out=OUT)["fallback_days"] == 0 == cost({"R-1": STANDING}, ["R-1"], left_out=OUT)["fallback_usd"]
+
+
+def test_the_fallback_days_are_printed(lab, capsys):
+    write(lab.dir.parent, {"R-1": STANDING})
+    lab(second())
+    assert "| llm-A | constructed/a | R-1 | 0.121500 | guard | 2 of 2 | 360 | 18 days, 12.96 | 0.00 |" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("step, expected", [(4, 2), (5, 1), (6, 1)])
+def test_the_episodes_behind_a_mean_stand_beside_the_number_expected_and_fewer_stops_nothing(lab, capsys, step, expected):
+    write(lab.dir.parent, {"R-1": played("R-1"), "R-3": practice("R-3")[:181 * 4]})
+    out = lab(second(step=step, unspent=5000))
+    assert out["metrics"]["step"] == step
+    assert {a: (c["episodes"], c["expected_episodes"]) for a, c in out["second_use"]["costs"].items()} == {
+        "llm-A": (1, 2), "llm-B": (1, expected), "llm-A-practice": (4, 6)}
+    said = capsys.readouterr().out
+    assert "| guard | 1 of 2 |" in said and f"| evaluator | 1 of {expected} |" in said and "| practice | 4 of 6 |" in said
+
+
+def test_an_arm_at_the_evaluators_cost_is_said_to_have_played_no_guard(lab, capsys):
+    lab(second())
+    said = capsys.readouterr().out
+    assert "llm-B stands at the evaluator's cost: by the input no guard was played" in said and said.count("no guard was played") == 1
+
+
+def test_the_call_parameters_of_the_log_are_shown(lab, capsys):
+    asked = {"model": "constructed/b", "max_tokens": 9000, "temperature": 0.2, "provider": {"order": ["constructed host"]}}
+    write(lab.dir.parent, {"R-2": played("R-2", usd=lambda day: 0.036, seed=1000, model="constructed/b", request=asked)})
+    out = lab(second())["second_use"]["costs"]
+    assert json.loads(json.dumps(out["llm-B"]["request"]).replace('"0.2"', "0.2")) == asked
+    assert "llm-B was called with max_tokens 9000, temperature 0.2\n" in capsys.readouterr().out
