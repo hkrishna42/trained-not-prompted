@@ -267,8 +267,8 @@ def first(page, f, log, constructed):
 
 # ----------------------------------------------------------------------------- 4.2 and 10.1: the heuristic's loop so far
 def verdicts(page, log, tried, rows, pairs, c):
-    """The keep rule's verdict on each version of a loop, {name: its runs} in the order in which they ran, and what the loop waits for: the version kept. rows: the
-    records by name, of the reference arms and of each version that was scored. c: the threshold, as keep.py takes it."""
+    """Writes the keep rule's verdict on each version of a loop and what the loop waits for, and gives the version kept. tried: {name: its runs}, in the order in which
+    they ran. rows: the records by name, of the reference arms and of each version that was scored. c: the threshold, as keep.py takes it."""
     as_one_run = {name: [r | {"run_id": runs[0].id} for r in rows[name]] for name, runs in tried.items() if name in rows}  # attempt 0 may have several runs
     kept, crashes, waits = None, [], []
     for name, runs in tried.items():

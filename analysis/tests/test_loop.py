@@ -190,7 +190,7 @@ def test_ptos_loop(lab):
     assert {r["arm"]: r["mean"] for r in rows(o, "scores")} == {"naive": "0.000", "oracle": "1.000", "hindsight": "1.346", "pto, attempt 0": "0.300", "pto, attempt 2": "0.375",
                                                                "pto, attempt 3": "0.400", "pto, attempt 4": "0.487"}
     assert [r["arm"] for r in rows(o, "scores") if r["note"]] == ["pto, attempt 3"] and "4 versions" in one(o, "scores", arm="pto, attempt 3")["note"]
-    assert "threshold" not in o["tables"] and "three_fits" not in o["tables"]
+    assert "threshold" not in o["tables"] and "three_fits" not in o["tables"] and not any(r["note"] for r in rows(o, "attempts"))
 
 
 def test_ppos_loop(lab):
@@ -402,17 +402,16 @@ def test_a_smoke_run_is_no_attempt_0(lab):
 
 
 # ------------------------------------------------------------------------------------------------- 5. a random fit
-def frozen(lab, *fits, kind="dev", first=False):
-    """pto's loop, frozen, and the fits, which start after it, or before it with `first`. (The inputs, the fits.)"""
+def frozen(lab, *fits, before=1, after=0):
+    """pto's loop and the fits, with so many freezes of the arm before and after these. (The inputs, the fits.)"""
     anchors, runs = lab.references(), lab.pto(*PTO_LOOP[:1], *PTO_LOOP[2:])
 
-    def freeze():
-        lab.lab.event("freeze", "lead", {"name": "arm:pto", "paths": [PTO], "tree": "t", "files": 1, "version": 1})
-    if not first:
-        freeze()
-    more = [lab.version("pto", *x, kind=kind) for x in fits]
-    if first:
-        freeze()
+    def freeze(n):
+        for _ in range(n):
+            lab.lab.event("freeze", "lead", {"name": "arm:pto", "paths": [PTO], "tree": "t", "files": 1, "version": 1})
+    freeze(before)
+    more = [lab.version("pto", *x, kind="dev") for x in fits]
+    freeze(after)
     return [*anchors, *runs], more
 
 
@@ -433,13 +432,16 @@ def test_which_two_fits_may_stand_there(lab):
     inputs, more = frozen(lab, (90, 90), (120, 120))
     own = lab.config["attempts"]["pto"]
     for fits, there, words in (({"1": more[0]}, more[:1], "`fits`"), ({"0": inputs[3], "1": more[0], "2": more[1]}, more, "`fits`"), ({"1": more[0], "2": more[0]}, more[:1], "`fits`"),
-                               ({"1": more[0], "2": more[1]}, more[:1], f"{more[1]}.*no input"), ({"1": more[0], "2": inputs[4]}, more[:1], f"{inputs[4]}.*kind tune")):
+                               ({"1": more[0], "2": more[1]}, more[:1], f"{more[1]}.*no input"), ({"1": more[0], "2": inputs[4]}, more[:1], f"{inputs[4]}.*kind tune"),
+                               ({"1": more[0], "2": inputs[0]}, more[:1], f"{inputs[0]}.*a run of naive")):
         own["fits"] = fits
         lab.stops("pto", [*inputs, *there], words)
 
 
-def test_the_fits_are_made_after_the_freeze(lab):
-    inputs, more = frozen(lab, (90, 90), (120, 120), first=True)
+@pytest.mark.parametrize(("before", "after"), [(0, 1), (0, 0), (1, 1)])
+def test_the_fits_are_made_after_the_freeze(lab, before, after):
+    """After the last one, if the arm was frozen again."""
+    inputs, more = frozen(lab, (90, 90), (120, 120), before=before, after=after)
     lab.config["attempts"]["pto"]["fits"] = {"1": more[0], "2": more[1]}
     lab.stops("pto", [*inputs, *more], f"{more[0]}.*frozen")
 
@@ -508,6 +510,7 @@ def replaced(lab, *later):
     anchors = lab.references()
     lab.hashed("ppo")
     first = [lab.version("ppo", *(CRASH if k == 1 else SCORES[k]), seed=k, at_0=True, words=[f"ATTEMPT_0_SHA256={FILE['ppo']}"]) for k in range(3)]
+    next(e["data"] for e in lab.lab.events if e["type"] == "run_end" and e["data"]["run_id"] == first[1])["exit"] = 137
     trained = lab.trainings(((60, 120), (76, 152), (68, 136)))
     read = lab.reading(trained, anchors[:2])
     runs = [trained[0], *(lab.version("ppo", *x) for x in later)]
@@ -521,7 +524,7 @@ def test_a_ppo_whose_attempt_0_crashed_for_one_of_its_seeds(lab):
     inputs, first, runs = replaced(lab, (90, 150))
     o, _ = lab.judged("ppo", inputs)
     assert verdicts(o) == {"ppo, attempt 0": LISTED, "ppo, attempt 1": FIRST, "ppo, attempt 2": ("0.112500", "0.116634", "0.112500", "no", "c")}
-    assert [r["run"] for r in rows(o, "attempts")] == [", ".join(first), *runs] and rows(o, "attempts")[0]["ended"] == "other"
+    assert [r["run"] for r in rows(o, "attempts")] == [", ".join(first), *runs] and rows(o, "attempts")[0]["ended"] == "a signal (9)"
     assert loop(o) == (2, 28, "ppo, attempt 1", "") and float(one(o, "threshold")["training_noise_term"]) == near("0.0032")
 
 
