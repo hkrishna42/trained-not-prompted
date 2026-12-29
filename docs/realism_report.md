@@ -8,9 +8,8 @@ do not settle it, and in 10 the difference is within the limit.** The four come 
 27.2 to 31.6 percent of the recorded days stand in long runs without a sale, and 1.0 to 2.9 percent of the simulated days (1.3; the
 fifth group's numbers are withheld). It has no verdict because the data cannot say whether those were empty shelves, days without
 demand or an item that was off sale. And the level of demand is off: over all days the simulator's mean lies above the recorded sales
-in the same four
-groups. With the long runs left out it lies above them in groups 1, 4 and 5, about even in group 3 and below in group 2 (1.2). No limit
-was set for the level beforehand, so it has no verdict either.
+in the same four groups. With the long runs left out it lies above them in groups 1, 4 and 5, about even in group 3 and below in
+group 2 (1.2). No limit was set for the level beforehand, so it has no verdict either.
 
 - **Run:** R-20261229-143456-038866. Unless another run is named, every number here is in its
   [table](../results/R-20261229-143456-038866/tables/exploratory_realism.csv) or its
@@ -72,6 +71,15 @@ was set for the level beforehand, so it has no verdict either.
   H1 (trained policies beat prompted language models) and H2 (they beat the tuned classical arms) lean. The first part alone
   would favour an arm that earns by cutting prices. If the margins moved with the response, it would be another store, and no
   sign is known for that either (D-0160).
+- **What stays of the caution.** Under the same assumptions, any lead that an arm earns by cutting prices on the items set at the low edge
+  is too large in the simulator, whichever arm it is, our trained policies included. By protocol 8.6 the paper prints the mean price relative to
+  list, for the trained policies and the tuned heuristic, with the normal and with the weakest price response, and the share of days
+  priced above list at each level. That helps to see which way an arm priced.
+- **This page takes a caution back, and it does so after the row's result was known.** Texts in force still say it the old way: that the
+  too strong response raises the value of active pricing (env_spec 5.2 and L4; the calibration report, section 6.1), and that this
+  leans in the direction of H1 and H2 if the arms that price most are the trained policies (env_spec 5.2 and L4; the calibration
+  report, section 5). Protocol 11.2 too says that it favours the arms that price most. By the argument above that is true of price
+  cuts and false of price rises. D-0580 drafts the correction for env_spec and the protocol. It is a draft, and Hari has not approved it yet.
 - **The protocol's check does not reach it.** The runs with a weaker price response go down to one third, 0.333 (protocol 8.1).
   The estimate of 0.232 lies beyond that, and the interval reaches down to -0.184. Protocol 8.6 says itself that these levels do
   not cover all that the sales may say. They and the split by the source of the elasticity are a partial check.
@@ -136,12 +144,20 @@ The recorded sales are full of long runs of days on which an item sold nothing i
   report, section 2), and a long run is at least seven days. In the lab's own simulated sets without any empty shelf, the rule flagged
   12.0 percent of the days where demand was very erratic, and 1.1 to 1.6 percent in three calmer sets. All of those days were genuine
   (calibration report, section 5).
-- **How often a shelf is normally empty** does not settle it either. Shelf audits put the share of consumer-goods items missing at any
+- **It is unlikely that empty shelves alone explain these runs.** Shelf audits put the share of consumer-goods items missing at any
   one moment at about 8 percent (Gruen and Corsten 2007, *A Comprehensive Guide to Retail Out-of-Stock Reduction in the Fast-Moving
-  Consumer Goods Industry*, p. 13, an industry report funded by Procter & Gamble that restates their 2002 study; `gruen2007outofstock`). That is a share of items
-  at one moment, and the table above gives a share of days in long runs, so the two are not to be compared as they stand. The 8 percent
-  says little about how long an item stays missing, and we found no verified figure for gaps of a week or more that fits a
-  general-merchandise chain's food departments. So it cannot tell how many of these runs were empty shelves.
+  Consumer Goods Industry*, p. 13, an industry report funded by Procter & Gamble that restates their 2002 study;
+  `gruen2007outofstock`). Averaged over a period, that is the share of time in which items are missing, and it can be held against
+  the table above. If every long run were an empty shelf, the items would have been missing on at least 27.2 to 31.6 percent of days,
+  by group. That is more than three times the audits' rate. The audits' share holds gaps of a few hours too, while the table counts
+  only whole days in runs of a week or more. That makes the bound stronger. And the empty shelf is the one reading under which the
+  simulator is right.
+- **The limits of that comparison.** The audits were made in other chains and in other years. Which items they covered, and whether those
+  were mostly fast sellers, is not known: the lab's record of the source does not say. The figure is second-hand. So this is a bound and no
+  verdict. It does not tell how many of the runs were empty shelves, and stores with far emptier shelves than the audited ones would
+  fit it too. The same report has figures on how long gaps last. They are not used, because on the longer gaps its text and its own
+  figure disagree. We found no verified figure for gaps of a week or more that fits a general-merchandise chain's food
+  departments.
 - **Whether many items or a few make these runs** is not answered here. The question goes to T2.4d, which describes the recorded runs.
 - **So the verdicts on this page speak of the days that are left** once the long runs are taken out. The one exception is the check
   for too many zero days just named.
@@ -215,13 +231,24 @@ separate confirmations.
 | high days, group 5 | 0.028 | 0.030 | 0.002 | -0.002 to 0.006 | 0.015 | not shown |
 
 - **In brackets:** in how many of 200 sets a right simulator showed a difference in that row of the count (`nb`, `zinb`, `edges`).
-- **Four of these ten rows have weeks that hang together:** zero days in groups 1, 2 (0.664) and 5 (0.872), and high days in group 4
-  (0.467). Their intervals are probably too short, so "within the limit" is less sure there than it looks, and the count's rates do
-  not describe them. **The first to doubt, of those whose link is printed, is zero days in group 5.** It has the strongest link of
-  those printed: with an interval widened for it by a rough rule, it would stand at its limit. Zero days in group 1 cannot be placed,
-  because the number for its link is withheld. The words "a difference is there" would go for zero days in group 5 and for high days in
-  group 4. No
-  "unlike" in daily sales would go. That is prof-or's arithmetic in its review and no run; T2.10b is to count it.
+- **Four of these ten rows have weeks that hang together:** zero days in groups 1, 2 and 5, and high days in group 4. "Within the
+  limit" is less sure there than it looks, and the count's rates do not describe them. A row on zero days has two intervals, the one
+  shown here and the one over all days (1.3), and each has a link of its own. The run prints the larger of the two, unless that
+  one is withheld, and does not say whose it is.
+  - *High days, group 4:* 0.467. The row has one interval, so the link belongs to it.
+  - *Zero days, group 1:* 0.151 belongs to the interval shown, and chance alone can give as much. The number for the look over all days is
+    withheld, and it is the one above the line of about 0.4.
+  - *Zero days, groups 2 and 5:* 0.664 and 0.872. The open files do not say which interval they belong to.
+- **What the links could change, by a rough rule.** An interval's margin is widened by the root of (1 + r) / (1 - r), where r is its link.
+  This is arithmetic from [prof-or's first review](reviews/task-T2.10__prof-or__r1.md) and no run; T2.10b is to count it.
+  - *High days, group 4:* the row stays within the limit, and the words "a difference is there" would go.
+  - *Zero days, group 5:* **if** this link belongs to the interval shown, the row would stand at its limit, and "a difference is there"
+    would go. If it belongs to the look over all days, it is that interval (-0.151 to -0.093) that is probably too short. There only too
+    *many* zero days count against the simulator, so this link does not touch the verdict. But the link of the interval shown is then
+    not printed, and it can be anything up to 0.872. A link well below that would be enough for "a difference is there" to go, and one
+    close to it would put the row at its limit in this case too. Nothing more can be said of this row.
+  - *Zero days, group 2:* the row stays within the limit in both cases.
+  - No "unlike" in daily sales would go.
 - **Zero days, groups 3 and 5: the way of fitting can hide a fault.** In the count a right simulator had too few zero days once it was
   fitted, by 0.38, 0.63 and 0.38 limits in group 5 (`nb`, `zinb`, `edges`) and by 0.25 in group 3 of `zinb`. A simulator with too many
   zero days, by exactly the limit, was called within the limit in 181, 191 and 180 of 200 sets in group 5, and in 33 of 200
@@ -273,7 +300,8 @@ separate confirmations.
   longer for slow sellers (env_spec 5.3).
 - **What the intervals leave out:** the fit's own error, and links between neighbouring weeks. Each row but the price's has a
   number for such links. By chance alone it mostly stays within about 0.4. It is above that in 5 of the 17 rows that have one.
-  That is more than a quarter, the line set beforehand, so another count is due, on simulated sales whose weeks hang together
+  A row on zero days has two links and goes by the larger (section 4).
+  Five is more than a quarter, the line set beforehand, so another count is due, on simulated sales whose weeks hang together
   (D-0374). **It has not been made.**
 - **How often the verdicts are right.** The count had 200 sets of each of three kinds of simulated sales: `nb`, without empty
   shelves; `zinb`, with extra zero days and empty shelves; and `edges`, with price responses outside the assumed bands. A right
@@ -293,8 +321,10 @@ separate confirmations.
 - **Coverage.** The model's 50% and 80% intervals covered 49.6% and 79.3%, where a count that falls on the end of an interval is
   shared out. That is not the share of days inside an interval: the whole-number intervals held 72.6% and 91.3% of the days,
   where a right model would hold 72.6% and 91.4%.
-- **What coverage does not show.** On these days sales were on average lower than the model predicted, and more spread out. The first
-  half fits 1.2, for groups 1, 4 and 5. For the second half 1.2 is no support.
+- **What coverage does not show.** On these days sales were on average lower than the model predicted, and more spread out. "On average
+  lower" is measured in each day's own spread: the error of each day is divided by the spread that the model expects for it, and then
+  the mean is taken. It is not a mean in units, and in group 2 the recorded mean lies above the simulated one. The first half fits
+  1.2, for groups 1, 4 and 5. For the second half 1.2 is no support.
 - **Days hang together.** The model's errors 1, 7 and 28 days apart go together (+0.118, +0.068 and +0.039).
 
 This is the same evidence seen from another side, and not a further confirmation.

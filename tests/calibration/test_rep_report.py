@@ -546,11 +546,12 @@ def test_the_ten_percent_test_of_the_corners(home, corners, row, answer):
 
 def fired_runs(home):
     """The runs of D-0534 and D-0536 and Hari's note, with the figures that T2.6e-deviation.md prints."""
-    home.runs |= {"limits": "R-20261228-130000-000012", "gain": "R-20261228-130000-000013"}
-    home.programs |= {"limits": "analysis.corner_limits", "gain": "analysis.static_gain"}
+    home.runs |= {"limits": "R-20261228-130000-000012", "gain": "R-20261228-130000-000013", "spread": "R-20261228-130000-000014"}
+    home.programs |= {"limits": "analysis.corner_limits", "gain": "analysis.static_gain", "spread": "analysis.draw_spread"}
     home.events.append({"type": "note", "actor": "hari", "seq": 77, "ts": "2026-12-29T00:00:00Z", "data": {"text": "I approve the deviation of D-0538."}})
     rows = [{"corners": 30.4, "mean_truncated_mass": 1.2}, {"corners": 8.5, "mean_truncated_mass": 31.9}]
-    return {"limits": {"code": CODE, "fit": f"results/{MAIN}", "by_limit": rows}, "gain": {"code": CODE, "fit": f"results/{MAIN}", "metrics": {"mean": 0.1, "largest": 0.49}}}
+    return {"limits": {"code": CODE, "fit": f"results/{MAIN}", "by_limit": rows}, "gain": {"code": CODE, "fit": f"results/{MAIN}", "metrics": {"mean": 0.1, "largest": 0.49}},
+            "spread": {"code": CODE, "fit": f"results/{MAIN}", "metrics": {"worlds": 36}, "dept": "FOODS_3", "within": True, "expected": 0.0912}}
 
 
 def test_the_paragraph_on_the_deviation_is_the_pages():
@@ -566,7 +567,7 @@ def test_the_four_remarks_and_the_answered_question(home):
     text, _ = home.write("--answered", "Q-043")
     part = lambda n: text.split(f"## {n}. ")[1].split(f"## {n + 1}. ")[0]
     assert "it bears on estimates that rest on their department" in part(1) and "which way the departures go" in part(4)
-    assert "The number itself is withheld (D-0497)" in part(6) and "`data` in both fits (D-0497)" in part(10)
+    assert "the number itself is withheld (D-0497)" in part(6) and "`data` in both fits (D-0497)" in part(10)
     assert all("Hari has answered it (Q-043, event 88)" in part(n) for n in (1, 11))
     with pytest.raises(ValueError, match="nothing that settles"):
         home.write("--answered", "Q-999")
@@ -585,6 +586,47 @@ def test_the_draws_table_has_no_number_of_skus_for_a_department_closed_as_a_whol
     records["check"]["departments"][1] = {"dept": "FOODS_2", "items": 4, "says": fit.TOO_FEW}
     nine = part(home.write(fit=f, **records)[0], "## 9.", "## 10.")
     assert "| Department | In the draws | `s_d` |\n" in nine and "| FOODS_2 | not shown | not shown |\n" in nine and "Drawn SKUs" not in nine
+
+
+def test_the_repairs_of_t26es_first_round(home):
+    """Expected by hand: 30 `data` SKUs in 42 worlds are 1,260 SKU-worlds, 127 corners are 10.1%, and at an expected 30.4% the
+    standard error of independent draws is sqrt(0.304 x 0.696 / 1260) = 1.3 points."""
+    f = fitted(of(30, 4, 9, 5, 2))
+    f["holdout_checks"]["residual_autocorrelation"] = dict(DAYS_APART)
+    text, _ = home.write("--deviation", "D-0538", fit=f, **(checked(f, corners=(127, 10, 30)) | fired_runs(home)))
+    part = lambda n: text.split(f"## {n}. ")[1].split(f"## {n + 1}. ")[0]
+    assert "- Added after the review: written on 29 December 2026, with the result of the check known" in part(1)
+    assert "that does not make their standard errors safe" in part(1) and "(6.1 to 6.3)" in part(1) and "probably too small too" in part(1)
+    assert "both measured in each day's own spread" in part(4) and "does not show that total units were lower" in part(4)
+    nine = part(9)
+    assert "expects 30.4% of the `data` SKU-worlds to be corners, and the written worlds have 10.1%" in nine
+    assert "1,260 SKU-worlds were independent, the standard error would be 1.3 points. They are not independent" in nine
+    assert "lies in the range that holds 95% of such figures over 36 worlds" in nine and "It does. Step 4 gives 0.091. " in nine
+    assert "each a share of that SKU's own static profit at list" in nine and nine.count("has no gain by construction") == 1
+    assert "the row on `s_i` is over all" in nine
+    assert "Added after the review: of these, 0 lie above zero" in nine
+    assert "- how many SKUs of each department are drawn\n" in part(10) and "- how many items of each department had a price that moved\n" in part(10)
+    assert "Added after the review: the number itself is withheld (D-0497)." in part(6)
+    assert "Added after the review: four more fits" in part(12)
+
+
+def test_no_one_sided_lean_stands_without_d_0580(home):
+    """D-0580: the two quoted sentences keep their words and have the lab's reading beside them; the report's own claims no direction."""
+    text = home.write(fit=reviewed())[0]
+    five, six = part(text, "## 5.", "## 6."), part(text, "### 6.1", "### 6.2")
+    for section, quoted in ((five, "in the direction of H1 and H2 if those are the trained policies."), (six, "can favour the arms that price most.")):
+        beside = section.split(quoted)[1]
+        assert "The lab's present reading of the words quoted here on which arms gain" in beside and "no net lean follows from them. D-0580 drafts" in beside
+    assert "the lean is towards H1 and H2" not in text
+
+
+def test_a_failed_check_of_the_draws_is_said_and_gives_no_figure(home):
+    f = fitted(of(30, 4, 9, 5, 2))
+    records = checked(f, corners=(127, 10, 30)) | fired_runs(home)
+    records["spread"] = {"code": CODE, "fit": f"results/{MAIN}", "metrics": {"worlds": 36}, "dept": "FOODS_3", "within": False}
+    nine = part(home.write("--deviation", "D-0538", fit=f, **records)[0], "## 9.", "## 10.")
+    assert "It does not: **the check failed.**" in nine and "Step 4 gives" not in nine
+    assert "A right draw would fail it once in 20 times." in nine and "it cannot show whether loadings as small as most of those in the table above were applied. It uses the function that also drew the worlds" in nine
 
 
 def places(x, path=()):
@@ -709,7 +751,7 @@ def test_what_is_added_after_the_read(home):
     for row in ("| dropped (the fit that counts) | 11 | 0 | 33 | 2 | 4 | 39 | -1.50 | -1.50 | -1.50 |", "| of these, with an `s_i` of 0.5 or less | - | - | 20 | not shown | not shown | 24 | - | - | - |", "| kept | 8 | 0 | 19 | 2 | 21 | 42 | 0.00 | -0.30 | -0.20 |"):
         assert row in after, row
     for sentence in (f"\n> {DEPENDS} {MOVES} We cannot say which treatment is right. {STRONGER}, and by more if the suspected days were true days without demand.\n", "Most of the 11 `data` SKUs are `data` in both fits.", "\n> " + LEANS + "\n",
-                     "Added after the read: if the arms that price most are the trained policies, the lean is towards H1 and H2. The elasticity-down levels of the transfer study are the check on it, but with the days kept the departments in the table lie beyond its outermost level, a third of the edge value."):
+                     "Added after the review: written on 29 December 2026. A simulated response that is stronger than the sales say has no known net lean: at the same book margin, a price response that is too strong makes price cuts worth more than they are and price rises worth less. Which of the two is larger is not known, so no direction follows for H1 or H2 (D-0580). The elasticity-down levels of the transfer study are the check on how much the response matters, but with the days kept the departments in the table lie beyond its outermost level, a third of the edge value."):
         assert sentence in after, sentence
     assert "Added after the read, but needed whatever the figures are: for the 39 SKUs at a band edge the difference between the two fits is carried nowhere" in part(text, "### 6.4", "### 6.5")
     assert "calibrated only" not in text and "Added after the read: " not in seven and "needed whatever" not in seven  # the trigger does not fire here
@@ -717,8 +759,8 @@ def test_what_is_added_after_the_read(home):
 
 @pytest.mark.parametrize("change,gone,stays", [
     ({"kept": (8, 27, 2, 13)}, [MOVES, PARTS], [STRONGER]), ({"beta": (-0.004, -0.6, -0.2)}, [MOVES, PARTS], [STRONGER]), ({"kept": (17, 10, 2, 21)}, [MOVES, PARTS], [STRONGER]),
-    ({"flagged": 0.13}, ["may be too small for this fit"], [MOVES]), ({"beta": (-0.004, -0.8, -0.2)}, ["beyond its outermost level", MOVES], ["towards H1 and H2. The elasticity-down levels of the transfer study are the check on it.\n"]),
-    ({"kept": (20, 5, 25, 0)}, [STRONGER, "towards H1 and H2"], []), ({"kept": (13, 33, 0, 4)}, [MOVES, "and by more if"], [STRONGER + ".\n"])], ids=["few more wrong signs", "one department still answers", "the data SKUs move", "no more days than a simulated set", "not beyond the levels", "not in both", "as many with the days kept"])
+    ({"flagged": 0.13}, ["may be too small for this fit"], [MOVES]), ({"beta": (-0.004, -0.8, -0.2)}, ["beyond its outermost level", MOVES], ["check on how much the response matters.\n"]),
+    ({"kept": (20, 5, 25, 0)}, [STRONGER, "no direction follows for H1 or H2"], []), ({"kept": (13, 33, 0, 4)}, [MOVES, "and by more if"], [STRONGER + ".\n"])], ids=["few more wrong signs", "one department still answers", "the data SKUs move", "no more days than a simulated set", "not beyond the levels", "not in both", "as many with the days kept"])
 def test_a_sentence_stands_only_where_it_is_true(home, change, gone, stays):
     text = home.write(fit=of_both_fits(**change))[0]
     assert all(s in text for s in [*stays, "We cannot say which treatment is right."]) and not any(s in text for s in gone)
