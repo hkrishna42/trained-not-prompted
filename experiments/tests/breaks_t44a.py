@@ -20,7 +20,7 @@ BREAKS = [  # old text, new text, the names of the tests that should notice (non
     (STEPS, "for s in (1, 2, 3, 6) if s > step", ""),
     (STEPS, "for s in (1, 3, 4, 5, 6) if s > step", ""),
     (f"return [step, *(s {STEPS})]", "return [0, 1, 3, 6]", ""),
-    ('given["step"] < 5 else 1', "step < 5 else 1", ""),
+    ('rounds * (2 if given["step"] < 5 else 1)', "rounds * (2 if step < 5 else 1)", ""),
     ("return 24 if step < 3 else", "return 24 if step < 4 else", ""),
     ("if step < 1 and arm.startswith", "if step < 2 and arm.startswith", ""),
     ('add("reflection", arm, 0, PRACTICE)', 'add("reflection", arm, 0, 0)', ""),
