@@ -327,18 +327,17 @@ def test_a_run_that_the_decision_names_twice_is_one_run(lab):
     assert lab.do().result["metrics"]["flat"] == 5
 
 
-@pytest.mark.parametrize("what", ["after_the_first_training", "changed", "not_there"])
-def test_the_campaigns_decision_is_the_one_on_file_before_the_first_training(lab, what):
-    early = {"before": lambda lab: lab.train(100, exit=1, files=None)} if what == "changed" else {}
-    ids = campaign(lab, **early)
-    name = lab.config["campaign_decision"]
-    if what == "after_the_first_training":
+@pytest.mark.parametrize("what, says", [("late", "after the first"), ("changed", "not the one that the ledger has"), ("not there", "not a decision in the ledger")])
+def test_the_campaigns_decision_is_the_one_on_file_before_the_first_training(lab, what, says):
+    ids = campaign(lab)
+    if what == "late":
         lab.config["campaign_decision"] = lab.decision(f"Scored with {ids['naive']} and {ids['oracle']}.")
-    elif what == "changed":
-        (lab.root / f"{name}.md").write_text("another text")
+    elif what == "changed":  # it still names both runs, so that its hash alone can show it
+        file = lab.root / f"{lab.config['campaign_decision']}.md"
+        file.write_text(file.read_text() + " And more.")
     else:
         lab.config["campaign_decision"] = "D-0099"
-    refused(lab, lab.config["campaign_decision"])
+    refused(lab, [lab.config["campaign_decision"], says])
 
 
 def test_a_decision_after_a_failed_first_training_is_late(lab):
