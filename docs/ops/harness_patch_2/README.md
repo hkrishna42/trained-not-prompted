@@ -66,9 +66,10 @@ A change of a reference arm's own freeze alone (`arm:oracle`) makes no run of a 
 - 16 new self-tests, 97 in all. 43 planted faults (one condition broken at a time, in code or policy file): each turned a test red that names the
   point. The first 41 were run before a helper in the tests was renamed and the lines on waivers came in; they were not run again after that.
 - `./h check` in a clone of the lab with the ledger up to event 5358: before and after the patch the same lines, apart from C0, which fails until Hari
-  approves the kit. In that clone C4 and C6 fail both times, because it lacks files that git does not hold, and C16, because another branch holds a longer ledger. **The real ledger has no official
-  run, so there it shows only that nothing else moved.** What happens to official runs was seen in the tests' own labs alone.
-- In the same clone git gave back all four versions of the protocol's freeze, and those of `fit` and `realism`, each in under 2 seconds.
+  approves the kit. In that clone C4 and C6 fail both times, because it lacks files that git does not hold. C4 prints its first five findings alone, so all of
+  them were listed with the patched code: twelve files missing, and the file of event 5357, which its waiver still covers and whose hash is the auditor's.
+  **The real ledger has no official run, so there it shows only that nothing else moved.** What happens to official runs was seen in the tests' own labs alone.
+- In an earlier clone (ledger up to event 5292) git gave back all four versions of the protocol's freeze, and those of `fit` and `realism`, each in under 2 seconds.
 
 ## How it could be misused, and what stands against it
 
