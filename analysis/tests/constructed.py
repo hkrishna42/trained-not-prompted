@@ -71,6 +71,7 @@ class Lab:
     def __init__(self, root, profit=profit):
         self.root, self.runs, self.ledger = Path(root), Path(root) / "runs", Path(root) / "events.jsonl"
         self.now, self.events, self.profit, self.made = dt.datetime(2027, 3, 1, 8), [], profit, 0
+        self.left_out = {}  # episode: the decision that leaves it out
         self.lines, self.moved = {}, {w: dict(PLAIN) for w in (*WORLDS, "S3-100-1")}
         self.config = {"constructed": True, "lists": {}, "decisions": [], "stale": {}, "lost_remote": [],
                        "models": {"llm-A": {"name": "model-a-1", "date": "2027-02-01", "config": CONFIG_SHA,
@@ -145,10 +146,19 @@ class Lab:
             self.event("answer", "hari", {"id": f"Q-{n:03d}", "text": "yes"})
         return f"Q-{n:03d}"
 
-    def close(self, block, excused="none", actor="integrity-auditor", listed=None, after=None, read=False):
-        """read: whether the decision in `after` says that a score or a profit of the block had been read."""
+    def leave_out(self, episode):
+        """10.4: the decision on the second failure of an episode, which leaves it missing. Its ID, for the note on the run and the closing note."""
+        self.left_out[episode] = d = self.decision(f"The cause of the second failure of {episode}, which is not played again (10.4).")
+        self.config["decisions"].append({"id": d, "stop": "10.4", "runs": [], "episode": episode, "outcome": "the episode is missing", "known": False})
+        return d
+
+    def close(self, block, excused="none",actor="integrity-auditor", listed=None, after=None, read=False):
+        """read: whether the decision in `after` says that a score or a profit of the block had been read. An episode that leave_out() left out gets its decision
+        if `excused` names none, as 10.3 asks."""
         if after:
             self.config.setdefault("corrected", {})[after] = read
+        excused = ",".join(item + (f"+{self.left_out[name]}" if (name := item.rpartition(":")[0]) in self.left_out and "+" not in item else "")
+                           for item in excused.split(","))
         listed = listed or sha(Path(self.config["lists"][str(block)][-1]).read_bytes())
         return self.note(f"CLOSED {block} | list={listed} | excused={excused}{f' | after={after}' if after else ''}\nIn words: constructed.", actor)
 
@@ -165,9 +175,10 @@ class Lab:
 
     def run(self, arm, world=WORLDS[0], seeds=SEEDS, *, campaign="tier1-v1", declared="test", family="test", tseed=None,
             fails_in=None, how="lost", ended=True, folder=True, written=True, cap=None, path=None, change=None,
-            freezes=None, imported=False, kind="official", cmd=None, config_sha=None, live=True, label=None, says=None, days=None):
+            freezes=None, imported=False, kind="official", cmd=None, config_sha=None, live=True, label=None, says=None, days=None, leaves=None, gone=()):
         """One run in the harness's format. fails_in is the place in its order of the episode that was lost. `says` changes result.json.
-        `days` gives an episode's trajectory, days by SKUs, from its record."""
+        `days` gives an episode's trajectory, days by SKUs, from its record. `leaves` puts further files into the folder, and those named in `gone` are
+        removed once the ledger has their hashes."""
         self.now += dt.timedelta(minutes=1)
         self.made += 1
         rid = f"R-{self.now:%Y%m%d-%H%M%S}-{self.made:06x}"
@@ -208,9 +219,13 @@ class Lab:
                 says(answer)
             if fails_in is None or model:
                 (d / "result.json").write_text(json.dumps(answer))
-        end = {"run_id": rid, "exit": 0 if fails_in is None else 1, "seconds": 30.0, "metrics": None, "api_calls": None,
+            if leaves:
+                leaves(d)
+        end ={"run_id": rid, "exit": 0 if fails_in is None else 1, "seconds": 30.0, "metrics": None, "api_calls": None,
                "cost_usd": None, "files": {f.relative_to(d).as_posix(): {"sha": sha(f.read_bytes()), "bytes": f.stat().st_size}
                                            for f in sorted(d.rglob("*")) if f.is_file()} if folder else {}}
+        for name in gone:
+            (d / name).unlink()
         if imported:
             return start | {"start": start, "end": end}
         if ended:

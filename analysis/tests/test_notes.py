@@ -147,7 +147,8 @@ def test_an_own_error_in_a_run_that_a_repair_made_stale_does_not_count(tmp_path)
         for k in C.PPO:
             if (k, w) == (103, W1):
                 lab.retry(lab.run("ppo", w, tseed=k, fails_in=2, freezes=new))
-                lab.retry(lab.run("ppo", w, tseed=k, fails_in=2, freezes=new), plays=f"all-but:{w}/2/{k}")
+                again = lab.run("ppo", w, tseed=k, fails_in=2, freezes=new)
+                lab.retry(again, plays=f"all-but:{w}/2/{k}", decision=lab.leave_out(f"ppo/{w}/2/{k}"))
                 lab.run("ppo", w, (0, 1, 3), tseed=k, freezes=new)
             else:
                 lab.run("ppo", w, tseed=k, freezes=new)

@@ -23,7 +23,8 @@ from analysis import confirm as A
 
 ADDED = {"pairs_with_a_seed_missing_otherwise", *(f"pairs_{k}" for k in range(100, 110))}  # 7.1 and 7.2: the counts beside the figures
 NEW_TABLES = {"further_tests", "closing_notes", "closing_notes_without_outcome"}  # they have to be empty here
-REWORDED ={"its episodes failed twice": "its episodes twice lost days to technical failures"}  # 13.2 of v1.11.0
+BESIDE = [A.WORDS.get(name) for name in ("smaller", "of H4")]  # 5.4's two sentences, which the older code does not have
+REWORDED = {"its episodes failed twice": "its episodes twice lost days to technical failures"}  # 13.2 of v1.11.0
 FAMILIES = ("H2", "H1", "H3", "H4", "H5")
 
 
@@ -104,9 +105,11 @@ def same(old, new, at=""):
             found, n = same(old[k], new[k], f"{at}/{k}")
             out, count = out + found, count + n
         return out, count
-    if isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
-        parts = [same(a, b, f"{at}/{i}") for i, (a, b) in enumerate(zip(old, new, strict=True))]
-        return [x for found, _ in parts for x in found], sum(n for _, n in parts)
+    if isinstance(old, list) and isinstance(new, list):
+        kept = [x for x in new if (x.get("text") if isinstance(x, dict) else x) not in BESIDE]
+        if len(old) == len(kept):
+            parts = [same(a, b, f"{at}/{i}") for i, (a, b) in enumerate(zip(old, kept, strict=True))]
+            return [x for found, _ in parts for x in found], len(new) - len(kept) + sum(n for _, n in parts)
     if isinstance(old, str):
         for a, b in REWORDED.items():
             old = old.replace(a, b)

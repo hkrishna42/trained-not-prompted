@@ -709,10 +709,10 @@ class Study:
         return noted(self, abstract) + ([WORDS["unstable"].format(other=self.says(MAIN, self.second))] if unstable else []) + depends(self.changes, abstract)
 
     def equivalence(self):
-        """7.6's sentence on practical equivalence or, if an arm's own errors take it back, 7.1's in its place."""
+        """7.6's sentence on practical equivalence with 5.4's beside it or, if an arm's own errors take it back, 7.1's in its place."""
         m, other = self.main, self.name(self.data.b)
         if m.equivalent:
-            return [WORDS["equivalent"].format(arm=other, delta=DELTA)]
+            return [WORDS["equivalent"].format(arm=other, delta=DELTA), WORDS["smaller"]]
         if not (m.below and m.below.first and m.above.first):
             return []
         lost, out = m.above.lost | m.below.lost, []
@@ -1282,6 +1282,8 @@ def first_zero(points, x):
 GAP = "the gap between a naive rule and a reference planner that knows the true demand and cost parameters"
 STORE = "on held-out store-windows of a simulated grocery store"
 BOTH_GAPS = "against each level's own reference gap and against the gap without shift"
+LARGER = "A larger gap between the naive rule and the reference planner makes every difference in score smaller"
+NEITHER = "Neither a stronger reference planner nor a weaker naive rule is conservative everywhere."
 WORDS = {
     # 13.2, H2
     "H2 holds": "Under equal, logged tuning budgets, these trained policies closed more of " + GAP + " than both a tuned base-stock "
@@ -1297,6 +1299,9 @@ WORDS = {
     "too few": "With {pairs} left, this test could not have rejected, whatever the differences were.",
     "equivalent": "The difference from {arm} was established to be smaller than {delta}, the smallest difference of interest, in either "
                   "direction.",
+    # 5.4 gives what these two say and where they stand, and no words: these are learning_curves.py's where they fit
+    "smaller": LARGER + f", and so makes it easier to establish that a difference is smaller than {DELTA}. " + NEITHER,
+    "of H4": LARGER + f". That makes it harder for the lead without shift to reach {DELTA}, and easier for the lead at the outermost level to fall below it. " + NEITHER,
     # 13.2, H1
     "H1 holds": "These policies also closed more of the gap than each prompted language model tested ({models}).",
     "H1 behind": "{model} ({date}) closed more of the gap than these policies ({figures}).",
@@ -1477,7 +1482,13 @@ def summary(curves, held, cut=None, abstract=False):
         out = [s[:s.index(" By category")] for s in out]
     if cut:
         out.append(WORDS["not run"].format(cut=", ".join(f"{name} ({cut[k]})" for k, name in zip(cut, shifts(cut), strict=True))))
-    return [secondary(s, curves[0].data.b) for s in out]
+    return [secondary(s, curves[0].data.b) for s in out] + ([WORDS["of H4"]] if curves[0].data.b == "heuristic" else [])
+
+
+def once(texts, before=()):
+    """5.4's sentence beside practical equivalence stands once in a text, after the first that it is about. before: what the text has already."""
+    said = [*before, *texts]
+    return [s for i, s in enumerate(texts, len(before)) if s != WORDS["smaller"] or s not in said[:i]]
 
 
 def figures_of_7_8(log, families, sens):
@@ -1538,7 +1549,7 @@ def h2_sentences(heuristic, pto, sens, markdowns=True, abstract=False):
                 power = f"the value recorded in {r}" if isinstance(r, str) else f"{r['power']:.3f}, both worked out on development worlds"
                 size = [WORDS["sensitivity"].format(arm=NAMES[arm], delta=DELTA, mde=detectable(r, s), power=power)]
         out += [*size, *s.taken_back(), *s.flags(abstract)]
-    return out + could_not_check([i for s, _ in arms.values() for i in s.unchecked()], among=2)
+    return once(out) + could_not_check([i for s, _ in arms.values() for i in s.unchecked()], among=2)
 
 
 def h1_sentences(studies, models, sens, why, gap_named, abstract=False):
@@ -1571,7 +1582,7 @@ def h1_sentences(studies, models, sens, why, gap_named, abstract=False):
         i = next((i for i, s in enumerate(out) if "more of the gap" in s), None)
         if i is not None:
             out[i] = out[i].replace("more of the gap", "more of " + GAP, 1)
-    return out
+    return once(out)
 
 
 def unclear(study, sens, model):
@@ -1996,7 +2007,8 @@ def results(c, families, sens=None):
         found = {m: study(f"C1 {m}", "ppo", m, base_pairs(c, 3, (m,)), ALPHA["H1"]) for m in config["h1"]}
         why = {m: reasons(s.data, causes(c, m, s.data.pairs), told(config)) for m, s in found.items() if not s.main.n}
         first = res.sentences[0]["text"] if res.sentences else ""
-        say("H1", *(h1_sentences(found, models, sens, why, GAP in first, abstract) for abstract in (False, True)))
+        so_far = [x["text"] for x in res.sentences if x["where"] == "abstract"]  # the abstract is one text
+        say("H1", h1_sentences(found, models, sens, why, GAP in first), once(h1_sentences(found, models, sens, why, GAP in first, True), so_far))
         res.verdicts["H1"] = verdict(found.values())
         if "H2" in families:
             res.title = title(c21, c22, found)

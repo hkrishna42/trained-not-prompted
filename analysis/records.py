@@ -24,6 +24,7 @@ The configuration is one JSON object:
                  what covers a missing episode is in 7.1's own list
   stale          {run: the decision of 10.6}, read in the mode sensitivity too
   standing       {old run of episodes that a decision of 10.6 makes stale: the decision by which it stays an attempt (7.1)}
+  set_aside      {official run whose file is gone or changed, or that is under a waiver of the harness: the decision by which 10.4 sets it aside}
   lost_remote    [{run_id, arm, campaign, worlds, cmd, decision}], remote runs that left no manifest
   cost_decision  T4.3's decision, which stands before the lists of tier1-v1; null only while `release` is given
   release        the decision by which Hari released tier1-v1 before T4.3's, if he did (10.1)
@@ -63,8 +64,11 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
 from itertools import pairwise, product
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
+
+from experiments import evaluate
 
 ROOT = Path(__file__).resolve().parents[1]
 PPO_SEEDS = tuple(range(100, 110))  # protocol 4.3
@@ -72,8 +76,7 @@ TRAIN_SEED = "--train-seed"  # the runner's argument for the training seed (T3.5
 FREE = ("--world", "--seeds", "--cap-usd")  # what stop 9 compares by itself and not word for word
 LOADS = {"test": {"test"}, "shift": {"shift", "variant"}}  # env_spec 14.7; any other declaration loads OPEN
 OPEN = {"train", "dev", "small"}
-NOTES = {"RETRY 10.4": ("machine-lost", "out-of-memory", "disk", "provider-outage", "served-mismatch"),
-         "REPLAY 10.5": ("budget-stop",), "REPLAY 9.4": ("programming-error",)}  # the causes that each kind can have
+NOTES = {kind: causes for kind, (_, causes) in evaluate.KINDS.items()}  # the causes that each kind can have, as the runner has them (7.1)
 OWN, REMOVED = "programming-error", "file-removed"  # the two causes in 10.3's closing note that 7.1 has a condition for
 CAUSES = {c for causes in NOTES.values() for c in causes} | {"not-run", "other", REMOVED}  # of a closing note (W6)
 COUNTS, UNUSED, MISSING = "the record counts", "the record is not used", "the episode is missing"  # W3, C3
@@ -179,6 +182,8 @@ class Run:
     result: dict | None = None
     sealed: bool = False           # it is on a test or shift world
     stale: str | None = None       # the decision of 10.6
+    aside: str | None = None       # the decision by which 10.4 sets it aside
+    waived: str | None = None      # the reason of a waiver of the harness
     tried: list = field(default_factory=list)     # the keys it was an attempt at
     note: object = None            # the note that counts for it
 
@@ -316,16 +321,31 @@ def read_runs(log, folder, constructed):
         if (run.folder / "result.json").is_file():
             run.result = evidence([json.loads((run.folder / "result.json").read_text())], run.folder / "result.json", constructed)[0]
         run.sealed = on_sealed(run, log)
-        everything = run.lost or not run.played and (run.end is None or not run.folder.is_dir())
+        everything = run.lost or not run.played and (run.end is None or not run.folder.is_dir() or shows_a_day(run))
         run.tried = run.keys if everything else list(run.records)
         if not everything and not run.ok and run.played:
             run.tried += [k for k in run.keys if k not in run.records][:1]
     log.runs = dict(sorted(log.runs.items(), key=lambda x: x[1].order))
+    for name, d in log.config.get("set_aside", {}).items():
+        if name not in log.runs:
+            raise Refused(f"the configuration sets aside {name}, which is no official run in the ledger")
+        log.decision(d)
+        log.runs[name].aside = d
+    for e in log.of("waive"):
+        if e["data"]["finding"] in log.runs:
+            log.runs[e["data"]["finding"]].waived = e["data"]["reason"]
     for run in log.runs.values():
         if run.lost and any(not r.follows(log.decision(run.lost)) for r in log.runs.values()
                             if r.order > run.order and r.arm == run.arm and set(r.keys) & set(run.keys)):
             raise Refused(f"{run.lost} names the lost run {run.id}, but was filed after a new run of its episodes (7.1)")
     afresh(log)
+
+
+def shows_a_day(run):
+    """Whether a run that ended without an episodes.jsonl played a day all the same: the ledger has such a file of it, a call log or a file of the days, or its own
+    files show one, as the runner reads them (D-0539, D-0544, D-0545)."""
+    files = {"episodes.jsonl", evaluate.LOG, *(evaluate.days_name(*k[1:3]) for k in run.keys)}
+    return not files.isdisjoint(run.end["files"]) or any(evaluate.Past.shows(SimpleNamespace(results=run.folder.parent), run, f) for f in files)
 
 
 def on_sealed(run, log):
@@ -394,35 +414,42 @@ class Note:
     shown: str
     files: dict                    # the hashes it gives; empty if it says ledger or lost
     broke: tuple | None = None
+    decision: str | None = None    # on the cause, from an episode's second failure on (10.4)
+    lost: int | None = None        # the first day that counts as lost, 0 for files=lost, or None
     serves: str | None = None      # the run it counts for
     why_not: str | None = None     # why it counts for none
 
 
 def read_note(event, log):
-    """A note in 7.1's form, or None. Only its first line is read."""
-    kind, *parts = event["data"]["text"].split("\n")[0].split(" | ")
-    extra = {"REPLAY 10.5": ["answer"], "REPLAY 9.4": ["broke"]}.get(kind, [])
-    got = dict(p.split("=", 1) for p in parts if "=" in p)
-    run = log.runs.get(got.get("failed"))
-    if kind not in NOTES or [p.split("=")[0] for p in parts] != ["arm", "failed", "plays", "cause", "shown", "files", *extra]:
+    """A note in 7.1's form as the runner reads it, on a run of its arm, or None."""
+    n = evaluate.read_note(event)
+    run = n and log.runs.get(n.failed)
+    if not run or n.arm != run.arm:
         return None
-    if not run or got["arm"] != run.arm or got["cause"] not in NOTES[kind] or event["actor"] != "run-operator":
+    left_out = [parse_episode(x, run.arm) for x in n.but]
+    broke = parse_episode(n.names, run.arm) if n.field == "broke" else None
+    told = [e for e in log.of(n.field) if e["data"]["id"] == n.names and e["seq"] < event["seq"]] if n.field in ("answer", "decision") else []
+    if n.field == "answer":
+        told = [e for e in told if e["actor"] == "hari" or "signed" in e["data"]]
+    if not set(left_out) <= set(run.keys) or n.field in ("answer", "decision") and not told:
         return None
-    if not re.fullmatch(r"exit:-?\d+|infrastructure_failure|log", got["shown"]):
+    if n.field == "broke" and (broke not in run.tried or broke in run.records):
         return None
-    left_out = [] if got["plays"] == "all" else [parse_episode(x, run.arm) for x in got["plays"].removeprefix("all-but:").split(",")]
-    hashes = [x.removeprefix("sha256:").rsplit(":", 1) for x in got["files"].split(",")] if got["files"] not in ("ledger", "lost") else []
-    broke = parse_episode(got["broke"], run.arm) if extra == ["broke"] else None
-    answered = extra != ["answer"] or any(e["data"]["id"] == got["answer"] and e["seq"] < event["seq"] for e in log.of("answer", "hari"))
-    if not set(left_out) <= set(run.keys) or any(len(x) != 2 for x in hashes) or not answered:
-        return None
-    if extra == ["broke"] and (broke not in run.tried or broke in run.records):
-        return None
-    return Note(event, kind, run.id, [k for k in run.keys if k not in left_out], got["cause"], got["shown"], dict(hashes), broke)
+    return Note(event, n.kind, run.id, [k for k in run.keys if k not in left_out], n.cause, re.search(r"shown=(\S+)", event["data"]["text"])[1], n.hashes, broke,
+                n.names if n.field == "decision" else None, n.lost)
 
 
 def serve(notes, log, holders):
-    """W3: which later run each note counts for. holders: for each key, the arm's runs that hold it and were attempts."""
+    """W3: which later run each note counts for. holders: for each key, the arm's runs that hold it and were attempts. A note with files=lost that serves none is
+    a statement on its run (D-0542, D-0544)."""
+    replays = {n.failed for n in notes if n.kind != "RETRY 10.4"}  # what failed there is no failure under 10.4
+
+    def fell(run):
+        return {k for k in run.tried if k not in run.records}
+
+    def again(run):
+        """Whether an episode at which the run failed had failed before."""
+        return any(r.order < run.order and not r.ok and r.id not in replays and k in fell(r) for k in fell(run) for r in holders[k])
     for n in notes:
         cited = log.runs[n.failed]
         run = next((r for r in log.runs.values() if r.arm == cited.arm and r.follows(n.event) and r.tried
@@ -435,8 +462,14 @@ def serve(notes, log, holders):
             n.why_not = "the run it cites had not failed when it was filed"
         elif any([r for r in holders[k] if r.order < run.order][-1:] != [cited] for k in run.keys):
             n.why_not = "the run it cites is not the latest earlier run of one of its episodes"
+        elif n.kind == "RETRY 10.4" and not n.decision and again(cited):
+            n.why_not = "it cites the second failure of an episode, or a later one, and names no decision (10.4)"
         else:
-            n.serves, run.note = run.id, run.note or n
+            if run.note:
+                run.note.serves, run.note.why_not = None, "a later note on the same run counts"
+            n.serves, run.note = run.id, n
+        if n.lost is not None and n.why_not and n.why_not.startswith(("no later run", "the run it cites is not the latest")):
+            n.why_not = "a statement that files of the run are lost, which serves no retry"
 
 
 @dataclass
@@ -513,7 +546,7 @@ def at_closing(log, blocks, chosen):
         note, closing = read_note(event, log), event["actor"] == "integrity-auditor" and read_closing(event, blocks)
         return log.runs[note.failed].home if note else closing[0] if closing else None
     first = {b: next(e for e in log.events if e["seq"] == seq) for b, seq in ends.items()}
-    runs = {name: replace(r, note=None, stale=None if r.stale and late(log.decision(r.stale), r.home) else r.stale)
+    runs = {name: replace(r, note=None, **{by: None if (d := getattr(r, by)) and late(log.decision(d), r.home) else d for by in ("stale", "aside")})
             for name, r in log.runs.items() if r.home not in first or not r.follows(first[r.home])}
     told = [d for d in log.config["decisions"] if not late(log.decision(d["id"]), log.listed.get(parse_episode(d["episode"]), (None,))[0])]
     return replace(log, events=[e for e in log.events if e["type"] != "note" or not late(e, of(e))], runs=runs, config=log.config | {"decisions": told}, first=True)
@@ -648,7 +681,7 @@ def check(log, blocks):
                       "blocks": homes | ({None} & of_runs)})  # a run of no block is always read (2874, 12)
 
     for k, tried in tries.items():
-        of_key(k, tried, log, closings, stop, c)
+        of_key(k, tried, log, closings, stop, c, on_run)
     for n in c.notes:
         if n.kind == "REPLAY 10.5" and not log.runs[n.failed].budget_stop:
             stop(2, n.keys[0], "the run cited under 10.5 shows no budget stop", [log.runs[n.failed]])
@@ -672,17 +705,33 @@ def check(log, blocks):
 
 
 def completed(attempt):
-    """A finished record of a run that the harness records as ok (10.4)."""
-    return attempt["record"] is not None and attempt["run"].ok
+    """A finished record of a run that the harness records as ok, and that is neither set aside nor under a waiver (10.4)."""
+    return attempt["record"] is not None and attempt["run"].ok and not attempt["run"].aside and attempt["run"].waived is None
 
 
-def of_key(k, tried, log, closings, stop, c):
-    """Stops 1, 3, 8 and 11, for the attempts at one key."""
-    done = False
+def draws_anew(k, run, on_run):
+    """10.4: whether this failure of the run at an episode counts, by the last note that cites it, or None if none does: a served-model mismatch, or the days of an
+    arm that calls a model or of policy-as-code that are lost. An own error is the arm's result, and counts too."""
+    if not on_run[run.id]:
+        return None
+    n = on_run[run.id][-1]
+    return n.cause == "served-mismatch" or n.broke == k or one_episode(run.arm) and n.lost is not None
+
+
+def of_key(k, tried, log, closings, stop, c, on_run):
+    """Stops 1, 3, 8 and 11, for the attempts at one key. A run that is set aside is out of the count: the first run after the decision takes its place without a
+    note, and has to agree with what of it is still on file (10.4)."""
+    done, aside = False, [t for t in tried if t["run"].aside]
+    tried = [t for t in tried if not t["run"].aside]
+    for t in tried:
+        if t["run"].waived is not None:
+            stop("waiver", k, "a run under a waiver of the harness does not count, and no decision of 10.4 names it", [t["run"]])
     for i, t in enumerate(tried):
         run = t["run"]
         if done:
             t["refused"] = "the key already had a completed episode"
+        elif early := next((a["run"] for a in aside if a["run"].order < run.order and not run.follows(log.decision(a["run"].aside))), None):
+            t["refused"] = f"it started before the decision that sets {early.id} aside"
         elif i and not (run.note and k != run.note.broke):
             t["refused"] = "an attempt after the first without a note that counts"
         if t["refused"]:
@@ -690,12 +739,15 @@ def of_key(k, tried, log, closings, stop, c):
         done = done or completed(t)
         shut = [x.event for x in closings[log.listed[k][0]] if run.follows(x.event)] if k in log.listed else []
         again = [log.decision(s.stale) for s in c.stale if k in s.tried and s.order < run.order]
+        again += [log.decision(a["run"].aside) for a in aside if a["run"].order < run.order]
         if shut and not any(shut[-1]["seq"] < d["seq"] and run.follows(d) for d in again):
             stop(11, k, "an attempt after the block's closing note", [run])
     single = one_episode(k[0])
-    count = sum(not t["run"].budget_stop for t in tried) if single else sum(t["record"] is None for t in tried)
-    if count > 2:
-        stop(3, k, f"{count} attempts that {'did not end in a budget stop' if single else 'did not finish'}", [t["run"] for t in tried])
+    # a budget stop is left out unless its days are lost, a failure if its note shows one that 10.4 does not count, and an arm whose answers repeat has none that does
+    counted = [t for t in tried if (single if t["record"] else draws_anew(k, t["run"], on_run) if on_run[t["run"].id] else single and not t["run"].budget_stop)]
+    if len(counted) > 2:
+        stop(3, k, f"{len(counted)} attempts that {'did not end in a budget stop' if single else 'did not finish'}, those apart that 10.4 does not count",
+             [t["run"] for t in tried])
     finished = [t for t in tried if t["record"]]
     for t in finished[1:] if not single else []:
         what, limit = differences(finished[0]["run"], t["run"], k)
@@ -703,6 +755,10 @@ def of_key(k, tried, log, closings, stop, c):
             stop(8, k, what, [finished[0]["run"], t["run"]])
         elif limit:
             c.time_limit.append({"episode": show(k), "skus": limit, "runs": [finished[0]["run"].id, t["run"].id]})
+    for a in aside:
+        for t in finished if results_on_file(c, [a]) else []:
+            if a["run"].order < t["run"].order and (what := differences(a["run"], t["run"], k, replaced=True)[0]):
+                stop(8, k, what, [a["run"], t["run"]])
 
 
 def of_runs(live, log, counting, on_run, stop, found, c):
@@ -711,7 +767,7 @@ def of_runs(live, log, counting, on_run, stop, found, c):
     trees = {}
     for run in used:
         trees.setdefault(run.arm, run.start["freezes"].get(f"arm:{run.arm}"))
-    for run in live:
+    for run in (r for r in live if not r.aside):  # the decision that sets a run aside resolves the stops that name it, and none of its records counts (10.4)
         def fault(number, what, run=run):
             for k in run.tried or run.keys or [(run.arm, "-", 0, None)]:
                 stop(number, k, what, [run])
@@ -802,7 +858,7 @@ def files_differ(run, notes):
     if run.end:
         filed = {name: x["sha"] for name, x in run.end["files"].items()}
     elif notes:
-        filed = notes[0].files
+        filed = notes[-1].files  # the last one that cites it (10.4)
     else:
         return None  # nothing on record to compare with: the run is lost, and no note cites it
     here = {name: f for name, f in here.items() if name in filed or name in ("episodes.jsonl", "by_sku.jsonl", "result.json")}
@@ -818,11 +874,22 @@ def results_on_file(c, tried):
     return [t["record"] for t in tried if t["record"] and filed(t["run"]) == sha(t["run"].folder / "episodes.jsonl")]
 
 
-def differences(first, later, k):
-    """Stop 8: (what differs between two finished records of one episode, or None; the SKUs that 10.4 excepts and that differ)."""
+def not_counted(run):
+    """Why no record of a run counts, whatever its files hold: 10.4 sets it aside, or it is under a waiver; or ""."""
+    return "; ".join(filter(None, (run.aside and f"set aside by {run.aside} (10.4)", run.waived is not None and f"under a waiver of the harness: {run.waived}")))
+
+
+def differences(first, later, k, replaced=False):
+    """Stop 8: (what differs between two finished records of one episode, or None; the SKUs that 10.4 excepts and that differ). replaced: the first is of a run
+    that is set aside, so only what of it is still on file with its hash is compared, `cost_usd` apart (10.4)."""
     reports = [(run.skus.get(k) or {}).get("reference_report") or {} for run in (first, later)] if k[0] == "hindsight" else []
     limit = sorted({i for r in reports for i, x in enumerate(r.get("skus") or []) if x["status"] == 1})
     a, b = compared(first, k, limit), compared(later, k, limit)
+    if replaced:
+        whole = {"episodes.jsonl": "episodes.jsonl", "by_sku.jsonl": "by_sku.jsonl", "trajectory": f"trajectories/{k[1]}__seed{k[2]}.npz"}
+        there = {kind for kind, name in whole.items() if (f := first.folder / name).is_file() and first.end["files"].get(name, {}).get("sha") == sha(f)}
+        a = {n: v for n, v in a.items() if n.split(" ")[0] in there and n != "episodes.jsonl cost_usd"}
+        b = {n: v for n, v in b.items() if n in a}
     grades = {n: near(a.get(n), b.get(n)) for n in {**a, **b}}
     moved = [i for i in limit if near(of_sku(first, k, i), of_sku(later, k, i)) != "same"]
     bad = [n for n, grade in grades.items() if grade != "same"]
@@ -885,17 +952,19 @@ def declined(log, b, closing):
 
 
 def without_record(k, b, tried, closings, on_run, log, stop, found, c, read):
-    """Stop 4, and why a missing episode is missing. Two failures cover it, or one programming error, a budget stop after which Hari
+    """Stop 4, and why a missing episode is missing. Two failures that 10.4 counts cover it (whether the last one does is read from the decision that the closing
+    note names, if no note cites its run), or one programming error, a budget stop after which Hari
     declined to raise the cap, a decision to leave out the retry of a failed attempt (10.4), or a decision that another stop's
     episode is missing. A failed attempt whose retry met the cap needs Hari's note and 10.4's decision (10.5). No decision covers an
     episode that was never tried (F2)."""
     last = tried[-1]["run"] if tried else None
-    note = next((n for n in on_run[last.id]), None) if last else None
+    note = next(reversed(on_run[last.id]), None) if last else None
     own = any(n.broke == k for t in tried for n in on_run[t["run"].id])  # 10.3: it stays the cause, whatever came after it
     known = OWN if own else "not-run" if not last else "budget-stop" if last.budget_stop and k not in last.records else note and (
         note.cause if note.broke in (None, k) else None)
     said = closings[-1].said.get(k, (None, None)) if closings else (None, None)
-    failed = [t for t in tried if t["record"] is None and not t["run"].budget_stop and not t["refused"]]
+    aside = [t for t in tried if t["run"].aside]
+    failed = [t for t in tried if (t["record"] is None or t["run"].aside) and not t["run"].budget_stop and not t["refused"]]
     broke = own or said[0] == OWN and bool(failed)
     ruled = [x["decision"] for x in found if x["episodes"] == [show(k)] and x["decision"] and x["outcome"] == MISSING]
     left_out = [d["id"] for d in log.config["decisions"] if d["stop"] == "10.4" and d["episode"] == show(k) and failed]
@@ -903,13 +972,15 @@ def without_record(k, b, tried, closings, on_run, log, stop, found, c, read):
         covered = said[0] == known and declined(log, b, closings[-1].event) and (left_out or not failed)
     else:
         covered = left_out
-    if not (len(failed) >= 2 or broke or ruled or covered):
+    shown = [draws_anew(k, t["run"], on_run) for t in tried if t["record"] is None and not t["refused"] and not t["run"].aside]
+    twice = sum(bool(one_episode(k[0]) and said[1] if x is None and i == len(shown) - 1 else x) for i, x in enumerate(shown)) >= 2
+    if not (twice or broke or ruled or covered):
         stop(4, k, "it has no completed record that counts", [t["run"] for t in tried], b)
     ruled += left_out
     if read:
         c.missing[k] = (said[0] or known or None, ruled[0] if ruled else None)
-        if said[0] == REMOVED:  # 7.1: any result of the episode that is on file counts for its arm's lowest and highest NS
-            c.on_file[k] = results_on_file(c, tried)
+        if said[0] == REMOVED or aside:  # 7.1, 10.4: a result of the episode that is on file is tried too; if nobody removed a file, only one of a run set aside
+            c.on_file[k] = results_on_file(c, tried if said[0] == REMOVED else aside)
         if known and said[0] and said[0] != known and (said[0] != REMOVED or own) or said[0] == "not-run" and tried:
             c.closed[b] = f"the closing note gives {show(k)} the cause {said[0]}, and the runs show {known or 'an attempt'}"
 
@@ -942,7 +1013,7 @@ def apply(found, log, counting):
         if d["outcome"] == COUNTS and d["stop"] in (1, 4) or d["outcome"] != MISSING and d["stop"] == "10.4":
             raise Refused(f"{d['id']} lets a record count that 7.1 forbids: {d['episode']}")
         for x in found:
-            if d["stop"] in (4, "10.4") or x["stop"] != d["stop"] or x["episodes"] != [d["episode"]] or d["runs"] and not set(d["runs"]) & set(x["runs"]) or x["decision"]:
+            if d["stop"] in (4, "10.4", "waiver") or x["stop"] != d["stop"] or x["episodes"] != [d["episode"]] or d["runs"] and not set(d["runs"]) & set(x["runs"]) or x["decision"]:
                 continue
             x["decision"], x["outcome"] = d["id"], d["outcome"]
             for k, t in counting.items():
@@ -1120,6 +1191,8 @@ def other_runs(c, used, inputs):
                 [second(trained[run.id])] if run.id in trained else []), *(["its command sets a HARNESS_ variable"] if run.sets_variable else [])])
         if run.id in c.log.config["stale"]:
             return f"stale by {c.log.config['stale'][run.id]}"
+        if words := not_counted(run):
+            return words
         if not run.ok:
             return "it did not end ok"
         return "its records are for a result that this run does not compute" if run.id in counted else (
@@ -1169,6 +1242,8 @@ def report(c, counts=None):
                   for n in c.notes],
         "declared_family_deviations": c.deviations, "hindsight_time_limit": c.time_limit, "started_out_of_order": c.out_of_order,
         "stale": [{"run": r.id, "arm": r.arm, "decision": r.stale} for r in c.stale],
+        "set_aside": [{"run": r.id, "arm": r.arm, "decision": r.aside} for r in log.runs.values() if r.aside],
+        "waived": [{"run": r.id, "arm": r.arm, "reason": r.waived, "set_aside": r.aside} for r in log.runs.values() if r.waived is not None],
         "playing_differs": playing_differs(r for r in log.runs.values() if r.sealed),
         "rows": [{"campaign": k[0], "arm": k[1], "regime": k[2], "listed": n, "records": have[k], "protocol": counts.get(k),
                   "differs": have[k] != counts[k] if k in counts else None} for k, n in sorted(listed.items())],

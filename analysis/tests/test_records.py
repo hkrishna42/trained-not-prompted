@@ -142,10 +142,11 @@ def test_a_run_lost_twice_in_different_episodes(tmp_path):
 def test_an_episode_that_failed_twice_is_missing_and_the_others_are_played(tmp_path):
     def play(lab):
         lab.retry(lab.run("heuristic", fails_in=1))
-        lab.retry(lab.run("heuristic", fails_in=1), plays=f"all-but:{W1}/1/-")
+        lab.retry(lab.run("heuristic", fails_in=1), plays=f"all-but:{W1}/1/-", decision=lab.leave_out(ep(1)))
         lab.run("heuristic", seeds=(0, 2, 3))
-    c = check(C.base(tmp_path, swap={FIRST: play}, excused={1: f"{ep(1)}:machine-lost"}))
-    assert stops(c) == set() and c.missing == {key(1): ("machine-lost", None)} and c.closed[1] is None
+    lab = C.base(tmp_path, swap={FIRST: play}, excused={1: f"{ep(1)}:machine-lost"})
+    c = check(lab)
+    assert stops(c) == set() and c.missing == {key(1): ("machine-lost", lab.left_out[ep(1)])} and c.closed[1] is None
 
 
 def test_a_copy_of_a_world_file_and_another_order_are_stop_9(tmp_path):
@@ -221,13 +222,14 @@ OUTAGE, BUDGET = ("outage", "RETRY 10.4", "provider-outage"), ("budget", "REPLAY
 
 
 @pytest.mark.parametrize("fails, expected", [
-    ([OUTAGE], set()), ([BUDGET], set()), ([OUTAGE, OUTAGE], {3}), ([BUDGET, OUTAGE], set()),
+    ([OUTAGE], set()), ([BUDGET], set()), ([OUTAGE, OUTAGE], set()), ([BUDGET, OUTAGE], set()),
     ([("outage", "REPLAY 10.5", "budget-stop")], {2})])
 def test_retries_and_replays_of_one_episode(tmp_path, fails, expected):
+    """Which failures count is in test_attempts.py: an outage whose files are kept does not (10.4 of v1.11.0)."""
     def play(lab):
-        for how, kind, cause in fails:
+        for i, (how, kind, cause) in enumerate(fails):
             run = llm(lab, fails_in=0, how=how)
-            lab.retry(run, kind, cause=cause, **({"answer": lab.ask()} if kind == "REPLAY 10.5" else {}))
+            lab.retry(run, kind, cause=cause, **({"answer": lab.ask()} if kind == "REPLAY 10.5" else {"decision": lab.decision("Its cause.")} if i else {}))
         llm(lab)
     assert stops(check(C.base(tmp_path, swap={LLM: play}))) == expected
 
