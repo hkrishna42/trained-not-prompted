@@ -45,7 +45,7 @@ def capacity_groups(rows):
     worlds, since position i is the same item in every train world (protocol 3.4, D-0585); items_at_least keeps its
     name. The total prints if it has SMALLEST items and what is left after the open classes has SMALLEST or none. The
     figures are D-0587's rounded ones: shares in per cent, lost_share with one decimal, share_bound whole and in words
-    below 1, and no share_bound in the total while any class is closed."""
+    below 1, and no share_bound in the total while any class is closed. No count of cases or days is given (D-0601)."""
     short = [r for r in rows if r["cover_days"] < SHORT_COVER]
 
     def items(group):
@@ -54,7 +54,7 @@ def capacity_groups(rows):
     def figures(group):
         total = {k: sum(r[k] for r in group) for k in ("days", "bound_days", "lost", "demand")}
         bound = 100 * total["bound_days"] / total["days"]
-        return {"items_at_least": items(group), "sku_days": total["days"],
+        return {"items_at_least": items(group),
                 "share_bound": "less than 1" if bound < 1 else round(bound), "lost_units": total["lost"],
                 "lost_share": round(100 * total["lost"] / total["demand"], 1) if total["demand"] else None}
 

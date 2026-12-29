@@ -88,7 +88,7 @@ def rows(cls, skus, world="w1", seed=0, cover=5.0, bound=3, lost=2):
 
 def test_capacity_counts_only_the_covers_under_ten_days():
     got = capacity_groups(rows("short", range(5)) + rows("short", range(5, 10), cover=10.0, bound=10, lost=20))
-    assert got["short"] == {"items_at_least": 5, "sku_days": 50, "share_bound": 30, "lost_units": 10, "lost_share": 10.0}
+    assert got["short"] == {"items_at_least": 5, "share_bound": 30, "lost_units": 10, "lost_share": 10.0}
 
 
 def test_a_group_under_five_items_keeps_its_name_and_number_and_no_value():
@@ -185,7 +185,7 @@ def test_the_total_stands_if_what_is_left_of_it_is_five_items_or_none(closed, to
     """D-0585. The open class is medium, items 0 to 4; the rest are in two classes of fewer than five."""
     got = capacity_groups(rows("medium", range(5)) + rows("short", closed[:3], world="w2")
                           + rows("non_perishable", closed[3:], world="w3"))
-    assert got["all"]["items_at_least"] == 5 + len(closed) and ("sku_days" in got["all"]) is total_opens
+    assert got["all"]["items_at_least"] == 5 + len(closed) and ("lost_units" in got["all"]) is total_opens
     assert ("share_bound" in got["all"]) is (not closed)  # D-0587: none while any class is closed
 
 
@@ -228,9 +228,9 @@ def test_beside_a_closed_class_the_total_has_no_share_bound():
     """D-0587, by hand: ten rows of 10 days, 3 of them bound, 2 units lost of 20. Medium is open; short, three items, and
     non_perishable, two, are closed, and five items are left after medium."""
     got = capacity_groups(rows("medium", range(5)) + rows("short", (5, 6, 7)) + rows("non_perishable", (8, 9)))
-    assert got == {"medium": {"items_at_least": 5, "sku_days": 50, "share_bound": 30, "lost_units": 10, "lost_share": 10.0},
+    assert got == {"medium": {"items_at_least": 5, "share_bound": 30, "lost_units": 10, "lost_share": 10.0},
                    "short": {"items_at_least": 3}, "non_perishable": {"items_at_least": 2},
-                   "all": {"items_at_least": 10, "sku_days": 100, "lost_units": 20, "lost_share": 10.0}}
+                   "all": {"items_at_least": 10, "lost_units": 20, "lost_share": 10.0}}
 
 
 @pytest.mark.parametrize(("bound", "printed"), [(0, "less than 1"), (9, "less than 1"), (10, 1), (14, 1), (16, 2)])
@@ -239,3 +239,10 @@ def test_a_share_below_one_per_cent_is_words_and_the_others_are_rounded(bound, p
     group = [r | {"days": 1000, "bound_days": bound, "lost": 1, "demand": 30} for r in rows("short", range(5))]
     got = capacity_groups(group)["short"]
     assert got["share_bound"] == printed and got["lost_share"] == 3.3
+
+
+@pytest.mark.parametrize("skus", [(5, 6, 7), (5, 6, 7, 8, 9)])  # beside medium: a closed class, and an open one
+def test_no_group_has_a_count_of_cases_or_days_by_any_name(skus):
+    """D-0601: these keys and no others, in every class and in the total."""
+    got = capacity_groups(rows("medium", range(5)) + rows("short", skus))
+    assert {key for group in got.values() for key in group} == {"items_at_least", "share_bound", "lost_units", "lost_share"}
