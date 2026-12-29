@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T05:13:06Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 73/139 done. Ledger: 5071 events.
+== LAB BRIEF 2026-12-29T05:20:08Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 73/139 done. Ledger: 5074 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
@@ -25,8 +25,7 @@ Last handover (2026-12-29T05:13:03Z by lead):
   NEXT: (1) prof-stats (af701a1bbd307dd25) and integrity-auditor (affff3555a477e554) report on T3.7e, round 2; no verdict in a note or commit title before both have filed. If both pass: stats-analyst answers in docs/review_responses/T3.7e-round2.md and closes the task (a sonnet agent can do it, as for T3.5b). (2) Look for a new event signed by hari on T2.6e. When it is there: check its text, ./h question 
   RISKS: D-0538 waits for Hari: no run on the study's worlds until then. No official run of an arm that calls a model before T4.2e is closed, and none played on from file before the integrity-auditor's check of its note is filed; code enforces neither, the task list holds the first through T4.3 and T5.5. Nev
 Reviews not yet passed:
-  task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
-  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
+  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r2.md)
 Waiting on Hari:
   Q-044 D-0497's last clause: by event 4820, point 5, something about one unnamed item can be worked out from the public record of the fit (R-20261228-151524-51529e). I
 Budget: api $0/$600, gpu $0/$150
