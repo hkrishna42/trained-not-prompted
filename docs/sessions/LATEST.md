@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T18:32:39Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 79/142 done. Ledger: 5399 events.
+== LAB BRIEF 2026-12-29T18:33:05Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 79/142 done. Ledger: 5400 events.
 In flight:
   T2.9 [in_progress] red-team: Break the simulator before a learner does
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
@@ -18,17 +18,17 @@ Ready to start (dependencies met):
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it
   T2.9e sim-engineer       The changed end value of D-0310, built ahead on a branch: the simulator and the reference planners, on constructed stores
   T2.10b stats-analyst      The later count on simulated sales whose weeks hang together
-Last handover (2026-12-29T18:15:51Z by lead):
-  T2.9d is closed (round 2 passed by prof-stats and red-team). T2.9 has begun with a fresh red-team agent (a3af836ee993fc8bc): section 1 of brief_T2.9.md, then step 1, then the commands for steps 2 to 4 in the scratchpad; attack's seed and split are fixed by a note on T2.9 and in the brief. T3.14a round 2: prof-stats passes with a major, prof-rl asks for a revision on the same point; the author (a20211d23402b1712) closes the CURVES line for a training of any kind and writes one decision for all repairs. T0.11 is merged as documents only (58aba810) and with two fresh reviewers: integrity-auditor a11bafbc0ef0a1d52, test-engineer a584f72aecc0b1d2f. D-0605 keeps P39 at 21 days.
-  NEXT: When red-team reports step 1: send run-operator the four commands of step 2 (nobody opens those folders, nothing of T2.9 goes into git before the integrity-auditor's look). When a core is free: the three attack runs. Look for Hari's note on the amendment (task T2.9). T4.4a at 2dd8a05e waits for its author's run of the whole experiments/tests.
-  RISKS: Between steps 2 and 3 of T2.9 nothing is merged that changes src/storegym, naive.py, oracle.py, refdp.py, refmodel.py, evaluate.py or uv.lock: T4.2e waits. The computer is loaded, so times are longer than measured. The amendment is not in force until Hari has signed. Never git add -A.
+Last handover (2026-12-29T18:32:57Z by lead):
+  T2.9: step 1 done (R-20261229-181807-6c55b2; events 5383, 5389); step 2 goes on with run-operator a302e6c3ee73ed137 (naive dev R-20261229-182147-3a786c ended; naive train R-20261229-182838-2b7724, oracle dev R-20261229-182848-57973b, oracle train R-20261229-182857-d694fb). Commands of steps 2 to 4 are in the scratchpad folder t29. T4.4a merged at f89dc69d, two runs from main as expected, round 2 asked of integrity-auditor and prof-rl (01bffaca). T0.11: integrity-auditor asks for a revision (three blocking); test-engineer has not filed. T3.14a's repair is written (D-0606), its planted faults still run. T3.6a (01d36397) and T3.7f (e6aca535) are read and scanned and are tested together on the c
+  NEXT: When mg-30's tests have passed: merge 01d36397, then e6aca535, compare the tree, runs from main, T3.6a's round 2 and T3.7f's first review. When test-engineer has filed on T0.11: send both reports to sim-engineer ac6343410089ba62b. When the oracle's runs have ended: red-team a3af836ee993fc8bc starts steps 3 and 4.
+  RISKS: The folders of T2.9's step 2 stay closed and nothing of T2.9 goes into git before the integrity-auditor's look. No merge that touches src/storegym, naive.py, oracle.py, refdp.py, refmodel.py, evaluate.py or uv.lock until step 3 has ended. After step 3 no commit before red-team's word on pairs_left. 
 Reviews not yet passed:
-  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
+  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r3.md)
+  task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r2.md)
   task:T0.11 integrity-auditor: revise (docs/reviews/task-T0.11__integrity-auditor__r1.md)
+  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
   task:T3.6a prof-rl: revise (docs/reviews/task-T3.6a__prof-rl__r1.md)
   task:T3.6a test-engineer: revise (docs/reviews/task-T3.6a__test-engineer__r1.md)
-  task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r2.md)
-  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r3.md)
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
