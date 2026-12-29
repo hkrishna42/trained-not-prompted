@@ -334,6 +334,12 @@ def _cent(x: float) -> str:
     return "0.00" if s == "-0.00" else s
 
 
+def _band(count: int, of: int) -> str:
+    """Protocol 9.8's words for `count` out of `of`, in whole numbers."""
+    return ("none" if count == 0 else "all" if count == of else "up to a tenth" if 10 * count <= of
+            else "up to a half" if 2 * count <= of else "more than a half")
+
+
 SKU_FORMAT = {"units_sold": "{:.1f}".format, "units_written_off": "{:.1f}".format, "soldout_share": "{:.0%}".format,
               "price_multiplier": "{:.2f}".format, "profit": _cent}  # 14.2's precisions (D-0169)
 
@@ -345,7 +351,7 @@ class Recorder:
     day over days 0..T-1. Day t's sales, write-offs, charged multiplier and sold-out flag are the last
     columns of o_{t+1}'s histories; its holding stock is o_{t+1}'s on-hand of age 1 or more; its order
     after clipping is min(sent, floor(max(0, cap - IP) / pack)), with IP from o_t. Protocol 9.4's counts
-    are printed as given (D-0177)."""
+    are kept as numbers by summary_values and printed as bands of their denominators (D-0465)."""
 
     def __init__(self, view):
         self._view, self._obs, self._done = view, [], False
@@ -362,6 +368,10 @@ class Recorder:
         self._infos.append(out[4])
         self._done = bool(out[3])
         return out
+
+    def _denominators(self) -> dict:
+        days, n = len(self._actions), len(self._obs[0]["unit_cost"])
+        return dict(zip(PRINTED, (days, 2 * n * days, n * days, n * days, days)))  # 14.2, in PRINTED's order
 
     def summary_values(self, counts) -> dict:
         if not self._done:
@@ -391,11 +401,14 @@ class Recorder:
         per["profit"] = per["revenue"] - per["cogs"] - per["writeoff_cost"] - per["holding_cost"] - per["order_fees"]
         out = {k: float(per[k].sum()) for k in STORE} | {"skus": {k: per[k] for k in SKU}}
         out["fallback_days"] = int(sum(counts[k] for k in COUNTS[:4]))
-        return out | {k: int(counts[k]) for k in COUNTS[4:]}
+        out |= {k: int(counts[k]) for k in COUNTS[4:]}
+        if any(out[k] > of for k, of in self._denominators().items()):
+            raise ValueError(f"a count is at most its denominator (14.2): {self._denominators()}")
+        return out
 
     def summary(self, counts) -> str:
-        v = self.summary_values(counts)
+        v, of = self.summary_values(counts), self._denominators()
         lines = [f"{k}: {_cent(v[k])}" for k in STORE] + [""]
         for i in range(len(v["skus"]["profit"])):
             lines += [f"S{i + 1:02d} {k}: {SKU_FORMAT[k](v['skus'][k][i])}" for k in SKU] + [""]
-        return "\n".join(lines + [f"{k}: {v[k]}" for k in PRINTED]) + "\n"
+        return "\n".join(lines + [f"{k}: {_band(v[k], of[k])}" for k in PRINTED]) + "\n"
