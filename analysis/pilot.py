@@ -14,6 +14,7 @@ import argparse
 import itertools
 import json
 import os
+import re
 import sys
 from collections import defaultdict
 from dataclasses import replace
@@ -32,8 +33,10 @@ from experiments.tests.plain_hstar import Plain
 
 KINDS = {"first": ("analysis",), "versions": ("analysis",), "count": ("dev", "official"), "move": ("dev",), "shifts": ("analysis",),
          "loop": ("analysis",)}  # that a run of the mode may have
-OF_ATTEMPT_0 = {"attempt_0", "decision", "hash", "stale", "no_attempt", "numbers"}
-LOOPS = {"heuristic": OF_ATTEMPT_0 | {"fits"}, "pto": OF_ATTEMPT_0 | {"fits"}, "ppo": OF_ATTEMPT_0 | {"pilot"}}  # T3.6's, and what the configuration says of each
+OF_A_LOOP = {"attempt_0", "decision", "hash", "stale", "no_attempt", "numbers", "crashes", "closed", "same_scores"}
+LOOPS = {"heuristic": OF_A_LOOP | {"fits"}, "pto": OF_A_LOOP | {"fits"}, "ppo": OF_A_LOOP | {"pilot"}}  # T3.6's, and what the configuration says of each
+OWN = {"heuristic": "experiments/arms/heuristic.py", "pto": "experiments/arms/pto.py", "ppo": ppo_pilot.TRAIN}  # the one file that an attempt may change (4.2)
+BROKEN_OFF = ("no end on record", "a signal")  # R.shows()'s words for a loss of the machine or the process (10.4)
 LAST = ppo_pilot.CHECKPOINTS[-1]  # the checkpoint that is scored (4.3)
 CAMPAIGN = "pilot-v1"  # of the pilot's official runs (7.1)
 REFERENCES, HEURISTIC, ATTEMPT_0 = ("naive", "oracle", "hindsight"), describe.KEPT, describe.ATTEMPT_0
@@ -49,6 +52,9 @@ SAYS = {
     "crashes": "three attempts in a row crashed for the same reason, by what their files show; a person reads whether it was one error (4.2)",
     "three": "three attempts in a row crashed, and their files show it differently; a person reads the messages, since one cause can show in two ways (4.2)",
     "audit": "4.2 asks for an audit of {}, and the loop waits until it has closed",
+    "broken": "{} ({}) was broken off, which is no crash (4.2): the loop waits until it is run again or a decision calls it a crash",
+    "again": "attempt {} waits to be run again under its number (4.2)",
+    "first": "no version had a score before it, so it is kept whatever its score (4.2)",
     "place": "attempt 0 crashed, so this version takes its place and is kept whatever its score (4.2)",
     "chosen": "kept out of {} versions on these same pairs, so it is no estimate of what the version earns on new ones (4.2)",
     "fits": "the frozen version fitted with three fitting seeds; the three scores decide nothing (4.2)",
@@ -266,28 +272,40 @@ def first(page, f, log, constructed):
 
 
 # ----------------------------------------------------------------------------- 4.2 and 10.1: the heuristic's loop so far
-def verdicts(page, log, tried, rows, pairs, c):
+def verdicts(page, log, tried, rows, pairs, c, own=None, waits=()):
     """Writes the keep rule's verdict on each version of a loop and what the loop waits for, and gives the version kept. tried: {name: its runs}, in the order in which
-    they ran. rows: the records by name, of the reference arms and of each version that was scored. c: the threshold, as keep.py takes it."""
+    they ran. rows: the records by name, of the reference arms and of each version that was scored. c: the threshold, as keep.py takes it. own: what the configuration
+    says of a loop of T3.6, in which a run that was broken off is no crash, and what the loop waits for stays until a decision has closed it. waits: what it waits for before."""
     as_one_run = {name: [r | {"run_id": runs[0].id} for r in rows[name]] for name, runs in tried.items() if name in rows}  # attempt 0 may have several runs
-    kept, crashes, waits = None, [], []
+    kept, crashes, waits, fell = None, [], [*waits], False  # fell: attempt 0 is a crash
+    closed, called = ({**(own or {}).get(x, {})} for x in ("closed", "crashes"))
     for name, runs in tried.items():
-        row = {"on": DEV, "arm": name, "run": ", ".join(run.id for run in runs)}
+        row, asks, zero = {"on": DEV, "arm": name, "run": ", ".join(run.id for run in runs)}, [], name.endswith(", attempt 0")
         if name in rows:
             v = by_the_rule(keep.judge, as_one_run[name], as_one_run.get(kept), **{arm: rows[arm] for arm in REFERENCES}, pairs=pairs, c=c)
-            note = SAYS["place"] if crashes and kept is None else ""
+            note = SAYS["place" if fell else "first"] if kept is None and not zero else ""
             crashes.append(None)
             row |= {"ended": "scored", "pairs": len(pairs) - len(v["undefined"]), "m": v["m"], "c": v["c"], "mean_e": v["mean_e"],
                     "kept": "yes" if v["kept"] else "no", "refused_by": ", ".join(v["refused_by"]), "audit": ", ".join(v["stops"])}
             kept = name if v["kept"] else kept
-            waits += [SAYS["audit"].format(name)] if v["stops"] else []
+            asks += [SAYS["audit"].format(name)] if v["stops"] else []
         else:
-            note = ""
-            crashes.append(R.shows(on_file(next(run for run in runs if not run.ok), log.folder)))  # P5. A cause in result.json is one of an arm that calls a model
-            row |= {"ended": crashes[-1], **dict.fromkeys(("pairs", "m", "c", "mean_e", "kept", "refused_by", "audit"), "")}
+            failed = [run for run in runs if not run.ok]
+            shown = [(run, R.shows(on_file(run, log.folder))) for run in (failed if own is not None else failed[:1])]  # P5. A cause in result.json is one of an arm that calls a model
+            run, how = next((x for x in shown if own is None or x[0].id in called or not x[1].startswith(BROKEN_OFF)), shown[0])
+            broken = own is not None and how.startswith(BROKEN_OFF) and run.id not in called
+            crashes.append(None if broken else how)
+            waits += [SAYS["broken"].format(name, run.id)] if broken else []
+            fell, note = fell or zero and not broken, f"a crash by {called[run.id]}" if run.id in called else ""
+            row |= {"ended": how, **dict.fromkeys(("pairs", "m", "c", "mean_e", "kept", "refused_by", "audit"), "")}
+        if len(crashes) > 2 and None not in crashes[-3:] and (own is not None or len(crashes) == len(tried)):  # the pilot's mode asks after its last attempt alone
+            asks.append(SAYS["crashes" if keep.crashed_out(crashes) else "three"] + (f": {runs[0].id}" if own is not None else ""))
+        if asks and (done := next((closed.pop(run.id) for run in runs if run.id in closed), None)):
+            asks, note = [], "; ".join(x for x in (note, f"what the loop waited for after it was closed by {done}") if x)
+        waits = [*waits, *asks]
         page.put("attempts", row, OPEN, digits=6, note=note)
-    if len(crashes) > 2 and None not in crashes[-3:]:
-        waits.append(SAYS["crashes" if keep.crashed_out(crashes) else "three"])
+    if closed:
+        raise R.Refused(f"`closed` names {min(closed)}, after which the loop waits for nothing that a decision closes")
     n = len(tried) - 1
     page.put("loop", {"on": DEV, "attempts": n, "left_of_30": describe.BUDGET[HEURISTIC] - n, "kept_version": kept, "stop": "; ".join(dict.fromkeys(waits))}, OPEN)
     return kept
@@ -330,36 +348,102 @@ def versions(page, f, log, constructed):
 
 
 # --------------------------------------------------------------------------------------------- 4.2 and 4.3: T3.6's loops
+def named_by(log, arm, run, name):
+    """The decision that the configuration gives for this run. It has to name the run, and either the arm or, by its task, what the run was made for."""
+    decision = log.decision(name)
+    d = decision["data"]
+    if run.id not in (text := f"{d['title']} {d['choice']}"):
+        raise R.Refused(f"{name} does not name {run.id}, for which the configuration gives it")
+    if not re.search(rf"\b{arm}\b", text) and (not d["task"] or d["task"] != run.start.get("task")):
+        raise R.Refused(f"{name} names neither {arm} nor belongs to the task of {run.id}, for which the configuration gives it")
+    return decision
+
+
 def numbered(log, arm, own):
-    """The versions of a loop in the order in which they started, {name: its runs}. An attempt has the number that `numbers` gives its run, since one that is run again
-    after a fault of the lab's own keeps its number (4.2), or else the next one that `numbers` does not have."""
+    """The versions of a loop in the order in which their runs started, {name: its runs}, attempt 0 among them, and what the loop waits for. An attempt has the number
+    that `numbers` gives its run, since one that is run again after a fault of the lab's own keeps its number (4.2), or else the next one that `numbers` does not have."""
     found = describe.attempts_of(R.Checked(log=log), arm)
     if found is None:
         raise R.Refused(describe.NO_ATTEMPT_0)
-    given, later = own.get("numbers", {}), sorted(found["attempts"].values(), key=lambda run: run.order)
-    if odd := [run for run, n in given.items() if run not in found["attempts"] | found["no_attempt"] or type(n) is not int or n < 1]:
-        raise R.Refused(f"`numbers` gives {odd[0]} the number {given[odd[0]]!r}: it has a whole number from 1 on for an attempt of {arm} or a run under `no_attempt`")
-    free, tried = (n for n in itertools.count(1) if n not in given.values()), {f"{arm}, attempt 0": [*found["attempt_0"].values()]}
-    for run in later:
-        n = given.get(run.id) or next(free)
+    given, aside, zero = own.get("numbers", {}), found["no_attempt"] | found["stale"], sorted(found["attempt_0"].values(), key=lambda run: run.order)
+    for run in aside.values():
+        named_by(log, arm, run, (own.get("no_attempt", {}) | own.get("stale", {}))[run.id])
+
+    def may(run, n):
+        return type(n) is int and (n == 0 if run in found["attempt_0"] else n >= 1 if run in found["attempts"] else run in aside and n >= 0)
+    if odd := [run for run, n in given.items() if not may(run, n)]:
+        raise R.Refused(f"`numbers` gives {odd[0]} the number {given[odd[0]]!r}: it has a whole number, 0 for a run of attempt 0, from 1 on for an attempt of {arm}, and "
+                        "either for a run under `no_attempt` or `stale`")
+    later, free = sorted(found["attempts"].values(), key=lambda run: run.order), (n for n in itertools.count(1) if n not in given.values())
+    if between := [run.id for run in later if zero[0].order < run.order < zero[-1].order]:
+        raise R.Refused(f"{between[0]} started between two runs of attempt 0, and 4.2 does not say which version was kept by then")
+    tried, freezes = {}, [e for e in log.events if e["type"] in ("freeze", "freeze_lift") and e["data"]["name"] == f"arm:{arm}"]
+    for n, runs in sorted([(0, zero), *((given.get(run.id) or next(free), [run]) for run in later)], key=lambda x: x[1][0].order):
         if n > describe.BUDGET[arm]:
-            raise R.Refused(f"{run.id} is attempt {n} of {arm}, and its loop has {describe.BUDGET[arm]} (4.1)")
-        if before := tried.get(name := f"{arm}, attempt {n}"):
-            raise R.Refused(f"{before[0].id} and {run.id} are both {name}")
-        tried[name] = [run]
-    return tried
+            raise R.Refused(f"{runs[0].id} is attempt {n} of {arm}, and its loop has {describe.BUDGET[arm]} (4.1)")
+        if n in tried:
+            raise R.Refused(f"{tried[n][0].id} and {runs[0].id} are both {arm}, attempt {n}")
+        higher = next((m for m in tried if m > n), None)
+        if higher is not None and not any(given.get(x) == n and run.order < tried[higher][0].order for x, run in aside.items()):
+            raise R.Refused(f"{runs[0].id} is attempt {n} and started after attempt {higher}, and no run under `no_attempt` or `stale` that started before that one has "
+                            f"the number {n} in `numbers`, so it is no repeat (4.2)")
+        if frozen := [run.id for run in runs if [e["type"] for e in freezes if run.follows(e)][-1:] == ["freeze"]]:
+            raise R.Refused(f"{frozen[0]} is attempt {n}, and started while {arm} was frozen (4.2)")
+        tried[n] = runs
+    if arm == "ppo" and next(iter(tried)):
+        raise R.Refused(f"{zero[0].id} is attempt 0 of ppo, run again after a later attempt, and 4.3 does not say whose three scores and which E hold then")
+    waiting = sorted({given[x] for x in aside if x in given} - tried.keys())
+    if gone := sorted(set(range(max(tried))) - tried.keys() - set(waiting)):
+        raise R.Refused(f"there is no attempt {gone[0]} of {arm}, and there is an attempt {max(tried)} (4.2)")
+    return {f"{arm}, attempt {n}": runs for n, runs in tried.items()}, [SAYS["again"].format(n) for n in waiting]
+
+
+def decided(log, arm, tried, own):
+    """Refuses what `crashes` and `closed` may not say: the first names a run that was broken off, the second a decision from after the run's end."""
+    every = {run.id: run for runs in tried.values() for run in runs}
+    for what in ("crashes", "closed"):
+        for name, decision in own.get(what, {}).items():
+            run = every.get(name)
+            if not run or what == "crashes" and not R.shows(on_file(run, log.folder)).startswith(BROKEN_OFF):
+                raise R.Refused(f"`{what}` names {name}, which is no run of the loop" + (" that was broken off" if what == "crashes" else ""))
+            d = named_by(log, arm, run, decision)
+            if what == "closed" and not (run.end and run.ended_before(d)):
+                raise R.Refused(f"`closed` gives {name} {decision}, which was filed before that run had ended")
+
+
+def files_of(run, constructed):
+    """The files that a run recorded with their sha256, one dictionary for each time it did: a training of ppo once, another arm for each episode's process."""
+    return [result_of(run, constructed)["files"]] if run.arm == "ppo" else [x["files"] for x in R.lines(run.folder / "arm_process.jsonl", constructed)]
+
+
+def same_code(log, arm, own, constructed):
+    """4.2: an attempt changes the arm's one file and never the evaluator. Every other file that the runs of the arm recorded is that of the first of them, and each run
+    started under one freeze of the simulator, unless a decision that holds the new hash stands under `same_scores`."""
+    excused = own.get("same_scores", {})
+    for digest, name in excused.items():
+        if digest not in "{title} {choice}".format(**log.decision(name)["data"]):
+            raise R.Refused(f"{name} does not hold {digest}, for which `same_scores` gives it")
+
+    def shared(run):  # ppo's configuration file is compared by its values, in threshold()
+        return {x for of in files_of(run, constructed) for x in of.items() if x[0] not in (OWN[arm], run.start.get("config"))}
+    every = sorted((run for run in log.runs.values() if run.arm in (arm, *REFERENCES)), key=lambda run: run.order)
+    for runs, code in (every, lambda run: {("the freeze sim", run.start["freezes"].get("sim"))}), ([run for run in every if run.arm == arm], shared):
+        first = code(runs[0]) if runs else set()
+        for run in runs[1:]:
+            if odd := sorted((name, str(digest)) for name, digest in code(run) - first if digest not in excused):
+                raise R.Refused(f"{run.id} has for {odd[0][0]} the sha256 {odd[0][1]}, which {runs[0].id} has not. An attempt changes the arm's one file alone (4.2), "
+                                "so a decision under `same_scores` has to hold that sha256 and say that no score changes")
 
 
 def setup(result):
-    """What a training was made with and no attempt may change (4.2), each file with its content. Its budget is held on its own."""
-    config, files = result["config"], result["files"]
-    return {k: (v, [files.get(x) for x in (v if isinstance(v, list) else [v])]) for k, v in config.items() if k not in ("store_days", "side_by_side")}
+    """What a training was made with and no attempt may change (4.2). Its files are held by same_code(), and its budget on its own."""
+    return {k: v for k, v in result["config"].items() if k not in ("store_days", "side_by_side")}
 
 
-def threshold(page, log, read, scored, constructed):
-    """ppo's three dev scores, from the run `read` that read its pilot (4.2, 4.3; event 3497), and whether the versions were trained as the pilot was. That run
-    leaves the log, and so does the pilot's training with seed 0 where E was doubled: no episode of either is judged."""
-    if read not in log.runs:
+def threshold(page, log, own, scored, constructed):
+    """ppo's three dev scores, from the run under `pilot` that read its pilot (4.2, 4.3; event 3497), and whether the versions were trained as the pilot was. That run
+    leaves the log, and so do the pilot's trainings that are no version of the loop, which stand beside the scores: no episode of these is judged."""
+    if (read := own.get("pilot")) not in log.runs:
         raise R.Refused(f"{read} is the run that read ppo's pilot, and is no input" if read else
                         "`attempts.ppo` names no `pilot`, the run that read ppo's pilot, and without its three scores no attempt is judged (4.3)")
     told = result_of(log.runs.pop(read), constructed)
@@ -367,42 +451,60 @@ def threshold(page, log, read, scored, constructed):
         raise R.Refused(f"{read} is no run of experiments.ppo.pilot read")
     if odd := [run.id for run in log.runs.values() if run.arm in ("naive", "oracle") and run.id not in told["inputs"]]:
         raise R.Refused(f"{odd[0]} is not the run of its arm that {read} read, so the pilot's scores are on another scale")
-    first, doubled, E = told["seeds"]["0"]["run_id"], told["metrics"]["doubled"], told["metrics"]["E_from_now_on"]
-    if first not in log.runs:
-        raise R.Refused(f"{first} is the pilot's training with seed 0, and is no input")
+    if odd := [name for name in told["inputs"] if name in log.config["stale"] | own.get("stale", {})]:
+        raise R.Refused(f"{odd[0]} is stale, and {read} read it, so its three scores make no threshold (7.1)")
+    trained, doubled, E = [told["seeds"][str(k)]["run_id"] for k in ppo_pilot.SEEDS], told["metrics"]["doubled"], told["metrics"]["E_from_now_on"]
+    if odd := [f"{name} is the pilot's training with seed {k}" for k, name in enumerate(trained) if name not in log.runs]:
+        raise R.Refused(f"{odd[0]}, and is no input")
+    first = trained[0]
     pilot, start = result_of(log.runs[first], constructed), next((runs[0].id for runs in scored.values()), None)
     if start and (start == first) == doubled:
         raise R.Refused(f"{start} is the first version, and by 4.3 that is " + ("a new training, since E was doubled" if doubled else f"{first}, the pilot's own with seed 0"))
-    if doubled:
-        log.runs.pop(first)
+    beside = [log.runs.pop(name) for name in trained[0 if doubled else 1:]]
     for run in (run for run in log.runs.values() if run.arm == "ppo"):
-        own = result_of(run, constructed)
-        if run.id == start and own["files"][ppo_pilot.TRAIN] != pilot["files"][ppo_pilot.TRAIN]:
+        made = result_of(run, constructed)
+        if run.id == start and made["files"][ppo_pilot.TRAIN] != pilot["files"][ppo_pilot.TRAIN]:
             raise R.Refused(f"{run.id} trained another {ppo_pilot.TRAIN} than the pilot, and the first version is the pilot's file (4.3)")
-        if own["config"]["store_days"] != E:
-            raise R.Refused(f"{run.id} was trained for {own['config']['store_days']} store-days, and E is {E} (4.3)")
-        ours, theirs = setup(own), setup(pilot)
+        if made["config"]["store_days"] != E:
+            raise R.Refused(f"{run.id} was trained for {made['config']['store_days']} store-days, and E is {E} (4.3)")
+        if (used := made["metrics"]["store_days"]) > E:
+            raise R.Refused(f"{run.id} used {used} store-days, and E is {E} (4.3)")
+        ours, theirs = setup(made), setup(pilot)
         if odd := sorted(k for k in ours.keys() | theirs.keys() if ours.get(k) != theirs.get(k)):
             raise R.Refused(f"{run.id} was trained with another {odd[0]} than the pilot, and an attempt changes the arm's one file alone (4.2)")
     scores = {f"dev_score_seed_{k}": told["metrics"][f"dev_score_seed_{k}"] for k in ppo_pilot.SEEDS}
     page.put("threshold", {"on": DEV, "pilot": read} | scores | {"training_noise_term": told["metrics"]["training_noise_term"]}, OPEN, digits=6)
-    return [*scores.values()]
+    return [*scores.values()], beside
 
 
-def hold_the_curves(f, log, c, constructed):
-    """4.5 for the checkpoints that no verdict reads: each was played as ppo, and an arm above the bound on any pair is a fault."""
+def hold_the_curves(f, log, c, beside, constructed):
+    """4.5 for the episodes of ppo that no verdict reads: each was played as ppo, and an arm above the bound on any pair is a fault. They are the checkpoints before the
+    last and, of the pilot's trainings beside the loop, all: behind the threshold a score above the bound would make c larger."""
     over, n = [], 0
-    for run in log.runs.values():
-        for r in R.lines(run.folder / "episodes.jsonl", constructed) if run.arm == "ppo" else ():
-            if r["checkpoint"] == LAST:
+    for run in (*(run for run in log.runs.values() if run.arm == "ppo"), *beside):
+        for r in R.lines(run.folder / "episodes.jsonl", constructed):
+            if r["checkpoint"] == LAST and run not in beside:
                 continue
             top, what = c.records["hindsight", *R.place(r)[:2], None], f"{R.show(('ppo', *R.place(r)))} at checkpoint {r['checkpoint']} of {run.id}"
             if r["world_sha256"] != top["world_sha256"]:
                 raise R.Refused(f"{what}: its world file has another sha256 than hindsight's")
             n += 1
             over += [what] if A.above(r["profit"], top["hindsight_bound"]) else []
-    f.put("dev_held_to_the_bound", [{"on": f"{DEV}, the checkpoints before the last", "compared": n, "without_a_bound": 0, "above": len(over)}])
+    f.put("dev_held_to_the_bound", [{"on": f"{DEV}, ppo's episodes that no verdict reads", "compared": n, "without_a_bound": 0, "above": len(over)}])
     A.stop_above(sorted(over), {})
+
+
+def left_out(page, log, arm, own, tried, beside):
+    """Every run of the arm in the ledger that is no row of `attempts`, with the reason and the decision that gives it."""
+    used, why = {run.id for runs in tried.values() for run in runs}, {}
+    why |= {name: "no attempt" for name in own.get("no_attempt", {})} | {name: "stale" for name in own.get("stale", {})}
+    why |= {run.id: f"the pilot's training with seed {run.start['seed']}, behind the threshold" for run in beside}
+    why |= {name: f"the frozen version with fitting seed {k}" for k, name in own.get("fits", {}).items()}
+    by = log.config["stale"] | own.get("no_attempt", {}) | own.get("stale", {})
+    for run in sorted((run for run in R.started(log.events).values() if run.arm == arm and run.id not in used), key=lambda run: run.order):
+        kind = run.start["kind"]
+        page.put("runs_left_out", {"run": run.id, "kind": kind, "worlds": run.start["worlds"], "ended": run.status, "decision": by.get(run.id, ""),
+                                   "reason": why.get(run.id) or f"of kind {kind}, and an attempt is of kind tune (4.2)"}, OPEN)
 
 
 def refits(log, arm, fits):
@@ -425,18 +527,21 @@ def loop(page, f, log, constructed, arm):
     own = log.config.get("attempts", {}).get(arm, {})
     if odd := sorted(own.keys() - LOOPS[arm]):
         raise R.Refused(f"`attempts.{arm}` has {odd[0]}, which this program does not read for {arm}")
-    tried = numbered(log, arm, own)
+    tried, waits = numbered(log, arm, own)
+    decided(log, arm, tried, own)
     scored, fits = {name: runs for name, runs in tried.items() if all(run.ok for run in runs)}, refits(log, arm, own.get("fits", {}))
-    c_of = threshold(page, log, own.get("pilot"), scored, constructed) if arm == "ppo" and (scored or own.get("pilot")) else keep.PAIRED
+    same_code(log, arm, own, constructed)
+    c_of, beside = threshold(page, log, own, scored, constructed) if arm == "ppo" and (scored or own.get("pilot")) else (keep.PAIRED, [])
     c, _, pairs, rows = with_the_references(page, f, log, named(log, REFERENCES, scored | fits), constructed)
-    if arm == "ppo" and scored:
-        hold_the_curves(f, log, c, constructed)
-    kept = verdicts(page, log, tried, rows, pairs, c_of)
+    if beside:
+        hold_the_curves(f, log, c, beside, constructed)
+    kept = verdicts(page, log, tried, rows, pairs, c_of, own, waits)
+    left_out(page, log, arm, own, tried, beside)
     chosen = SAYS["chosen"].format(len(scored))
     f.put("scores", [r | {"note": chosen if r["arm"] == kept else ""} for r in describe.per_arm(c, (*REFERENCES, *scored), pairs, f.used, dev=True)], on=DEV)
     describe.both_lists_of_gaps(c, pairs, f, DEV)
     if fits:
-        f.put("three_fits", [{"fitting_seed": k, "run": (scored | fits)[r["arm"]][0].id} | {x: r[x] for x in ("arm", "mean", "mean_95", "warning")} | {"note": SAYS["fits"]}
+        f.put("three_fits", [{"fitting_seed": k, "run": (run := log.runs[(scored | fits)[r["arm"]][0].id]).id, "file": ", ".join(sorted({x[OWN[arm]] for x in files_of(run, constructed)}))} | {x: r[x] for x in ("arm", "mean", "mean_95", "warning")} | {"note": SAYS["fits"]}
                              for k, r in enumerate(describe.per_arm(c, (kept, *fits), pairs, f.used, dev=True))], on=DEV)
     return {"arm": arm}, {}
 
