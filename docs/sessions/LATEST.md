@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T05:12:17Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 73/139 done. Ledger: 5070 events.
+== LAB BRIEF 2026-12-29T05:13:06Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 73/139 done. Ledger: 5071 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
@@ -20,9 +20,9 @@ Ready to start (dependencies met):
   T4.4a llm-engineer       The cost rule's second use: before each prompt attempt as a warning, and once more after the last model arm is frozen
   T4.2e llm-engineer       A reply under another model's name: the client and the runner follow protocol v1.11.0
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it
-Last handover (2026-12-29T04:38:00Z by lead):
-  Closed today: T3.5b (event 5044) and T3.5c (its runs 1, 2 and 4 again on the final runner: R-20261229-041623-05bb19 219 passed, R-20261229-042351-05bc07 116 of 116 faults caught, R-20261229-043130-60218a 20 checkpoints with the hashes of R-20261228-171750-ac5d7c). T2.8 is prepared and merged, no run made: experiments/ladder.py replays basestock's episodes for the short covers and stops at any difference (17 tests, joined copy), docs/review_responses/T2.8-expected.md has the commands and the pass rule. D-0548: train worlds, as protocol 4.2 says; the lead's brief and the task text had said dev worlds, and baseline-engineer found it. The draft of T3.5's first decision has prof-rl's points. Main
-  NEXT: (1) Look for a new event signed by hari on T2.6e. When it is there: check its text, ./h question answer Q-044 with --signed, lift the hold by a note, then run-operator makes T2.8's runs 1 to 3 and run 4 from main (page T2.8-expected.md, section 2; environment run-env-t28-main filled from uv.lock at that commit), request T2.6b's review (fresh prof-or), D-0535's open record by calibration-analyst a3
+Last handover (2026-12-29T05:13:03Z by lead):
+  T3.7e: stats-analyst held its programs against protocol v1.11.0; one sentence changed (D-0549, S10: comes from the data, not calibrated), merged at 81a017e55cd1e362fa88d3f3dbf6f26b124b191e; R-20261229-045828-79dae1 from main 1555 passed, as noted before the run. D-0550 gives T3.7f two texts that had no owner. Round 2 of its review is requested and both reviewers are at work. T2.8 is ready to run (docs/review_responses/T2.8-expected.md) and waits for Hari's signature. Main is pushed at ae1f9f5e.
+  NEXT: (1) prof-stats (af701a1bbd307dd25) and integrity-auditor (affff3555a477e554) report on T3.7e, round 2; no verdict in a note or commit title before both have filed. If both pass: stats-analyst answers in docs/review_responses/T3.7e-round2.md and closes the task (a sonnet agent can do it, as for T3.5b). (2) Look for a new event signed by hari on T2.6e. When it is there: check its text, ./h question 
   RISKS: D-0538 waits for Hari: no run on the study's worlds until then. No official run of an arm that calls a model before T4.2e is closed, and none played on from file before the integrity-auditor's check of its note is filed; code enforces neither, the task list holds the first through T4.3 and T5.5. Nev
 Reviews not yet passed:
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
