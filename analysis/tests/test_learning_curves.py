@@ -322,8 +322,9 @@ def test_a_pair_without_ns_is_left_out_and_listed(lab):
 
 def test_the_spread_of_a_drift_over_the_pairs(lab):
     def on_one_world(result, rows):
-        for e in rows[-50:]:
-            e["profit"] = earns(e["world_id"], 208 if e["world_id"] == "D2" else 200)
+        for i, e in enumerate(rows):
+            if e["world_id"] == "D2":  # ten episodes a point: the first ten points, which do not count, and the last five
+                e["profit"] = earns("D2", 280 if i < 100 else 208 if i >= 150 else 200)
     campaign(lab, trains={104: {"change": on_one_world}}, repeats={104: {p: earns(p[0], 208) for p in PAIRS if p[0] == "D2"}})
     got = lab.do()
     assert got.result["seeds"]["104"]["delta_flat"] == pytest.approx(0.01) and got.result["seeds"]["104"]["sd_over_pairs"] == pytest.approx(math.sqrt(10 * 0.0001 / 9))
