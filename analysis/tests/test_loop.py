@@ -645,6 +645,18 @@ def test_numbers_that_no_repeat_explains(lab):
         lab.stops("pto", inputs, words)
 
 
+def test_a_run_that_was_imported_stands_where_it_started(lab):
+    """Its start enters the ledger after that of a later attempt; the time in its ID is that of its start (7.1)."""
+    runs = lab.pto((80, 80), (90, 90), (100, 100))
+    own = [e for e in lab.lab.events if e["data"].get("run_id") == runs[1]]
+    own[0]["data"]["imported"] = True
+    lab.lab.events = [e for e in lab.lab.events if e not in own] + own
+    for n, e in enumerate(lab.lab.events, 1):
+        e["seq"] = n
+    o, _ = lab.judged("pto", [*lab.references(), *runs])
+    assert [r["run"] for r in rows(o, "attempts")] == runs
+
+
 def test_a_stale_attempt_keeps_its_number_until_its_repeat(lab):
     runs = lab.pto((80, 80), (90, 90), (100, 100))
     own = lab.config["attempts"]["pto"]

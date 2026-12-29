@@ -36,6 +36,7 @@ AGAIN_0, ON_FILE, NO_REPEAT = ("test_attempt_0_run_again_late_is_judged_against_
                                "test_an_attempt_0_that_started_late_and_is_no_repeat")
 Q4, Q5, Q6 = ("test_reading_Q4_attempt_0s_runs_on_both_sides_of_a_later_attempt", "test_reading_Q5_ppos_attempt_0_run_again_late",
               "test_reading_Q6_one_that_was_broken_off_is_no_third_crash")
+IMPORTED = "test_a_run_that_was_imported_stands_where_it_started"
 HOLES, STALE_NUMBER = "test_numbers_that_no_repeat_explains", "test_a_stale_attempt_keeps_its_number_until_its_repeat"
 BROKEN, BETWEEN, BROKEN_0, CALLED = ("test_a_run_that_was_broken_off_waits", "test_one_between_crashes_ends_the_row",
                                      "test_an_attempt_0_that_was_broken_off_is_not_said_to_have_crashed", "test_what_may_stand_under_crashes")
@@ -131,6 +132,7 @@ BREAKS = [  # (point, what, file, old, new, tests that must turn red)
     ("7", "also for one that the fault ended", P, "else run in aside and n >= 0)", "else False)", [WAITS, AGAIN_0]),
     ("7", "and for a stale one", P, 'found["no_attempt"] | found["stale"], sorted', 'found["no_attempt"], sorted', [STALE_NUMBER, NAMED]),
     ("7", "judged in the order of the runs, not of the numbers", P, "key=lambda x: x[1][0].order):", "key=lambda x: x[0]):", [LATE, AGAIN_0, ON_FILE]),
+    ("7", "by when they started, not by the ledger's order", P, 'sorted(found["attempts"].values(), key=lambda run: run.order), (n for', '[*found["attempts"].values()], (n for', [IMPORTED]),
     ("7", "attempt 0 among them", P, "key=lambda x: x[1][0].order):", "key=lambda x: (x[0] > 0, x[1][0].order)):", [AGAIN_0, ON_FILE, NO_REPEAT, Q5]),
     ("7", "a lower number is a repeat", P, "        if higher is not None and not any(", "        if False and not any(", [NO_REPEAT, HOLES]),
     ("7", "of a run that had the number", P, "if higher is not None and not any(given.get(x) == n and ", "if higher is not None and not any(", [HOLES]),

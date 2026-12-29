@@ -431,7 +431,8 @@ def same_code(log, arm, own, constructed):
         first = code(runs[0]) if runs else set()
         for run in runs[1:]:
             if odd := sorted((name, str(digest)) for name, digest in code(run) - first if digest not in excused):
-                raise R.Refused(f"{run.id} has for {odd[0][0]} the sha256 {odd[0][1]}, which {runs[0].id} has not, and an attempt changes the arm's one file alone (4.2)")
+                raise R.Refused(f"{run.id} has for {odd[0][0]} the sha256 {odd[0][1]}, which {runs[0].id} has not. An attempt changes the arm's one file alone (4.2), "
+                                "so a decision under `same_scores` has to hold that sha256 and say that no score changes")
 
 
 def setup(result):
