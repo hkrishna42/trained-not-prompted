@@ -25,6 +25,12 @@ def test_independent_uniform_draws_at_the_limit():
     assert d.expected(skus(12, 1e4, 0.0), sets=4000)[0] == pytest.approx(A / 6, rel=0.01)
 
 
+def test_loadings_between_0_and_1():
+    """Invented: 8 SKUs, s = 0.05 far inside the limit, loadings 0.6. The mean is s (0.6 z + 0.8 mean of e), so the
+    figure is s sqrt(0.36 + 0.64 / 8) = 0.05 sqrt(0.44) = 0.033166."""
+    assert d.expected(skus(8, 0.05, 0.6), sets=4000)[0] == pytest.approx(0.033166, rel=0.01)
+
+
 def test_only_the_drawn_skus_of_the_one_department_count():
     others = skus(9, 0.3, 1.0, "FOODS_1") + [{"dept": "FOODS_3", "source": "edge_inelastic", "s": 0.3, "loading": 1.0}] * 9
     assert d.expected(skus(8, 0.01, 1.0) + others, sets=200) == d.expected(skus(8, 0.01, 1.0), sets=200)

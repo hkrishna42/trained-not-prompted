@@ -808,7 +808,9 @@ def draws_against_expected(r: dict) -> str:
             f"{x['metrics']['worlds']} worlds if the draw of env_spec 5.2, step 4, is right, with its truncation and loadings (D-0581). ")
     found = (f"It does. Step 4 gives {x['expected']:.3f}. " if x["within"] else
              "It does not: **the check failed.** The figure that step 4 gives is not printed (D-0581). ")
-    return head + found + "The check is coarse: it would catch a draw half as wide, and would often pass one that is narrower by a fifth."
+    return head + found + ("The check is coarse. A right draw would fail it once in 20 times. A draw half as wide would be caught, and one that is narrower by a fifth would pass about three times in five. "
+                           "It would catch a draw in which all SKUs of the department move together, and it cannot show whether the small loadings were applied. "
+                           "It uses the function that also drew the worlds, so a fault inside that function would not show here; the tests hold it against cases worked out by hand.")
 
 
 def corners_against_expected(r: dict) -> str:
