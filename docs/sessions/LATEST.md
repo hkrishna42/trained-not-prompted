@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T18:54:56Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 79/142 done. Ledger: 5413 events.
+== LAB BRIEF 2026-12-29T19:02:48Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 79/142 done. Ledger: 5415 events.
 In flight:
   T2.9 [in_progress] red-team: Break the simulator before a learner does
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
@@ -23,11 +23,12 @@ Last handover (2026-12-29T18:49:31Z by lead):
   NEXT: When prof-rl has filed on T3.14a: send the author a20211d23402b1712 both reports of round 3 (prof-stats: a run of experiments.ppo.run with a final seed closes the line whatever its arm; two conditions for D-0606's exception on the index; the stop message). Then as in the last handover: merge after mg-30's result, T0.11 to its author after test-engineer's report, steps 3 and 4 of T2.9 by red-team a
   RISKS: The folders of T2.9's step 2 stay closed; no merge that touches src/storegym, naive.py, oracle.py, refdp.py, refmodel.py, evaluate.py or uv.lock before step 3 has ended. The amendment waits for Hari. Never git add -A.
 Reviews not yet passed:
-  task:T0.11 integrity-auditor: revise (docs/reviews/task-T0.11__integrity-auditor__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r3.md)
   task:T3.6a prof-rl: revise (docs/reviews/task-T3.6a__prof-rl__r1.md)
   task:T3.6a test-engineer: revise (docs/reviews/task-T3.6a__test-engineer__r1.md)
+  task:T0.11 integrity-auditor: revise (docs/reviews/task-T0.11__integrity-auditor__r1.md)
 Budget: api $0/$600, gpu $0/$150
-Integrity: all checks pass.
+INTEGRITY FAILURES (fix before anything else):
+  C4-runs: results/R-20261229-190236-0b23df is not a registered run
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
 ```
