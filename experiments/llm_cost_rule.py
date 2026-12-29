@@ -187,6 +187,7 @@ def day_cost(runs, read, left_out=()):
     run that made the call booked, since a line from file has a charge of 0 (10.4). Calls that a further run asked again are not in the
     last run's log and do not count (5.5, S1): what was booked for them stands beside the mean."""
     out, asked, calls, booked, answered, episodes, models, settings = {x["episode"] for x in left_out}, {}, {}, {}, set(), {}, set(), []
+    stood = set()                                                # the calls that ended as a transport fallback and were not asked again
     for run in runs:
         for c in filter(daily, read(run)):
             at, by = c["context"], c["run_id"]
@@ -206,6 +207,8 @@ def day_cost(runs, read, left_out=()):
             models.add(c["model"])
             if c["counted_as"]:
                 answered.add(day)
+            if c["counted_as"] == "transport" and episode not in out:
+                stood.add((by, c["call"]))
             if c["request"] not in settings:
                 settings.append(c["request"])
 
@@ -231,7 +234,8 @@ def day_cost(runs, read, left_out=()):
         raise ValueError(f"one cost from {' and '.join(sorted(sources)) if len(sources) > 1 else 'two models' if len(models) > 1 else 'two settings of the call'}")
     own = {(by, *k): x for by, lines in asked.items() for k, x in lines.items() if daily(x)}
     return {"model": models.pop(), "runs": runs, "booked_by": sorted(asked), "usd_per_day": sum(u for e, u in booked.values() if e not in out) / days,
-            "from": sources.pop(), "episodes": len(episodes) - len(out), "days": days, "left_out": named,
+            "from": sources.pop(), "episodes": len(episodes) - len(out), "days": days, "left_out": named, "request": settings[0],
+            "fallback_days": len(stood), "fallback_usd": sum(u for (by, call, _), (_, u) in booked.items() if (by, call) in stood),
             "asked_again_usd": sum(paid(x) for k, x in own.items() if k not in booked), "reserve_usd": max(x["reserve_usd"] or 0 for x in own.values())}
 
 
@@ -401,8 +405,10 @@ def second_use(given, run_dir):
     if "llm-A-practice" in given["arms"] and "llm-A-practice" not in found:
         found["llm-A-practice"] = {"model": given["models"][0], "usd_per_day": found["llm-A"]["usd_per_day"], "from": "llm-A"}
     p = again(given, {arm: c["usd_per_day"] for arm, c in found.items()})
+    expected = {"guard": GUARD // 2, "practice": PRACTICE, "evaluator": 2 if given["step"] < 5 else 1}  # 9.5: the guard plays two prompts
     for c in found.values():
         if "reserve_usd" in c:                                   # the free tenth is a ninth of the limit
+            c["expected_episodes"] = expected.get(c["from"], 1)
             c["outages_in_the_free_tenth"] = int(p["limit_usd"] / 9 // (OUTAGE_TRIES * Fraction(c["reserve_usd"]))) if c["reserve_usd"] else None
     rest = unused(run_dir.parent, inputs, {run for c in found.values() for run in (*c.get("runs", ()), *c.get("booked_by", ()))}, read)
     metrics = {"step": p["step"]} | ({"pairs": p["pairs"]} if p["before"] == "llm-v1" else {"attempts": p["attempts"]} if p["attempts"] is not None else {})
@@ -422,15 +428,24 @@ def second_use(given, run_dir):
             print(f"- {arm} is passed over")
         for x in found.get(arm, {}).get("left_out", ()):
             print(f"- {arm} leaves out {x['episode']}: {x['days']} days, {float(x['usd']):,.2f} USD, {x['decision']}")
+    for arm, c in found.items():
+        if c["from"] == "evaluator":
+            print(f"- {arm} stands at the evaluator's cost: by the input no guard was played")
+        if "request" in c:
+            print(f"- {arm} was called with " + ", ".join(f"{k} {json.dumps(v, default=str) if isinstance(v, dict) else v}"
+                                                         for k, v in c["request"].items() if k not in ("model", "provider")))
     for arm, why in given["absent"].items():
         print(f"- {arm} is not in the sum: {why}")
     for run, x in rest.items():
         print(f"- {run} gave nothing to the sum: " + (f"{', '.join(x['models'])}, {', '.join(x['from'])}, {float(x['booked_usd']):,.2f} USD" if x else "no call log"))
-    print("\nAsked again: booked for calls that a further run asked again, and not in the mean. Outages: how many the free tenth holds.\n\n"
-          "| Arm | Model | Runs | USD a day | from | Episodes | Days | Asked again, USD | Outages |\n|---|---|---|---|---|---|---|---|---|")
+    print("\nEpisodes: those behind the mean, of those that 9.5 and 9.7 expect. Fallbacks: days that ended as a transport fallback and stand, in "
+          "the mean.\nAsked again: booked for calls that a further run asked again, and not in the mean. Outages: how many the free tenth holds.\n"
+          "\"Asked again\" is complete only if every run of each arm is among the inputs. Runs named: "
+          + ", ".join(f"{arm} {len({*c['runs'], *c['booked_by']})}" for arm, c in found.items() if "runs" in c) + ".\n\n"
+          "| Arm | Model | Runs | USD a day | from | Episodes | Days | Fallbacks, USD | Asked again, USD | Outages |\n|---|---|---|---|---|---|---|---|---|---|")
     for arm, c in found.items():
-        print(f"| {arm} | {c['model']} | " + (f"{', '.join(c['runs'])} | {float(c['usd_per_day']):.6f} | {c['from']} | {c['episodes']} | {c['days']} | "
-              f"{float(c['asked_again_usd']):,.2f} | {c['outages_in_the_free_tenth']} |" if "runs" in c else f"at llm-A's cost | {float(c['usd_per_day']):.6f} | | | | | |"))
+        print(f"| {arm} | {c['model']} | " + (f"{', '.join(c['runs'])} | {float(c['usd_per_day']):.6f} | {c['from']} | {c['episodes']} of {c['expected_episodes']} | {c['days']} | "
+              f"{c['fallback_days']} days, {float(c['fallback_usd']):,.2f} | {float(c['asked_again_usd']):,.2f} | {c['outages_in_the_free_tenth']} |" if "runs" in c else f"at llm-A's cost | {float(c['usd_per_day']):.6f} | | | | | | |"))
     print("\n| Part still to do | Arm | Episodes | Calls | USD |\n|---|---|---|---|---|")
     for r in p["parts"]:
         print(f"| {r['part']} | {r['arm']} | {r['episodes']} | {r['calls']:,} | {float(r['usd']):,.2f} |")

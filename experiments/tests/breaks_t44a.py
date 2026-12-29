@@ -20,7 +20,7 @@ BREAKS = [  # old text, new text, the names of the tests that should notice (non
     (STEPS, "for s in (1, 2, 3, 6) if s > step", ""),
     (STEPS, "for s in (1, 3, 4, 5, 6) if s > step", ""),
     (f"return [step, *(s {STEPS})]", "return [0, 1, 3, 6]", ""),
-    ('given["step"] < 5 else 1', "step < 5 else 1", ""),
+    ('rounds * (2 if given["step"] < 5 else 1)', "rounds * (2 if step < 5 else 1)", ""),
     ("return 24 if step < 3 else", "return 24 if step < 4 else", ""),
     ("if step < 1 and arm.startswith", "if step < 2 and arm.startswith", ""),
     ('add("reflection", arm, 0, PRACTICE)', 'add("reflection", arm, 0, 0)', ""),
@@ -106,6 +106,21 @@ BREAKS = [  # old text, new text, the names of the tests that should notice (non
     # round 1: Hari is told at the second decision
     ('given.get("last_step", given["step"]) != step', 'given.get("last_step", step) != step', "second_decision_hari or fall_to_step_1"),
     ('        if p["tell_hari"]:\n', "        if False:\n", "second_decision_hari"),
+    # round 2: what else is shown
+    ('re.fullmatch(r"D-\\d{4}", x)', 're.match(r"D-\\d{4}", x)', "left_out_cannot_say"),
+    ('re.fullmatch(r"D-\\d{4}", x)', 'x.startswith("D-")', "cannot_be_one"),
+    ('"He may raise the cap in place of the cut (9.6).")', '"")', "second_decision_hari"),
+    ('if c["counted_as"] == "transport" and episode not in out:', 'if c["counted_as"] == "transport":', "fallback_days_that_stand"),
+    ('if c["counted_as"] == "transport" and episode not in out:', "if False:", "fallback_days_that_stand"),
+    ("if (by, call) in stood)", "if False)", "fallback_days_that_stand"),
+    ('"guard": GUARD // 2,', '"guard": GUARD,', "number_expected"),
+    ('"evaluator": 2 if given["step"] < 5 else 1}', '"evaluator": 2}', "number_expected"),
+    ("{c['episodes']} of {c['expected_episodes']}", "{c['episodes']}", "number_expected"),
+    ("{c['fallback_days']} days, {float(c['fallback_usd']):,.2f} | ", "", "fallback_days_are_printed"),
+    ('        if c["from"] == "evaluator":\n', "        if False:\n", "played_no_guard"),
+    ('        if "request" in c:\n', "        if False:\n", "call_parameters"),
+    ("complete only if every run of each arm is among the inputs", "complete", "free_tenth"),
+    ("len({*c['runs'], *c['booked_by']})", "len(c['runs'])", "free_tenth"),
 ]
 
 kit.RUNNER, kit.AP, kit.EV, kit.RR = "experiments/llm_cost_rule.py", TESTS, TESTS, TESTS  # result.json gives the sha256 of these
