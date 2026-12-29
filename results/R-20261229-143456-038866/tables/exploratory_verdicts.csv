@@ -1,0 +1,12 @@
+side,verdict,rows
+held_out,unlike,4
+held_out,within the limit,10
+held_out,not settled,5
+held_out,no result,2
+held_out,not printed,2
+held_out,"not printed, unlike",0
+in_sample,unlike,1
+in_sample,no flag (in-sample),18
+in_sample,no result,2
+in_sample,not printed,1
+in_sample,"not printed, unlike",0

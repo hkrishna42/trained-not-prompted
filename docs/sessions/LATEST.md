@@ -1,11 +1,11 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T14:38:46Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 74/140 done. Ledger: 5118 events.
+== LAB BRIEF 2026-12-29T14:40:30Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 75/140 done. Ledger: 5123 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
-  T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
+  T2.10 [in_progress] stats-analyst: Realism report: simulated against held-out data
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
   T2.6e [in_progress] calibration-analyst: The check of env_spec 5.2 before G2, on the written worlds
   T3.7f [in_progress] stats-analyst: The counting code follows the supplement of T2.9b: an own error stays the cause, and a later closing note cannot turn a no into a yes
@@ -14,7 +14,6 @@ In flight:
   T3.6a [in_progress] stats-analyst: The verdict program for T3.6's tuning loops: the heuristic's attempts 6 to 30, pto and ppo
   T4.4a [in_progress] llm-engineer: The cost rule's second use: before each prompt attempt as a warning, and once more after the last model arm is frozen
 Ready to start (dependencies met):
-  T2.10 stats-analyst      Realism report: simulated against held-out data
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T2.6f calibration-analyst The six dev worlds a second time, with the other fit's demand for slow sellers: D-0445's exploratory comparison
   T4.2e llm-engineer       A reply under another model's name: the client and the runner follow protocol v1.11.0

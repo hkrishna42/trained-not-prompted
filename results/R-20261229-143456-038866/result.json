@@ -1,0 +1,1761 @@
+{
+ "metrics": {
+  "comparisons": 19,
+  "unlike": 4,
+  "within_the_limit": 10,
+  "not_settled": 5,
+  "no_result": 2,
+  "in_sample_unlike": 1,
+  "in_sample_no_flag": 18,
+  "in_sample_no_result": 2,
+  "not_printed": 2,
+  "not_printed_unlike": 0
+ },
+ "data_origin": "fitted-M5",
+ "note": "Files of a run on recorded sales reach git only after Hari's signature (event 3533, point 1).",
+ "opens_with": [
+  "On held-out days the simulated demand is unlike the recorded sales in 4 of 19 comparisons: daily sales, volume group 1; daily sales, volume group 4; daily sales, volume group 5; price response, set at the low edge. In 10 the difference is within a limit set beforehand, and in 5 that is not settled. The same days also chose the model, the comparison with the worlds is in-sample, and no test store was compared.",
+  "Days at a price outside 0.50 to 1.20 of the list price that the worlds hold are not among these days. That takes days from fewer than ten items. With those days no row would have another verdict.",
+  "Of the 21 comparisons set beforehand, 2 have no result: weekday pattern, FOODS_2 (fewer than five items). That says nothing for or against the simulator.",
+  "2 of the 21 rows are not printed, because fewer than ten items stand behind them. The numbers above count them. None of them is unlike the data.",
+  "Daily sales, zero days and high days are read from the same counts of the same items, and one fault, such as a wrong k, can show in all three. Several rows that are unlike may therefore be one fault, and several that are within the limit are not separate confirmations."
+ ],
+ "definitions": {
+  "path": "docs/review_responses/T2.10a-definitions.md",
+  "commit": "d62c280a8987aea61d768b43f2dace750d3ae26b",
+  "sha256": "00242d25563f84adde081e3e7a9b33ce02df33aea8cc81679f401fb0b28097dc",
+  "first_fit": "R-20261228-151524-51529e",
+  "fixed_before_the_first_fit": true
+ },
+ "caption": "Recorded sales and simulated demand at the six train-and-dev stores on the held-out days. (a) Share of selling days with at most x units, by volume group, numbered from the best sellers down. A curve has a step only at counts so far apart that at least five items have a day with a sale between two of them. (b) Share of days without a sale, long runs without one left out. (c) Mean sales of a weekday over the average of the seven, Monday to Sunday. The intervals cover all seven at once. Whether a department is within the limit is judged with a margin for each weekday, which is never wider. (d) How much sales moved with the price, as a factor of what the simulator says, for items whose elasticity the data gave (drawn) and for those placed at an edge of their band (low, high). In-sample only its verdict is given, so it has no marker. (e) Share of days above the count that the held-out side's demand does not exceed with probability 0.95. Rows by volume group and by source with fewer than ten items behind them are not printed, and neither are numbers that rest on days of fewer than five items. Exploratory (protocol 1). The definitions (T2.10a-definitions.md, commit d62c280a8987aea61d768b43f2dace750d3ae26b) were fixed before these sales were first fitted (R-20261228-151524-51529e).",
+ "what_the_fit_had_already_shown_on_these_days": {
+  "run": "R-20261228-151524-51529e",
+  "holdout_checks": {
+   "days": 39715,
+   "coverage_by_pit": {
+    "0.5": 0.49628033287347567,
+    "0.8": 0.793201359357374
+   },
+   "coverage_by_interval": {
+    "0.5": 0.7261236308699484,
+    "0.8": 0.912854085358177
+   },
+   "coverage_by_interval_expected": {
+    "0.5": 0.7257767193102935,
+    "0.8": 0.9144239389228761
+   },
+   "pit_histogram": [
+    0.1121876451623711,
+    0.11076170507677076,
+    0.10693344413642769,
+    0.102489042066371,
+    0.10075503432337607,
+    0.09864455102380898,
+    0.0959685087733455,
+    0.09059956397240276,
+    0.08704950998487127,
+    0.09461099548025487
+   ],
+   "pearson_dispersion": 1.1370744016401504,
+   "mean_pearson_residual": -0.04549079997803342,
+   "residual_autocorrelation": {
+    "1": 0.11794309210415972,
+    "7": 0.06755521459504633,
+    "28": 0.03944636606214161
+   }
+  },
+  "item_stores_below_the_floor_on_k": {
+   "items": 0,
+   "item_stores": 0,
+   "score_at_k_min": null,
+   "score_at_k_hat": null
+  }
+ },
+ "beside_the_comparisons": [
+  "Daily sales, zero days and high days are read from the same counts of the same items, and one fault, such as a wrong k, can show in all three. Several rows that are unlike may therefore be one fault, and several that are within the limit are not separate confirmations.",
+  "The comparisons below use the same days and the same fit. They look at the same evidence from another side and are not further evidence. The in-sample side is a third look at these days.",
+  "21 comparisons were set beforehand on the held-out days, and the same 21 in-sample. No verdict is adjusted for their number.",
+  "The limits are judgements that were made before any data were seen.",
+  "No comparison isolates event days. A fault there can stay unseen, and the simulator then looks more like the data than it is.",
+  "A world begins 28 days before the window. Where only longer runs without a sale are suspect, too few of the window's first days count as suspect in it. In-sample the worlds then seem to have too many zero days after the rule, which is against the simulator.",
+  "Two rules were changed in the simulator's favour before the count. The rule behind \"within the limit\" was changed for daily sales and weekdays, after thirty simulated sets had shown that a right simulator was rarely confirmed in the weekday rows. It can only turn \"not settled\" into \"within the limit\". And days at a price outside the span around the worlds' list price were left out after the first review, so that no item's sales can be worked out from this report. The definitions were fixed before the recorded sales were first fitted."
+ ],
+ "verdicts": {
+  "held_out": {
+   "unlike": 4,
+   "within the limit": 10,
+   "not settled": 5,
+   "no result": 2
+  },
+  "in_sample": {
+   "unlike": 1,
+   "no flag (in-sample)": 18,
+   "no result": 2
+  }
+ },
+ "not_printed": {
+  "held_out": {
+   "rows": 2,
+   "unlike": 0
+  },
+  "in_sample": {
+   "rows": 1,
+   "unlike": 0
+  }
+ },
+ "interval": [
+  "Except for the price response, an interval speaks for these items, in weeks like these. The autocorrelation of the fit's residuals on these days is 0.068 at 7 days and 0.039 at 28 days (R-20261228-151524-51529e). That is the one of single days of single items at single stores, so a shock that a store's items share for weeks may hardly show in it.",
+  "So each of these rows has a link between its weeks: one price week at a time is left out, and the link is the autocorrelation of these differences from one week to the next. By chance alone it mostly stays within about 0.4, so it can show a strong link and cannot exclude a weak one. It is above 0.4 in 5 of the 17 rows that have one. That is more than a quarter of them, so a count on simulated sales whose weeks hang together is due (D-0374)."
+ ],
+ "links_between_weeks": {
+  "rows_that_have_one": 17,
+  "above_0.4": 5,
+  "a_later_count_is_due": true
+ },
+ "rows": [
+  {
+   "comparison": "daily_sales",
+   "row": "volume group 1",
+   "held_out": {
+    "items": 10,
+    "withheld": {
+     "the mean units over all days": "the days that fewer than five items lose to their price could be worked out with this group's"
+    },
+    "verdict": "unlike",
+    "a_difference_is_there": true,
+    "at": 10,
+    "farthest_at": 10,
+    "estimate": -0.054,
+    "low": -0.075,
+    "high": -0.032,
+    "farthest": -0.07,
+    "recorded": 0.803,
+    "simulated": 0.749,
+    "limit": 0.05,
+    "curve": {
+     "x": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      29,
+      32
+     ],
+     "recorded": [
+      0.116,
+      0.242,
+      0.357,
+      0.459,
+      0.544,
+      0.618,
+      0.677,
+      0.722,
+      0.765,
+      0.803,
+      0.83,
+      0.854,
+      0.873,
+      0.888,
+      0.9,
+      0.912,
+      0.922,
+      0.931,
+      0.941,
+      0.945,
+      0.951,
+      0.956,
+      0.96,
+      0.964,
+      0.969,
+      0.972,
+      0.975,
+      0.98,
+      0.986
+     ],
+     "simulated": [
+      0.113,
+      0.228,
+      0.333,
+      0.425,
+      0.504,
+      0.571,
+      0.628,
+      0.675,
+      0.715,
+      0.749,
+      0.777,
+      0.801,
+      0.822,
+      0.839,
+      0.854,
+      0.867,
+      0.879,
+      0.889,
+      0.897,
+      0.905,
+      0.912,
+      0.918,
+      0.923,
+      0.928,
+      0.933,
+      0.937,
+      0.941,
+      0.947,
+      0.955
+     ]
+    },
+    "mean_units_a_day": {
+     "recorded": {
+      "after the rule": 6.48
+     },
+     "simulated": {
+      "after the rule": 8.32
+     }
+    },
+    "link_between_weeks": 0.488,
+    "says": [
+     "In tests on simulated sales a right simulator showed a difference in this row in 11 of 200 (nb), 16 of 200 (zinb), 17 of 200 (edges) sets fitted as here, and in 10 of 200 (nb), 7 of 200 (zinb), 6 of 200 (edges) with the set's true values.",
+     "The farthest that any difference reaches with its own margin: -0.070 (at most 10 units). That decides whether the row is within the limit.",
+     "Mean units a day after the rule: 6.48 recorded and 8.32 simulated. No limit was set for the level.",
+     "The mean units over all days are withheld, because the days that fewer than five items lose to their price could be worked out with this group's.",
+     "The weeks behind this row hang together: 0.488 from one week to the next, where chance alone mostly stays within about 0.4. Its interval is probably too short, and rates counted on independent days do not describe it."
+    ]
+   },
+   "counted": {
+    "right_fitted_called_unlike": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_called_within": "nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "right_fitted_not_settled": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_shows_a_difference": "nb 11 of 200, zinb 16 of 200, edges 17 of 200",
+    "right_true_values_shows_a_difference": "nb 10 of 200, zinb 7 of 200, edges 6 of 200",
+    "right_fitted_weeks_hang_together": "nb 2 of 200, zinb 2 of 200, edges 0 of 200",
+    "twice_the_limit_fitted_called_unlike": "k too small: nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "the_limit_true_values_called_within": "k too small: nb 4 of 200, zinb 1 of 200, edges 1 of 200",
+    "the_limit_fitted_called_within": "k too small: nb 1 of 200, zinb 6 of 200, edges 2 of 200",
+    "the_limit_fitted_not_settled": "k too small: nb 79 of 200, zinb 79 of 200, edges 88 of 200",
+    "the_limit_fitted_called_unlike": "k too small: nb 120 of 200, zinb 115 of 200, edges 110 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 10,
+    "verdict": "no flag (in-sample)",
+    "at": 12,
+    "estimate": -0.031,
+    "low": -0.053,
+    "high": -0.009,
+    "recorded": 0.854,
+    "simulated": 0.823,
+    "limit": 0.05
+   }
+  },
+  {
+   "comparison": "daily_sales",
+   "row": "volume group 2",
+   "held_out": {
+    "items": 10,
+    "verdict": "within the limit",
+    "a_difference_is_there": true,
+    "at": 9,
+    "farthest_at": 7,
+    "estimate": 0.027,
+    "low": 0.011,
+    "high": 0.043,
+    "farthest": 0.036,
+    "recorded": 0.884,
+    "simulated": 0.911,
+    "limit": 0.05,
+    "curve": {
+     "x": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      19,
+      22
+     ],
+     "recorded": [
+      0.24,
+      0.427,
+      0.572,
+      0.675,
+      0.748,
+      0.8,
+      0.835,
+      0.866,
+      0.884,
+      0.903,
+      0.915,
+      0.924,
+      0.933,
+      0.937,
+      0.941,
+      0.946,
+      0.952,
+      0.958,
+      0.969
+     ],
+     "simulated": [
+      0.226,
+      0.42,
+      0.571,
+      0.683,
+      0.763,
+      0.82,
+      0.861,
+      0.89,
+      0.911,
+      0.927,
+      0.939,
+      0.948,
+      0.955,
+      0.961,
+      0.966,
+      0.97,
+      0.973,
+      0.979,
+      0.984
+     ]
+    },
+    "mean_units_a_day": {
+     "recorded": {
+      "over all days": 2.73,
+      "after the rule": 3.8
+     },
+     "simulated": {
+      "over all days": 3.41,
+      "after the rule": 3.45
+     }
+    },
+    "link_between_weeks": 0.176,
+    "says": [
+     "A difference is there, and it is smaller than the limit.",
+     "In tests on simulated sales a right simulator showed a difference in this row in 12 of 200 (nb), 14 of 200 (zinb), 12 of 200 (edges) sets fitted as here, and in 8 of 200 (nb), 7 of 200 (zinb), 6 of 200 (edges) with the set's true values.",
+     "The farthest that any difference reaches with its own margin: 0.036 (at most 7 units). That decides whether the row is within the limit.",
+     "Mean units a day: 2.73 recorded and 3.41 simulated over all days, 3.80 and 3.45 after the rule. No limit was set for the level."
+    ]
+   },
+   "counted": {
+    "right_fitted_called_unlike": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_called_within": "nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "right_fitted_not_settled": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_shows_a_difference": "nb 12 of 200, zinb 14 of 200, edges 12 of 200",
+    "right_true_values_shows_a_difference": "nb 8 of 200, zinb 7 of 200, edges 6 of 200",
+    "right_fitted_weeks_hang_together": "nb 1 of 200, zinb 4 of 200, edges 2 of 200",
+    "twice_the_limit_fitted_called_unlike": "k too small: nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "the_limit_true_values_called_within": "k too small: nb 4 of 200, zinb 0 of 200, edges 1 of 200",
+    "the_limit_fitted_called_within": "k too small: nb 5 of 200, zinb 1 of 200, edges 5 of 200",
+    "the_limit_fitted_not_settled": "k too small: nb 84 of 200, zinb 87 of 200, edges 98 of 200",
+    "the_limit_fitted_called_unlike": "k too small: nb 111 of 200, zinb 112 of 200, edges 97 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 10,
+    "verdict": "no flag (in-sample)",
+    "at": 7,
+    "estimate": 0.032,
+    "low": 0.015,
+    "high": 0.049,
+    "recorded": 0.835,
+    "simulated": 0.867,
+    "limit": 0.05
+   }
+  },
+  {
+   "comparison": "daily_sales",
+   "row": "volume group 3",
+   "held_out": {
+    "items": 10,
+    "verdict": "within the limit",
+    "a_difference_is_there": true,
+    "at": 1,
+    "farthest_at": 1,
+    "estimate": -0.02,
+    "low": -0.038,
+    "high": -0.002,
+    "farthest": -0.035,
+    "recorded": 0.426,
+    "simulated": 0.407,
+    "limit": 0.05,
+    "curve": {
+     "x": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "recorded": [
+      0.426,
+      0.664,
+      0.808,
+      0.885,
+      0.934,
+      0.956,
+      0.97,
+      0.981,
+      0.987,
+      0.992
+     ],
+     "simulated": [
+      0.407,
+      0.658,
+      0.803,
+      0.884,
+      0.929,
+      0.956,
+      0.971,
+      0.981,
+      0.987,
+      0.991
+     ]
+    },
+    "mean_units_a_day": {
+     "recorded": {
+      "over all days": 1.15,
+      "after the rule": 1.58
+     },
+     "simulated": {
+      "over all days": 1.55,
+      "after the rule": 1.59
+     }
+    },
+    "link_between_weeks": 0.113,
+    "says": [
+     "A difference is there, and it is smaller than the limit.",
+     "In tests on simulated sales a right simulator showed a difference in this row in 9 of 200 (nb), 19 of 200 (zinb), 13 of 200 (edges) sets fitted as here, and in 5 of 200 (nb), 7 of 200 (zinb), 4 of 200 (edges) with the set's true values.",
+     "The farthest that any difference reaches with its own margin: -0.035 (at most 1 unit). That decides whether the row is within the limit.",
+     "Mean units a day: 1.15 recorded and 1.55 simulated over all days, 1.58 and 1.59 after the rule. No limit was set for the level."
+    ]
+   },
+   "counted": {
+    "right_fitted_called_unlike": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_called_within": "nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "right_fitted_not_settled": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_shows_a_difference": "nb 9 of 200, zinb 19 of 200, edges 13 of 200",
+    "right_true_values_shows_a_difference": "nb 5 of 200, zinb 7 of 200, edges 4 of 200",
+    "right_fitted_weeks_hang_together": "nb 1 of 200, zinb 3 of 200, edges 1 of 200",
+    "twice_the_limit_fitted_called_unlike": "k too small: nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "the_limit_true_values_called_within": "k too small: nb 0 of 200, zinb 3 of 200, edges 0 of 200",
+    "the_limit_fitted_called_within": "k too small: nb 4 of 200, zinb 7 of 200, edges 5 of 200",
+    "the_limit_fitted_not_settled": "k too small: nb 101 of 200, zinb 101 of 200, edges 104 of 200",
+    "the_limit_fitted_called_unlike": "k too small: nb 95 of 200, zinb 92 of 200, edges 91 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 10,
+    "verdict": "no flag (in-sample)",
+    "at": 2,
+    "estimate": 0.011,
+    "low": -0.007,
+    "high": 0.03,
+    "recorded": 0.664,
+    "simulated": 0.676,
+    "limit": 0.05
+   }
+  },
+  {
+   "comparison": "daily_sales",
+   "row": "volume group 4",
+   "held_out": {
+    "items": 10,
+    "verdict": "unlike",
+    "a_difference_is_there": true,
+    "at": 1,
+    "farthest_at": 1,
+    "estimate": -0.065,
+    "low": -0.088,
+    "high": -0.042,
+    "farthest": -0.087,
+    "recorded": 0.53,
+    "simulated": 0.465,
+    "limit": 0.05,
+    "curve": {
+     "x": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "recorded": [
+      0.53,
+      0.773,
+      0.886,
+      0.94,
+      0.967,
+      0.982,
+      0.99
+     ],
+     "simulated": [
+      0.465,
+      0.723,
+      0.856,
+      0.925,
+      0.96,
+      0.978,
+      0.988
+     ]
+    },
+    "mean_units_a_day": {
+     "recorded": {
+      "over all days": 0.72,
+      "after the rule": 1.05
+     },
+     "simulated": {
+      "over all days": 1.22,
+      "after the rule": 1.25
+     }
+    },
+    "link_between_weeks": 0.047,
+    "says": [
+     "In tests on simulated sales a right simulator showed a difference in this row in 15 of 200 (nb), 17 of 200 (zinb), 13 of 200 (edges) sets fitted as here, and in 9 of 200 (nb), 8 of 200 (zinb), 4 of 200 (edges) with the set's true values.",
+     "The farthest that any difference reaches with its own margin: -0.087 (at most 1 unit). That decides whether the row is within the limit.",
+     "Mean units a day: 0.72 recorded and 1.22 simulated over all days, 1.05 and 1.25 after the rule. No limit was set for the level."
+    ]
+   },
+   "counted": {
+    "right_fitted_called_unlike": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_called_within": "nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "right_fitted_not_settled": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_shows_a_difference": "nb 15 of 200, zinb 17 of 200, edges 13 of 200",
+    "right_true_values_shows_a_difference": "nb 9 of 200, zinb 8 of 200, edges 4 of 200",
+    "right_fitted_weeks_hang_together": "nb 0 of 200, zinb 2 of 200, edges 0 of 200",
+    "twice_the_limit_fitted_called_unlike": "k too small: nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "the_limit_true_values_called_within": "k too small: nb 0 of 200, zinb 2 of 200, edges 1 of 200",
+    "the_limit_fitted_called_within": "k too small: nb 7 of 200, zinb 9 of 200, edges 11 of 200",
+    "the_limit_fitted_not_settled": "k too small: nb 114 of 200, zinb 105 of 200, edges 117 of 200",
+    "the_limit_fitted_called_unlike": "k too small: nb 79 of 200, zinb 86 of 200, edges 72 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 10,
+    "verdict": "no flag (in-sample)",
+    "at": 1,
+    "estimate": -0.046,
+    "low": -0.069,
+    "high": -0.023,
+    "recorded": 0.53,
+    "simulated": 0.484,
+    "limit": 0.05
+   }
+  },
+  {
+   "comparison": "daily_sales",
+   "row": "volume group 5",
+   "held_out": {
+    "items": 10,
+    "verdict": "unlike",
+    "a_difference_is_there": true,
+    "at": 2,
+    "farthest_at": 2,
+    "estimate": -0.061,
+    "low": -0.081,
+    "high": -0.041,
+    "farthest": -0.079,
+    "recorded": 0.847,
+    "simulated": 0.786,
+    "limit": 0.05,
+    "curve": {
+     "x": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "recorded": [
+      0.602,
+      0.847,
+      0.939,
+      0.967,
+      0.983,
+      0.989,
+      0.992
+     ],
+     "simulated": [
+      0.552,
+      0.786,
+      0.89,
+      0.938,
+      0.963,
+      0.976,
+      0.984
+     ]
+    },
+    "mean_units_a_day": {
+     "recorded": {
+      "over all days": 0.47,
+      "after the rule": 0.67
+     },
+     "simulated": {
+      "over all days": 0.78,
+      "after the rule": 0.8
+     }
+    },
+    "link_between_weeks": 0.1,
+    "says": [
+     "In tests on simulated sales a right simulator showed a difference in this row in 19 of 200 (nb), 11 of 200 (zinb), 20 of 200 (edges) sets fitted as here, and in 10 of 200 (nb), 6 of 200 (zinb), 11 of 200 (edges) with the set's true values.",
+     "The farthest that any difference reaches with its own margin: -0.079 (at most 2 units). That decides whether the row is within the limit.",
+     "Mean units a day: 0.47 recorded and 0.78 simulated over all days, 0.67 and 0.80 after the rule. No limit was set for the level."
+    ]
+   },
+   "counted": {
+    "right_fitted_called_unlike": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_called_within": "nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "right_fitted_not_settled": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_shows_a_difference": "nb 19 of 200, zinb 11 of 200, edges 20 of 200",
+    "right_true_values_shows_a_difference": "nb 10 of 200, zinb 6 of 200, edges 11 of 200",
+    "right_fitted_weeks_hang_together": "nb 2 of 200, zinb 0 of 200, edges 2 of 200",
+    "twice_the_limit_fitted_called_unlike": "k too small: nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "the_limit_true_values_called_within": "k too small: nb 3 of 200, zinb 0 of 200, edges 2 of 200",
+    "the_limit_fitted_called_within": "k too small: nb 29 of 200, zinb 16 of 200, edges 33 of 200",
+    "the_limit_fitted_not_settled": "k too small: nb 126 of 200, zinb 124 of 200, edges 119 of 200",
+    "the_limit_fitted_called_unlike": "k too small: nb 45 of 200, zinb 60 of 200, edges 48 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 10,
+    "verdict": "no flag (in-sample)",
+    "at": 2,
+    "estimate": -0.042,
+    "low": -0.064,
+    "high": -0.02,
+    "recorded": 0.847,
+    "simulated": 0.806,
+    "limit": 0.05
+   }
+  },
+  {
+   "comparison": "zero_days",
+   "row": "volume group 1",
+   "held_out": {
+    "items": 10,
+    "withheld": {
+     "the look over all days": "the days that fewer than five items lose to their price could be worked out with this group's"
+    },
+    "verdict": "within the limit",
+    "a_difference_is_there": false,
+    "shown_by": [],
+    "limit": 0.027,
+    "after_the_rule": {
+     "estimate": 0.004,
+     "low": -0.007,
+     "high": 0.014,
+     "recorded": 0.108,
+     "simulated": 0.111
+    },
+    "link_between_weeks": 0.151,
+    "says": [
+     "The look over all days is withheld, because the days that fewer than five items lose to their price could be worked out with this group's. The verdict rests on both looks all the same.",
+     "The weeks behind this row hang together: more than 0.4 from one week to the next (the number is withheld), where chance alone mostly stays within about 0.4. Its interval is probably too short, and rates counted on independent days do not describe it."
+    ]
+   },
+   "counted": {
+    "right_fitted_called_unlike": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_called_within": "nb 199 of 200, zinb 200 of 200, edges 200 of 200",
+    "right_fitted_not_settled": "nb 1 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_shows_a_difference": "nb 10 of 200, zinb 17 of 200, edges 17 of 200",
+    "right_true_values_shows_a_difference": "nb 10 of 200, zinb 11 of 200, edges 13 of 200",
+    "right_fitted_weeks_hang_together": "nb 2 of 200, zinb 3 of 200, edges 1 of 200",
+    "twice_the_limit_fitted_called_unlike": "too many zero days: nb 200 of 200, zinb 200 of 200, edges 200 of 200; too few zero days: nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "the_limit_true_values_called_within": "too many zero days: nb 1 of 200, zinb 2 of 200, edges 4 of 200; too few zero days: nb 7 of 200, zinb 6 of 200, edges 10 of 200",
+    "the_limit_fitted_called_within": "too many zero days: nb 3 of 200, zinb 2 of 200, edges 3 of 200; too few zero days: nb 8 of 200, zinb 5 of 200, edges 11 of 200",
+    "the_limit_fitted_not_settled": "too many zero days: nb 85 of 200, zinb 63 of 200, edges 94 of 200; too few zero days: nb 101 of 200, zinb 63 of 200, edges 90 of 200",
+    "the_limit_fitted_called_unlike": "too many zero days: nb 112 of 200, zinb 135 of 200, edges 103 of 200; too few zero days: nb 91 of 200, zinb 132 of 200, edges 99 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 10,
+    "withheld": {
+     "the look over all days": "the days that fewer than five items lose to their price could be worked out with this group's"
+    },
+    "verdict": "no flag (in-sample)",
+    "limit": 0.027,
+    "after_the_rule": {
+     "estimate": 0.005,
+     "low": -0.006,
+     "high": 0.016,
+     "recorded": 0.108,
+     "simulated": 0.112
+    }
+   }
+  },
+  {
+   "comparison": "zero_days",
+   "row": "volume group 2",
+   "held_out": {
+    "items": 10,
+    "verdict": "within the limit",
+    "a_difference_is_there": false,
+    "shown_by": [],
+    "limit": 0.05,
+    "after_the_rule": {
+     "estimate": 0.003,
+     "low": -0.013,
+     "high": 0.019,
+     "recorded": 0.223,
+     "simulated": 0.226
+    },
+    "over_all_days": {
+     "estimate": -0.208,
+     "low": -0.233,
+     "high": -0.182,
+     "recorded": 0.442,
+     "simulated": 0.234
+    },
+    "share_in_long_runs": {
+     "recorded": 0.281,
+     "simulated": 0.01
+    },
+    "link_between_weeks": 0.664,
+    "says": [
+     "Of the recorded days 28.1 percent stand in long runs without a sale, of the simulated days 1.0 percent. The data cannot say whether those were empty shelves or days without demand. If all were days without demand, the simulator has 20.8 points fewer zero days than the data.",
+     "The weeks behind this row hang together: 0.664 from one week to the next, where chance alone mostly stays within about 0.4. Its interval is probably too short, and rates counted on independent days do not describe it."
+    ]
+   },
+   "counted": {
+    "right_fitted_called_unlike": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_called_within": "nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "right_fitted_not_settled": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_shows_a_difference": "nb 19 of 200, zinb 20 of 200, edges 10 of 200",
+    "right_true_values_shows_a_difference": "nb 11 of 200, zinb 10 of 200, edges 8 of 200",
+    "right_fitted_weeks_hang_together": "nb 2 of 200, zinb 5 of 200, edges 0 of 200",
+    "twice_the_limit_fitted_called_unlike": "too many zero days: nb 200 of 200, zinb 200 of 200, edges 200 of 200; too few zero days: nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "the_limit_true_values_called_within": "too many zero days: nb 5 of 200, zinb 1 of 200, edges 3 of 200; too few zero days: nb 4 of 200, zinb 5 of 200, edges 4 of 200",
+    "the_limit_fitted_called_within": "too many zero days: nb 11 of 200, zinb 5 of 200, edges 6 of 200; too few zero days: nb 4 of 200, zinb 1 of 200, edges 3 of 200",
+    "the_limit_fitted_not_settled": "too many zero days: nb 99 of 200, zinb 93 of 200, edges 101 of 200; too few zero days: nb 91 of 200, zinb 50 of 200, edges 89 of 200",
+    "the_limit_fitted_called_unlike": "too many zero days: nb 90 of 200, zinb 102 of 200, edges 93 of 200; too few zero days: nb 105 of 200, zinb 149 of 200, edges 108 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 10,
+    "verdict": "no flag (in-sample)",
+    "limit": 0.05,
+    "after_the_rule": {
+     "estimate": 0.012,
+     "low": -0.004,
+     "high": 0.029,
+     "recorded": 0.223,
+     "simulated": 0.235
+    },
+    "over_all_days": {
+     "estimate": -0.2,
+     "low": -0.226,
+     "high": -0.174,
+     "recorded": 0.442,
+     "simulated": 0.242
+    }
+   }
+  },
+  {
+   "comparison": "zero_days",
+   "row": "volume group 3",
+   "held_out": {
+    "items": 10,
+    "verdict": "within the limit",
+    "a_difference_is_there": false,
+    "shown_by": [],
+    "limit": 0.05,
+    "after_the_rule": {
+     "estimate": 0.0003,
+     "low": -0.015,
+     "high": 0.016,
+     "recorded": 0.351,
+     "simulated": 0.352
+    },
+    "over_all_days": {
+     "estimate": -0.16,
+     "low": -0.174,
+     "high": -0.147,
+     "recorded": 0.528,
+     "simulated": 0.367
+    },
+    "share_in_long_runs": {
+     "recorded": 0.272,
+     "simulated": 0.024
+    },
+    "link_between_weeks": 0.301,
+    "says": [
+     "Of the recorded days 27.2 percent stand in long runs without a sale, of the simulated days 2.4 percent. The data cannot say whether those were empty shelves or days without demand. If all were days without demand, the simulator has 16.0 points fewer zero days than the data."
+    ]
+   },
+   "counted": {
+    "right_fitted_called_unlike": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_called_within": "nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "right_fitted_not_settled": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_shows_a_difference": "nb 17 of 200, zinb 40 of 200, edges 14 of 200",
+    "right_true_values_shows_a_difference": "nb 9 of 200, zinb 8 of 200, edges 10 of 200",
+    "right_fitted_weeks_hang_together": "nb 2 of 200, zinb 4 of 200, edges 0 of 200",
+    "twice_the_limit_fitted_called_unlike": "too many zero days: nb 200 of 200, zinb 200 of 200, edges 200 of 200; too few zero days: nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "the_limit_true_values_called_within": "too many zero days: nb 4 of 200, zinb 2 of 200, edges 5 of 200; too few zero days: nb 5 of 200, zinb 3 of 200, edges 4 of 200",
+    "the_limit_fitted_called_within": "too many zero days: nb 12 of 200, zinb 33 of 200, edges 8 of 200; too few zero days: nb 4 of 200, zinb 0 of 200, edges 3 of 200",
+    "the_limit_fitted_not_settled": "too many zero days: nb 109 of 200, zinb 125 of 200, edges 118 of 200; too few zero days: nb 77 of 200, zinb 27 of 200, edges 82 of 200",
+    "the_limit_fitted_called_unlike": "too many zero days: nb 79 of 200, zinb 42 of 200, edges 74 of 200; too few zero days: nb 119 of 200, zinb 173 of 200, edges 115 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 10,
+    "verdict": "no flag (in-sample)",
+    "limit": 0.05,
+    "after_the_rule": {
+     "estimate": 0.01,
+     "low": -0.005,
+     "high": 0.026,
+     "recorded": 0.351,
+     "simulated": 0.362
+    },
+    "over_all_days": {
+     "estimate": -0.153,
+     "low": -0.166,
+     "high": -0.139,
+     "recorded": 0.528,
+     "simulated": 0.375
+    }
+   }
+  },
+  {
+   "comparison": "zero_days",
+   "row": "volume group 4",
+   "held_out": {
+    "items": 10,
+    "verdict": "not settled",
+    "a_difference_is_there": true,
+    "shown_by": [
+     "after the rule"
+    ],
+    "limit": 0.05,
+    "after_the_rule": {
+     "estimate": -0.048,
+     "low": -0.065,
+     "high": -0.031,
+     "recorded": 0.459,
+     "simulated": 0.411
+    },
+    "over_all_days": {
+     "estimate": -0.206,
+     "low": -0.224,
+     "high": -0.188,
+     "recorded": 0.63,
+     "simulated": 0.424
+    },
+    "share_in_long_runs": {
+     "recorded": 0.316,
+     "simulated": 0.022
+    },
+    "link_between_weeks": 0.36,
+    "says": [
+     "A difference is there; whether it passes the limit is not settled.",
+     "In tests on simulated sales a right simulator showed a difference in this row in 54 of 200 (nb), 102 of 200 (zinb), 48 of 200 (edges) sets fitted as here, and in 12 of 200 (nb), 15 of 200 (zinb), 17 of 200 (edges) with the set's true values.",
+     "The difference shows after the rule.",
+     "Of the recorded days 31.6 percent stand in long runs without a sale, of the simulated days 2.2 percent. The data cannot say whether those were empty shelves or days without demand. If all were days without demand, the simulator has 20.6 points fewer zero days than the data."
+    ]
+   },
+   "counted": {
+    "right_fitted_called_unlike": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_called_within": "nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "right_fitted_not_settled": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_shows_a_difference": "nb 54 of 200, zinb 102 of 200, edges 48 of 200",
+    "right_true_values_shows_a_difference": "nb 12 of 200, zinb 15 of 200, edges 17 of 200",
+    "right_fitted_weeks_hang_together": "nb 1 of 200, zinb 3 of 200, edges 5 of 200",
+    "twice_the_limit_fitted_called_unlike": "too many zero days: nb 200 of 200, zinb 200 of 200, edges 200 of 200; too few zero days: nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "the_limit_true_values_called_within": "too many zero days: nb 5 of 200, zinb 3 of 200, edges 4 of 200; too few zero days: nb 5 of 200, zinb 8 of 200, edges 10 of 200",
+    "the_limit_fitted_called_within": "too many zero days: nb 70 of 200, zinb 109 of 200, edges 57 of 200; too few zero days: nb 1 of 200, zinb 0 of 200, edges 2 of 200",
+    "the_limit_fitted_not_settled": "too many zero days: nb 104 of 200, zinb 78 of 200, edges 108 of 200; too few zero days: nb 35 of 200, zinb 9 of 200, edges 40 of 200",
+    "the_limit_fitted_called_unlike": "too many zero days: nb 26 of 200, zinb 13 of 200, edges 35 of 200; too few zero days: nb 164 of 200, zinb 191 of 200, edges 158 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 10,
+    "verdict": "no flag (in-sample)",
+    "limit": 0.05,
+    "after_the_rule": {
+     "estimate": -0.032,
+     "low": -0.049,
+     "high": -0.016,
+     "recorded": 0.459,
+     "simulated": 0.427
+    },
+    "over_all_days": {
+     "estimate": -0.188,
+     "low": -0.206,
+     "high": -0.171,
+     "recorded": 0.63,
+     "simulated": 0.441
+    }
+   }
+  },
+  {
+   "comparison": "zero_days",
+   "row": "volume group 5",
+   "held_out": {
+    "items": 10,
+    "verdict": "within the limit",
+    "a_difference_is_there": true,
+    "shown_by": [
+     "after the rule"
+    ],
+    "limit": 0.05,
+    "after_the_rule": {
+     "estimate": -0.016,
+     "low": -0.025,
+     "high": -0.007,
+     "recorded": 0.606,
+     "simulated": 0.59
+    },
+    "over_all_days": {
+     "estimate": -0.122,
+     "low": -0.151,
+     "high": -0.093,
+     "recorded": 0.724,
+     "simulated": 0.602
+    },
+    "share_in_long_runs": {
+     "recorded": 0.3,
+     "simulated": 0.029
+    },
+    "link_between_weeks": 0.872,
+    "says": [
+     "A difference is there, and it is smaller than the limit.",
+     "In tests on simulated sales a right simulator showed a difference in this row in 160 of 200 (nb), 178 of 200 (zinb), 152 of 200 (edges) sets fitted as here, and in 15 of 200 (nb), 13 of 200 (zinb), 13 of 200 (edges) with the set's true values.",
+     "The difference shows after the rule.",
+     "Of the recorded days 30.0 percent stand in long runs without a sale, of the simulated days 2.9 percent. The data cannot say whether those were empty shelves or days without demand. If all were days without demand, the simulator has 12.2 points fewer zero days than the data.",
+     "The weeks behind this row hang together: 0.872 from one week to the next, where chance alone mostly stays within about 0.4. Its interval is probably too short, and rates counted on independent days do not describe it."
+    ]
+   },
+   "counted": {
+    "right_fitted_called_unlike": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_called_within": "nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "right_fitted_not_settled": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_shows_a_difference": "nb 160 of 200, zinb 178 of 200, edges 152 of 200",
+    "right_true_values_shows_a_difference": "nb 15 of 200, zinb 13 of 200, edges 13 of 200",
+    "right_fitted_weeks_hang_together": "nb 1 of 200, zinb 3 of 200, edges 1 of 200",
+    "twice_the_limit_fitted_called_unlike": "too many zero days: nb 200 of 200, zinb 200 of 200, edges 200 of 200; too few zero days: nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "the_limit_true_values_called_within": "too many zero days: nb 8 of 200, zinb 3 of 200, edges 8 of 200; too few zero days: nb 6 of 200, zinb 6 of 200, edges 4 of 200",
+    "the_limit_fitted_called_within": "too many zero days: nb 181 of 200, zinb 191 of 200, edges 180 of 200; too few zero days: nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "the_limit_fitted_not_settled": "too many zero days: nb 18 of 200, zinb 8 of 200, edges 20 of 200; too few zero days: nb 0 of 200, zinb 1 of 200, edges 1 of 200",
+    "the_limit_fitted_called_unlike": "too many zero days: nb 1 of 200, zinb 1 of 200, edges 0 of 200; too few zero days: nb 200 of 200, zinb 199 of 200, edges 199 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 10,
+    "verdict": "no flag (in-sample)",
+    "limit": 0.05,
+    "after_the_rule": {
+     "estimate": -0.002,
+     "low": -0.012,
+     "high": 0.008,
+     "recorded": 0.606,
+     "simulated": 0.604
+    },
+    "over_all_days": {
+     "estimate": -0.107,
+     "low": -0.138,
+     "high": -0.077,
+     "recorded": 0.724,
+     "simulated": 0.617
+    }
+   }
+  },
+  {
+   "comparison": "weekdays",
+   "row": "FOODS_1",
+   "held_out": {
+    "items": 16,
+    "verdict": "not settled",
+    "a_difference_is_there": true,
+    "at": 6,
+    "farthest_at": 6,
+    "estimate": 0.085,
+    "low": 0.004,
+    "high": 0.166,
+    "farthest": 0.148,
+    "recorded": 1.007,
+    "simulated": 1.092,
+    "limit": 0.1,
+    "curve": {
+     "recorded": [
+      0.915,
+      0.934,
+      0.97,
+      0.976,
+      1.058,
+      1.139,
+      1.007
+     ],
+     "simulated": [
+      0.907,
+      0.918,
+      0.932,
+      0.952,
+      1.041,
+      1.157,
+      1.092
+     ]
+    },
+    "link_between_weeks": -0.064,
+    "says": [
+     "A difference is there; whether it passes the limit is not settled.",
+     "In tests on simulated sales a right simulator showed a difference in this row in 11 of 200 (nb), 9 of 200 (zinb), 7 of 200 (edges) sets fitted as here, and in 7 of 200 (nb), 6 of 200 (zinb), 6 of 200 (edges) with the set's true values.",
+     "The farthest that any difference reaches with its own margin: 0.148 (Sunday). That decides whether the row is within the limit.",
+     "In tests on simulated sales, a right simulator, fitted as here, was called within the limit in 32 to 159 of 200 sets in these rows, not settled in 41 to 167 of 200 and unlike in 0 to 3 of 200. One fitted in the same way and then made wrong by exactly the limit was called within the limit in 0 to 2 of 200, not settled in 76 to 101 of 200 and unlike in 97 to 124 of 200. One made wrong by twice the limit was called unlike in 200 of 200. The columns beside each row give the three kinds of set apart."
+    ]
+   },
+   "counted": {
+    "right_fitted_called_unlike": "nb 1 of 200, zinb 3 of 200, edges 1 of 200",
+    "right_fitted_called_within": "nb 139 of 200, zinb 54 of 200, edges 142 of 200",
+    "right_fitted_not_settled": "nb 60 of 200, zinb 143 of 200, edges 57 of 200",
+    "right_fitted_shows_a_difference": "nb 11 of 200, zinb 9 of 200, edges 7 of 200",
+    "right_true_values_shows_a_difference": "nb 7 of 200, zinb 6 of 200, edges 6 of 200",
+    "right_fitted_weeks_hang_together": "nb 2 of 200, zinb 4 of 200, edges 2 of 200",
+    "twice_the_limit_fitted_called_unlike": "weekdays late: nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "the_limit_true_values_called_within": "weekdays late: nb 2 of 200, zinb 0 of 200, edges 1 of 200",
+    "the_limit_fitted_called_within": "weekdays late: nb 2 of 200, zinb 0 of 200, edges 1 of 200",
+    "the_limit_fitted_not_settled": "weekdays late: nb 86 of 200, zinb 84 of 200, edges 88 of 200",
+    "the_limit_fitted_called_unlike": "weekdays late: nb 112 of 200, zinb 116 of 200, edges 111 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 16,
+    "verdict": "no flag (in-sample)",
+    "at": 6,
+    "estimate": 0.08,
+    "low": -0.001,
+    "high": 0.161,
+    "recorded": 1.007,
+    "simulated": 1.087,
+    "limit": 0.1,
+    "curve": {
+     "simulated": [
+      0.91,
+      0.915,
+      0.937,
+      0.955,
+      1.042,
+      1.154,
+      1.087
+     ]
+    }
+   }
+  },
+  {
+   "comparison": "weekdays",
+   "row": "FOODS_2",
+   "held_out": {
+    "items": 4,
+    "verdict": null,
+    "why_none": "fewer than five items"
+   },
+   "counted": {},
+   "in_sample": {
+    "items": 4,
+    "verdict": null,
+    "why_none": "fewer than five items"
+   }
+  },
+  {
+   "comparison": "weekdays",
+   "row": "FOODS_3",
+   "held_out": {
+    "items": 30,
+    "verdict": "not settled",
+    "a_difference_is_there": true,
+    "at": 6,
+    "farthest_at": 6,
+    "estimate": -0.097,
+    "low": -0.175,
+    "high": -0.019,
+    "farthest": -0.167,
+    "recorded": 1.305,
+    "simulated": 1.208,
+    "limit": 0.1,
+    "curve": {
+     "recorded": [
+      0.98,
+      0.902,
+      0.851,
+      0.862,
+      0.914,
+      1.187,
+      1.305
+     ],
+     "simulated": [
+      0.977,
+      0.897,
+      0.883,
+      0.887,
+      0.976,
+      1.173,
+      1.208
+     ]
+    },
+    "link_between_weeks": 0.303,
+    "says": [
+     "A difference is there; whether it passes the limit is not settled.",
+     "In tests on simulated sales a right simulator showed a difference in this row in 6 of 200 (nb), 5 of 200 (zinb), 10 of 200 (edges) sets fitted as here, and in 7 of 200 (nb), 5 of 200 (zinb), 7 of 200 (edges) with the set's true values.",
+     "The farthest that any difference reaches with its own margin: -0.167 (Sunday). That decides whether the row is within the limit.",
+     "In tests on simulated sales, a right simulator, fitted as here, was called within the limit in 32 to 159 of 200 sets in these rows, not settled in 41 to 167 of 200 and unlike in 0 to 3 of 200. One fitted in the same way and then made wrong by exactly the limit was called within the limit in 0 to 2 of 200, not settled in 76 to 101 of 200 and unlike in 97 to 124 of 200. One made wrong by twice the limit was called unlike in 200 of 200. The columns beside each row give the three kinds of set apart."
+    ]
+   },
+   "counted": {
+    "right_fitted_called_unlike": "nb 0 of 200, zinb 1 of 200, edges 0 of 200",
+    "right_fitted_called_within": "nb 121 of 200, zinb 32 of 200, edges 119 of 200",
+    "right_fitted_not_settled": "nb 79 of 200, zinb 167 of 200, edges 81 of 200",
+    "right_fitted_shows_a_difference": "nb 6 of 200, zinb 5 of 200, edges 10 of 200",
+    "right_true_values_shows_a_difference": "nb 7 of 200, zinb 5 of 200, edges 7 of 200",
+    "right_fitted_weeks_hang_together": "nb 1 of 200, zinb 2 of 200, edges 1 of 200",
+    "twice_the_limit_fitted_called_unlike": "weekdays late: nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "the_limit_true_values_called_within": "weekdays late: nb 1 of 200, zinb 0 of 200, edges 1 of 200",
+    "the_limit_fitted_called_within": "weekdays late: nb 0 of 200, zinb 0 of 200, edges 1 of 200",
+    "the_limit_fitted_not_settled": "weekdays late: nb 76 of 200, zinb 96 of 200, edges 84 of 200",
+    "the_limit_fitted_called_unlike": "weekdays late: nb 124 of 200, zinb 104 of 200, edges 115 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 30,
+    "verdict": "no flag (in-sample)",
+    "at": 6,
+    "estimate": -0.089,
+    "low": -0.167,
+    "high": -0.011,
+    "recorded": 1.305,
+    "simulated": 1.216,
+    "limit": 0.1,
+    "curve": {
+     "simulated": [
+      0.976,
+      0.895,
+      0.882,
+      0.884,
+      0.972,
+      1.175,
+      1.216
+     ]
+    }
+   }
+  },
+  {
+   "comparison": "prices",
+   "row": "drawn from the data",
+   "held_out": {
+    "items": 6,
+    "items_with_a_move": 6,
+    "not_printed": "fewer than ten items"
+   },
+   "counted": {},
+   "in_sample": {
+    "items": 11,
+    "items_with_a_move": 5,
+    "not_printed": "fewer than ten items with a price move"
+   }
+  },
+  {
+   "comparison": "prices",
+   "row": "set at the low edge",
+   "held_out": {
+    "items": 39,
+    "items_with_a_move": 26,
+    "verdict": "unlike",
+    "a_difference_is_there": true,
+    "estimate": 0.232,
+    "low": -0.184,
+    "high": 0.648,
+    "limit": [
+     0.693,
+     1.442
+    ],
+    "says": [
+     "In tests on simulated sales a right simulator showed a difference in this row in 45 of 200 (edges), 0 of 0 (nb, not tested), 0 of 0 (zinb, not tested) sets fitted as here, and in 0 of 0 (nb, not tested), 0 of 0 (zinb, not tested), 45 of 200 (edges) with the set's true values. In this row the right simulator is off by about a quarter of the limit by design, because it holds the elasticity at the band's edge. So the second is no rate of false claims.",
+     "Behind it stand 26 items with a price move."
+    ]
+   },
+   "counted": {
+    "right_fitted_called_unlike": "edges 0 of 200, nb 0 of 0 (not tested), zinb 0 of 0 (not tested)",
+    "right_fitted_called_within": "edges 158 of 200, nb 0 of 0 (not tested), zinb 0 of 0 (not tested)",
+    "right_fitted_not_settled": "edges 42 of 200, nb 0 of 0 (not tested), zinb 0 of 0 (not tested)",
+    "right_fitted_shows_a_difference": "edges 45 of 200, nb 0 of 0 (not tested), zinb 0 of 0 (not tested)",
+    "right_true_values_shows_a_difference": "nb 0 of 0 (not tested), zinb 0 of 0 (not tested), edges 45 of 200",
+    "right_fitted_weeks_hang_together": "",
+    "twice_the_limit_fitted_called_unlike": "response too strong: edges 200 of 200, nb 0 of 0 (not tested), zinb 0 of 0 (not tested); response too weak: edges 200 of 200, nb 0 of 0 (not tested), zinb 0 of 0 (not tested)",
+    "the_limit_true_values_called_within": "response too strong: edges 4 of 200, nb 0 of 0 (not tested), zinb 0 of 0 (not tested); response too weak: edges 5 of 200, nb 0 of 0 (not tested), zinb 0 of 0 (not tested)",
+    "the_limit_fitted_called_within": "response too strong: nb 0 of 0 (not tested), zinb 0 of 0 (not tested), edges 4 of 200; response too weak: nb 0 of 0 (not tested), zinb 0 of 0 (not tested), edges 5 of 200",
+    "the_limit_fitted_not_settled": "response too strong: nb 0 of 0 (not tested), zinb 0 of 0 (not tested), edges 93 of 200; response too weak: nb 0 of 0 (not tested), zinb 0 of 0 (not tested), edges 98 of 200",
+    "the_limit_fitted_called_unlike": "response too strong: nb 0 of 0 (not tested), zinb 0 of 0 (not tested), edges 103 of 200; response too weak: nb 0 of 0 (not tested), zinb 0 of 0 (not tested), edges 97 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 37,
+    "items_with_a_move": 19,
+    "verdict": "unlike",
+    "factor": "below 1"
+   }
+  },
+  {
+   "comparison": "prices",
+   "row": "set at the high edge",
+   "held_out": {
+    "items": 5,
+    "items_with_a_move": 3,
+    "not_printed": "fewer than ten items"
+   },
+   "counted": {},
+   "in_sample": {
+    "items": 2,
+    "verdict": null,
+    "why_none": "fewer than five items"
+   }
+  },
+  {
+   "comparison": "high_days",
+   "row": "volume group 1",
+   "held_out": {
+    "items": 10,
+    "verdict": "within the limit",
+    "a_difference_is_there": false,
+    "estimate": 0.004,
+    "low": -0.002,
+    "high": 0.009,
+    "recorded": 0.038,
+    "simulated": 0.042,
+    "limit": 0.021,
+    "link_between_weeks": 0.097,
+    "says": []
+   },
+   "counted": {
+    "right_fitted_called_unlike": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_called_within": "nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "right_fitted_not_settled": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_shows_a_difference": "nb 23 of 200, zinb 25 of 200, edges 23 of 200",
+    "right_true_values_shows_a_difference": "nb 17 of 200, zinb 12 of 200, edges 12 of 200",
+    "right_fitted_weeks_hang_together": "nb 0 of 200, zinb 2 of 200, edges 1 of 200",
+    "twice_the_limit_fitted_called_unlike": "tail too light: nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "the_limit_true_values_called_within": "tail too light: nb 7 of 200, zinb 5 of 200, edges 6 of 200",
+    "the_limit_fitted_called_within": "tail too light: nb 2 of 200, zinb 3 of 200, edges 8 of 200",
+    "the_limit_fitted_not_settled": "tail too light: nb 68 of 200, zinb 71 of 200, edges 59 of 200",
+    "the_limit_fitted_called_unlike": "tail too light: nb 130 of 200, zinb 126 of 200, edges 133 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 10,
+    "verdict": "no flag (in-sample)",
+    "estimate": -0.001,
+    "low": -0.007,
+    "high": 0.005,
+    "recorded": 0.038,
+    "simulated": 0.038,
+    "limit": 0.021
+   }
+  },
+  {
+   "comparison": "high_days",
+   "row": "volume group 2",
+   "held_out": {
+    "items": 10,
+    "verdict": "within the limit",
+    "a_difference_is_there": true,
+    "estimate": -0.006,
+    "low": -0.012,
+    "high": -0.001,
+    "recorded": 0.045,
+    "simulated": 0.038,
+    "limit": 0.019,
+    "link_between_weeks": 0.078,
+    "says": [
+     "A difference is there, and it is smaller than the limit.",
+     "In tests on simulated sales a right simulator showed a difference in this row in 23 of 200 (nb), 23 of 200 (zinb), 25 of 200 (edges) sets fitted as here, and in 12 of 200 (nb), 10 of 200 (zinb), 7 of 200 (edges) with the set's true values.",
+     "The simulator's tail is too light, which makes the store easier for every arm."
+    ]
+   },
+   "counted": {
+    "right_fitted_called_unlike": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_called_within": "nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "right_fitted_not_settled": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_shows_a_difference": "nb 23 of 200, zinb 23 of 200, edges 25 of 200",
+    "right_true_values_shows_a_difference": "nb 12 of 200, zinb 10 of 200, edges 7 of 200",
+    "right_fitted_weeks_hang_together": "nb 1 of 200, zinb 0 of 200, edges 3 of 200",
+    "twice_the_limit_fitted_called_unlike": "tail too light: nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "the_limit_true_values_called_within": "tail too light: nb 5 of 200, zinb 5 of 200, edges 6 of 200",
+    "the_limit_fitted_called_within": "tail too light: nb 7 of 200, zinb 3 of 200, edges 4 of 200",
+    "the_limit_fitted_not_settled": "tail too light: nb 70 of 200, zinb 65 of 200, edges 64 of 200",
+    "the_limit_fitted_called_unlike": "tail too light: nb 123 of 200, zinb 132 of 200, edges 132 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 10,
+    "verdict": "no flag (in-sample)",
+    "estimate": -0.008,
+    "low": -0.014,
+    "high": -0.003,
+    "recorded": 0.045,
+    "simulated": 0.037,
+    "limit": 0.019
+   }
+  },
+  {
+   "comparison": "high_days",
+   "row": "volume group 3",
+   "held_out": {
+    "items": 10,
+    "verdict": "not settled",
+    "a_difference_is_there": true,
+    "estimate": -0.012,
+    "low": -0.02,
+    "high": -0.004,
+    "recorded": 0.046,
+    "simulated": 0.034,
+    "limit": 0.017,
+    "link_between_weeks": 0.364,
+    "says": [
+     "A difference is there; whether it passes the limit is not settled.",
+     "In tests on simulated sales a right simulator showed a difference in this row in 24 of 200 (nb), 24 of 200 (zinb), 26 of 200 (edges) sets fitted as here, and in 8 of 200 (nb), 13 of 200 (zinb), 12 of 200 (edges) with the set's true values.",
+     "The simulator's tail is too light, which makes the store easier for every arm."
+    ]
+   },
+   "counted": {
+    "right_fitted_called_unlike": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_called_within": "nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "right_fitted_not_settled": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_shows_a_difference": "nb 24 of 200, zinb 24 of 200, edges 26 of 200",
+    "right_true_values_shows_a_difference": "nb 8 of 200, zinb 13 of 200, edges 12 of 200",
+    "right_fitted_weeks_hang_together": "nb 1 of 200, zinb 2 of 200, edges 5 of 200",
+    "twice_the_limit_fitted_called_unlike": "tail too light: nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "the_limit_true_values_called_within": "tail too light: nb 1 of 200, zinb 9 of 200, edges 6 of 200",
+    "the_limit_fitted_called_within": "tail too light: nb 5 of 200, zinb 9 of 200, edges 3 of 200",
+    "the_limit_fitted_not_settled": "tail too light: nb 79 of 200, zinb 85 of 200, edges 75 of 200",
+    "the_limit_fitted_called_unlike": "tail too light: nb 116 of 200, zinb 106 of 200, edges 122 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 10,
+    "verdict": "no flag (in-sample)",
+    "estimate": -0.012,
+    "low": -0.02,
+    "high": -0.004,
+    "recorded": 0.046,
+    "simulated": 0.034,
+    "limit": 0.017
+   }
+  },
+  {
+   "comparison": "high_days",
+   "row": "volume group 4",
+   "held_out": {
+    "items": 10,
+    "verdict": "within the limit",
+    "a_difference_is_there": true,
+    "estimate": 0.005,
+    "low": 3e-05,
+    "high": 0.011,
+    "recorded": 0.027,
+    "simulated": 0.032,
+    "limit": 0.016,
+    "link_between_weeks": 0.467,
+    "says": [
+     "A difference is there, and it is smaller than the limit.",
+     "In tests on simulated sales a right simulator showed a difference in this row in 17 of 200 (nb), 19 of 200 (zinb), 20 of 200 (edges) sets fitted as here, and in 8 of 200 (nb), 7 of 200 (zinb), 9 of 200 (edges) with the set's true values.",
+     "The simulator's tail is too heavy, which makes the store harder for every arm. It can never be more than twice the limit away, since no share is below zero.",
+     "The weeks behind this row hang together: 0.467 from one week to the next, where chance alone mostly stays within about 0.4. Its interval is probably too short, and rates counted on independent days do not describe it."
+    ]
+   },
+   "counted": {
+    "right_fitted_called_unlike": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_called_within": "nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "right_fitted_not_settled": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_shows_a_difference": "nb 17 of 200, zinb 19 of 200, edges 20 of 200",
+    "right_true_values_shows_a_difference": "nb 8 of 200, zinb 7 of 200, edges 9 of 200",
+    "right_fitted_weeks_hang_together": "nb 1 of 200, zinb 0 of 200, edges 3 of 200",
+    "twice_the_limit_fitted_called_unlike": "tail too light: nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "the_limit_true_values_called_within": "tail too light: nb 1 of 200, zinb 9 of 200, edges 10 of 200",
+    "the_limit_fitted_called_within": "tail too light: nb 11 of 200, zinb 12 of 200, edges 11 of 200",
+    "the_limit_fitted_not_settled": "tail too light: nb 88 of 200, zinb 95 of 200, edges 90 of 200",
+    "the_limit_fitted_called_unlike": "tail too light: nb 101 of 200, zinb 93 of 200, edges 99 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 10,
+    "verdict": "no flag (in-sample)",
+    "estimate": 0.001,
+    "low": -0.004,
+    "high": 0.006,
+    "recorded": 0.027,
+    "simulated": 0.028,
+    "limit": 0.016
+   }
+  },
+  {
+   "comparison": "high_days",
+   "row": "volume group 5",
+   "held_out": {
+    "items": 10,
+    "verdict": "within the limit",
+    "a_difference_is_there": false,
+    "estimate": 0.002,
+    "low": -0.002,
+    "high": 0.006,
+    "recorded": 0.028,
+    "simulated": 0.03,
+    "limit": 0.015,
+    "link_between_weeks": -0.106,
+    "says": []
+   },
+   "counted": {
+    "right_fitted_called_unlike": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_called_within": "nb 200 of 200, zinb 200 of 200, edges 200 of 200",
+    "right_fitted_not_settled": "nb 0 of 200, zinb 0 of 200, edges 0 of 200",
+    "right_fitted_shows_a_difference": "nb 16 of 200, zinb 24 of 200, edges 26 of 200",
+    "right_true_values_shows_a_difference": "nb 5 of 200, zinb 6 of 200, edges 17 of 200",
+    "right_fitted_weeks_hang_together": "nb 1 of 200, zinb 4 of 200, edges 0 of 200",
+    "twice_the_limit_fitted_called_unlike": "tail too light: nb 81 of 81 (not tested), zinb 170 of 170, edges 96 of 96 (not tested)",
+    "the_limit_true_values_called_within": "tail too light: nb 6 of 200, zinb 2 of 200, edges 10 of 200",
+    "the_limit_fitted_called_within": "tail too light: nb 42 of 200, zinb 26 of 200, edges 35 of 200",
+    "the_limit_fitted_not_settled": "tail too light: nb 108 of 200, zinb 118 of 200, edges 115 of 200",
+    "the_limit_fitted_called_unlike": "tail too light: nb 50 of 200, zinb 56 of 200, edges 50 of 200",
+    "on_recorded_sales": "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often."
+   },
+   "in_sample": {
+    "items": 10,
+    "verdict": "no flag (in-sample)",
+    "estimate": -0.0002,
+    "low": -0.004,
+    "high": 0.004,
+    "recorded": 0.028,
+    "simulated": 0.028,
+    "limit": 0.015
+   }
+  }
+ ],
+ "counted": {
+  "run": "R-20261228-121759-274aa8",
+  "marks": 220,
+  "hold": 218,
+  "missed": 0,
+  "not_tested": 2,
+  "kinds": {
+   "nb": "negative-binomial sales without stockouts; every elasticity lies inside both margin bands",
+   "zinb": "zero-inflated sales, with two stockouts in half of the series; every elasticity lies inside both margin bands",
+   "edges": "as nb, but FOODS_1's elasticities lie a tenth above the perishable band and the others' a tenth below the non-perishable one, so that both edge groups of 2.4 occur"
+  },
+  "sets_of_each_kind": 200,
+  "sets_without_a_fit": [],
+  "config": {
+   "path": "rates.json",
+   "commit": "c216143c11a54f3a85db48fe5d2dbd733e9bd54b",
+   "sha256": "d31deb161221952d447855e001f9bdc62f50466eecc0b94776a853dea5c185e0"
+  },
+  "changed_since": [],
+  "ends": {
+   "right_fitted_called_unlike": {
+    "from": "0 of 200",
+    "to": "3 of 200",
+    "worst": "most",
+    "in": "weekday pattern, FOODS_1 (zinb)"
+   },
+   "right_fitted_called_within": {
+    "from": "32 of 200",
+    "to": "200 of 200",
+    "worst": "fewest",
+    "in": "weekday pattern, FOODS_3 (zinb)"
+   },
+   "right_fitted_not_settled": {
+    "from": "0 of 200",
+    "to": "167 of 200",
+    "worst": "most",
+    "in": "weekday pattern, FOODS_3 (zinb)"
+   },
+   "right_fitted_shows_a_difference": {
+    "from": "5 of 200",
+    "to": "178 of 200",
+    "worst": "most",
+    "in": "zero days, volume group 5 (zinb)"
+   },
+   "right_true_values_shows_a_difference": {
+    "from": "3 of 200",
+    "to": "17 of 200",
+    "worst": "most",
+    "in": "high days, volume group 5 (edges)"
+   },
+   "right_fitted_weeks_hang_together": {
+    "from": "0 of 200",
+    "to": "5 of 200",
+    "worst": "most",
+    "in": "high days, volume group 3 (edges)"
+   },
+   "twice_the_limit_fitted_called_unlike": {
+    "from": "200 of 200",
+    "to": "200 of 200",
+    "worst": "fewest",
+    "in": "daily sales, volume group 1, k too small (nb)"
+   },
+   "the_limit_true_values_called_within": {
+    "from": "0 of 200",
+    "to": "10 of 200",
+    "worst": "most",
+    "in": "high days, volume group 5, tail too light (edges)"
+   },
+   "the_limit_fitted_called_within": {
+    "from": "0 of 200",
+    "to": "191 of 200",
+    "worst": "most",
+    "in": "zero days, volume group 5, too many zero days (zinb)"
+   },
+   "the_limit_fitted_not_settled": {
+    "from": "0 of 200",
+    "to": "126 of 200",
+    "worst": "most",
+    "in": "daily sales, volume group 5, k too small (nb)"
+   },
+   "the_limit_fitted_called_unlike": {
+    "from": "0 of 200",
+    "to": "200 of 200",
+    "worst": "fewest",
+    "in": "zero days, volume group 5, too many zero days (edges)"
+   }
+  },
+  "weekdays": {
+   "right_fitted_called_unlike": {
+    "from": "0 of 200",
+    "to": "3 of 200",
+    "worst": "most",
+    "in": "weekday pattern, FOODS_1 (zinb)"
+   },
+   "right_fitted_called_within": {
+    "from": "32 of 200",
+    "to": "159 of 200",
+    "worst": "fewest",
+    "in": "weekday pattern, FOODS_3 (zinb)"
+   },
+   "right_fitted_not_settled": {
+    "from": "41 of 200",
+    "to": "167 of 200",
+    "worst": "most",
+    "in": "weekday pattern, FOODS_3 (zinb)"
+   },
+   "twice_the_limit_fitted_called_unlike": {
+    "from": "200 of 200",
+    "to": "200 of 200",
+    "worst": "fewest",
+    "in": "weekday pattern, FOODS_1, weekdays late (nb)"
+   },
+   "the_limit_fitted_called_within": {
+    "from": "0 of 200",
+    "to": "2 of 200",
+    "worst": "most",
+    "in": "weekday pattern, FOODS_2, weekdays late (edges)"
+   },
+   "the_limit_fitted_not_settled": {
+    "from": "76 of 200",
+    "to": "101 of 200",
+    "worst": "most",
+    "in": "weekday pattern, FOODS_2, weekdays late (nb)"
+   },
+   "the_limit_fitted_called_unlike": {
+    "from": "97 of 200",
+    "to": "124 of 200",
+    "worst": "fewest",
+    "in": "weekday pattern, FOODS_2, weekdays late (nb)"
+   }
+  },
+  "any_row_at_all": {
+   "nb": "2 of 200",
+   "zinb": "6 of 200",
+   "edges": "1 of 200"
+  },
+  "slowest_tail_found": {
+   "zinb": "170 of 170"
+  },
+  "leans": [
+   {
+    "rate": "right simulator: unlike, in a row or in any; a difference is there",
+    "if sales hang together from week to week": "higher than counted",
+    "because the model was chosen on these days": "lower than counted"
+   },
+   {
+    "rate": "right simulator: within the limit",
+    "if sales hang together from week to week": "lower",
+    "because the model was chosen on these days": "higher"
+   },
+   {
+    "rate": "wrong by twice the limit: unlike",
+    "if sales hang together from week to week": "lower",
+    "because the model was chosen on these days": "lower"
+   },
+   {
+    "rate": "wrong by exactly the limit: within the limit",
+    "if sales hang together from week to week": "higher",
+    "because the model was chosen on these days": "higher"
+   }
+  ],
+  "says": [
+   "How often such verdicts are right was counted on simulated sales whose truth is known, 200 sets of each of 3 kinds (R-20261228-121759-274aa8).",
+   "An earlier count, R-20261228-094231-6176fa, stopped on an error of its program before the first fit, so it has no rate. This one has new seeds (D-0405).",
+   "Row by row, a right simulator, fitted as here, was called unlike the data in 0 of 200 to 3 of 200 sets, the most in weekday pattern, FOODS_1 (zinb). In any row at all that happened in 2 of 200 (nb), 6 of 200 (zinb), 1 of 200 (edges). It was called within the limit in 32 of 200 to 200 of 200 sets, the fewest in weekday pattern, FOODS_3 (zinb), and not settled in 0 of 200 to 167 of 200 sets, the most in weekday pattern, FOODS_3 (zinb).",
+   "It showed a difference in 5 of 200 to 178 of 200 sets, the most in zero days, volume group 5 (zinb), and with the set's true values in 3 of 200 to 17 of 200 sets. The last number leaves out the two edge rows of the price response, where the right simulator is off by about a quarter of the limit by design.",
+   "One fitted in the same way and then made wrong by twice the limit was called unlike in 200 of 200 sets.",
+   "One with the set's true values, made wrong by exactly the limit, was called within the limit in 0 of 200 to 10 of 200 sets, the most in high days, volume group 5, tail too light (edges). Fitted first, as here, it was called within the limit in 0 of 200 to 191 of 200 sets, the most in zero days, volume group 5, too many zero days (zinb), not settled in 0 of 200 to 126 of 200 sets and unlike in 0 of 200 to 200 of 200 sets.",
+   "In daily sales, volume group 5, k too small (nb) a fitted simulator with a fault of exactly the limit was called within the limit in 29 of 200 sets.",
+   "In zero days, volume group 4, too many zero days (nb) a fitted simulator with a fault of exactly the limit was called within the limit in 70 of 200 sets. The right one is itself off by 0.15 limits there, in the other direction (medians over the sets), so the calibration's own error can hide a fault as large as the limit.",
+   "In zero days, volume group 5, too many zero days (nb) a fitted simulator with a fault of exactly the limit was called within the limit in 181 of 200 sets. The right one is itself off by 0.38 limits there, in the other direction (medians over the sets), so the calibration's own error can hide a fault as large as the limit.",
+   "In high days, volume group 5, tail too light (nb) a fitted simulator with a fault of exactly the limit was called within the limit in 42 of 200 sets.",
+   "In zero days, volume group 3, too many zero days (zinb) a fitted simulator with a fault of exactly the limit was called within the limit in 33 of 200 sets. The right one is itself off by 0.25 limits there, in the other direction (medians over the sets), so the calibration's own error can hide a fault as large as the limit.",
+   "In zero days, volume group 4, too many zero days (zinb) a fitted simulator with a fault of exactly the limit was called within the limit in 109 of 200 sets. The right one is itself off by 0.37 limits there, in the other direction (medians over the sets), so the calibration's own error can hide a fault as large as the limit.",
+   "In zero days, volume group 5, too many zero days (zinb) a fitted simulator with a fault of exactly the limit was called within the limit in 191 of 200 sets. The right one is itself off by 0.63 limits there, in the other direction (medians over the sets), so the calibration's own error can hide a fault as large as the limit.",
+   "In high days, volume group 5, tail too light (zinb) a fitted simulator with a fault of exactly the limit was called within the limit in 26 of 200 sets.",
+   "In daily sales, volume group 5, k too small (edges) a fitted simulator with a fault of exactly the limit was called within the limit in 33 of 200 sets.",
+   "In zero days, volume group 4, too many zero days (edges) a fitted simulator with a fault of exactly the limit was called within the limit in 57 of 200 sets. The right one is itself off by 0.13 limits there, in the other direction (medians over the sets), so the calibration's own error can hide a fault as large as the limit.",
+   "In zero days, volume group 5, too many zero days (edges) a fitted simulator with a fault of exactly the limit was called within the limit in 180 of 200 sets. The right one is itself off by 0.38 limits there, in the other direction (medians over the sets), so the calibration's own error can hide a fault as large as the limit.",
+   "In high days, volume group 5, tail too light (edges) a fitted simulator with a fault of exactly the limit was called within the limit in 35 of 200 sets.",
+   "In the rows above without a word on the calibration's own error, that error is smaller than a tenth of the limit (median over the sets) or adds to the fault. For a k too small and for weekdays late its size was counted and not its direction, so there the missing word means nothing.",
+   "Of the 220 marks written down before the count, none was missed. A mark is missed only at a count that a rate exactly at its target would give with a probability below 0.001, so one that holds does not show that the rate is at its target.",
+   "2 of them were not tested, because fewer than 100 sets have a result there: high days, volume group 5, tail too light (nb), wrong by twice the limit: 81 sets; high days, volume group 5, tail too light (edges), wrong by twice the limit: 96 sets.",
+   "In the slowest group a tail too light by twice the limit could be tested only in the simulated sets of the kind zinb, where it was found in 170 of 170. In the kinds nb and edges too few sets can have such a tail, whatever the value of k, so it was not tested there.",
+   "The simulated days are independent, no shock is common to a store, and the fit was given the true form of the model. Recorded sales may hang together from week to week, which resampling single weeks does not carry, and their model was chosen among 24 on these same days.",
+   "On recorded sales these rates may lie elsewhere. If sales hang together from week to week: a right simulator is unlike or shows a difference more often, and is within the limit less often; a wrong one is found less often and passes more often. Because the model was chosen on these days: a right one is unlike or shows a difference less often, and is within the limit more often; a wrong one is found less often and passes more often.",
+   "In the price response the first of the two matters less, since the margin over items carries the links within an item. For recorded sales none of the 24 may have the true form, and nobody can say which way that moves the rates. How large any of this is, nobody knows either.",
+   "These are rates of the held-out side. None were counted for the in-sample side. No planted fault is a tail that is too heavy, so nothing counted says how often one would be found."
+  ]
+ },
+ "bounds_on_k": {
+  "the fitting code": [
+   0.01,
+   1000000.0
+  ],
+  "storegym": [
+   0.01,
+   1000000
+  ]
+ },
+ "cap_on_the_price_lift": 8.0,
+ "days": [
+  1374,
+  1553
+ ],
+ "selection_fit": "made again from the same days; its number of scored days and its score are those of T2.4's run",
+ "inputs": {
+  "folder": "data/raw/m5",
+  "sha256": {
+   "calendar.csv": "d12b5914ef03e66649adf5dd9e996e6602251c22b7a6af8f1f7e3aa12f8860f5",
+   "sales_train_evaluation.csv": "4b4a47c44c38380d2a9168216fea8c9ff2f31b1ddb772f8a0995952a038b8aa0",
+   "sell_prices.csv": "9da3ad1f8b8ccacdbdc70612191dd375ec24a4ac6625c24b75b3bc60b0bed2ef"
+  },
+  "runs": {
+   "R-20261228-151524-51529e": {
+    "result.json": "c9ddc7a6b3b0ad4fbcb3f905b30b2f5c665bc40450c8157d43f5b7501bbc5503",
+    "blobs/parameters.json": "53c7e7ca38f8d2111e09959989611708ad98e22a5ffdfa1ff6c7ae991024bc07"
+   },
+   "R-20261228-121759-274aa8": {
+    "result.json": "c1d8acad5598869e629cc04f0a34bf1f8407d53b61d0a837e00e603053b98a1d"
+   }
+  },
+  "fit": "R-20261228-151524-51529e",
+  "count": "R-20261228-121759-274aa8",
+  "parameters_sha256": "53c7e7ca38f8d2111e09959989611708ad98e22a5ffdfa1ff6c7ae991024bc07",
+  "worlds_index_sha256": "e76640b25db67e04bc67e263ae4a884870b09d495b1f854c82ac7aceb58e0e66",
+  "worlds": [
+   "CA_2-1374-1",
+   "CA_3-1374-1",
+   "TX_1-1374-1",
+   "TX_3-1374-1",
+   "WI_1-1374-1",
+   "WI_2-1374-1"
+  ]
+ },
+ "reads": [
+  {
+   "purpose": "realism report",
+   "table": "sales",
+   "stores": [
+    "CA_2",
+    "CA_3",
+    "TX_1",
+    "TX_3",
+    "WI_1",
+    "WI_2"
+   ],
+   "first_day": 1,
+   "last_day": 1553
+  },
+  {
+   "purpose": "realism report",
+   "table": "prices",
+   "stores": [
+    "CA_2",
+    "CA_3",
+    "TX_1",
+    "TX_3",
+    "WI_1",
+    "WI_2"
+   ],
+   "first_day": 1,
+   "last_day": 1553
+  }
+ ],
+ "code": {
+  "calibration": {
+   "path": "analysis/calibration",
+   "tree": "e34f6164fee4523e5ab3db45a8ef9c9c29642f728b39403330080cae62a267f5",
+   "files": 8,
+   "rests_on": {
+    "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+    "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+    "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+    "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+    "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+   },
+   "stale_files": [],
+   "commit": "43beb4913d4acd159a814f5457f20a14b83b80ec",
+   "uncommitted_changes": false
+  },
+  "realism": {
+   "__init__.py": "952c667b1cd083c449411cdc75e6079b25710ea6cc820cd671114e3482350ac5",
+   "compare.py": "cdf3dbc8c6b297c79f7356ad19fc888f29cdd475cbb5525d49d895f8ce213781",
+   "figstyle.py": "5b47f2f15808afbbc1bef8b98ce9a6d44545de44b12e86d6ae5dda2355017215",
+   "figure.py": "fc79973d873ee496af8021744a31c9655b96b5db99100b8605f8b97776d191d9",
+   "rates.py": "46964c66d69e536290b757f282df1a506a5168d7d28f1b708ea05cec406c462f",
+   "report.py": "17d7f5adeaed7413cdca8aaa641dd2eaa4b93bf8b08f15394ecc561c667d0164",
+   "sides.py": "a42f1b40a325ee547efe35c68d95d9039aca44e4fdfee1535a575d860081a2c2"
+  }
+ }
+}
