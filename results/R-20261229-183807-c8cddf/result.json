@@ -1,0 +1,1470 @@
+{
+ "metrics": {
+  "breaks": 115,
+  "caught": 115,
+  "red_without_a_break": 0
+ },
+ "commit": "2ad64acf417622afbb043134bcbfe5ca772bad9d",
+ "not_caught": [],
+ "red_without_a_break": [],
+ "breaks": [
+  {
+   "item": "1",
+   "point": "the last point counts",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them"
+   ],
+   "red": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "flat is below the limit and not on it",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them"
+   ],
+   "red": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "beside the limit is flat",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them"
+   ],
+   "red": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "the count has all three",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them"
+   ],
+   "red": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "each seed has its own row",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them",
+    "test_the_starts_of_each_seed"
+   ],
+   "red": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them",
+    "test_the_starts_of_each_seed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "a printed drift shows its reading",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_drift_is_printed_so_that_it_shows_its_reading"
+   ],
+   "red": [
+    "test_a_drift_is_printed_so_that_it_shows_its_reading"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "a printed drift is 0 only if it is",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_drift_is_printed_so_that_it_shows_its_reading"
+   ],
+   "red": [
+    "test_a_drift_is_printed_so_that_it_shows_its_reading"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "pairs without NS are listed",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_pair_without_ns_is_left_out_and_listed"
+   ],
+   "red": [
+    "test_a_pair_without_ns_is_left_out_and_listed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "converged takes all ten",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim"
+   ],
+   "red": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "a falling curve is not converged",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim"
+   ],
+   "red": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "a rising curve is not converged",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim"
+   ],
+   "red": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "the three numbers in their places",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim"
+   ],
+   "red": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "the label",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them",
+    "test_the_sentence_is_one_of_two_and_is_one_claim"
+   ],
+   "red": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them",
+    "test_the_sentence_is_one_of_two_and_is_one_claim"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "the sentence is a claim",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim"
+   ],
+   "red": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "no more than one completed run",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "red": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "of train-v1",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "red": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "one set of files",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "red": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "one configuration",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "red": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "all ten are compared",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "red": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the seed on record",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "red": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the configuration on record",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "red": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the study's dev worlds and seeds",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "red": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "one version of a world, and not of a pair",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "red": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "in all ten runs",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "red": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "no input is left out",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_inputs_hold_no_other_run"
+   ],
+   "red": [
+    "test_the_inputs_hold_no_other_run"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "and none is too many",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_inputs_are_all_that_is_read"
+   ],
+   "red": [
+    "test_the_inputs_are_all_that_is_read"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "every input is official",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_an_anchor_is_an_official_run_that_ended_ok"
+   ],
+   "red": [
+    "test_an_anchor_is_an_official_run_that_ended_ok"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a constructed configuration is no evidence",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_constructed_file_is_no_evidence"
+   ],
+   "red": [
+    "test_a_constructed_file_is_no_evidence"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "nor a constructed ledger",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_constructed_file_is_no_evidence"
+   ],
+   "red": [
+    "test_a_constructed_file_is_no_evidence"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "nor a constructed run",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_constructed_file_is_no_evidence"
+   ],
+   "red": [
+    "test_a_constructed_file_is_no_evidence"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a run of kind analysis",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_official_records_are_read_only_by_a_run_of_kind_analysis"
+   ],
+   "red": [
+    "test_official_records_are_read_only_by_a_run_of_kind_analysis"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "an evaluation is no start",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_starts_of_each_seed"
+   ],
+   "red": [
+    "test_the_starts_of_each_seed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "nor is a training of ppo-ref",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_starts_of_each_seed"
+   ],
+   "red": [
+    "test_the_starts_of_each_seed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "nothing after its own start is read",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_starts_of_each_seed"
+   ],
+   "red": [
+    "test_the_starts_of_each_seed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "it is the last checkpoint that is compared",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them"
+   ],
+   "red": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "training seed 0 is no input",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them"
+   ],
+   "red": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them"
+   ],
+   "caught": true
+  },
+  {
+   "item": "6",
+   "point": "the shares are those of the checkpoint",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_input_shares_stand_beside_each_point"
+   ],
+   "red": [
+    "test_the_input_shares_stand_beside_each_point"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "a pair has its own gap",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them",
+    "test_the_points_of_a_curve"
+   ],
+   "red": [
+    "test_each_seeds_drift_and_reading_on_the_limits_and_beside_them",
+    "test_the_points_of_a_curve"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "naive is zero",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_points_of_a_curve"
+   ],
+   "red": [
+    "test_the_points_of_a_curve"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "the score is the mean over the pairs",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_pair_without_ns_is_left_out_and_listed"
+   ],
+   "red": [
+    "test_a_pair_without_ns_is_left_out_and_listed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "the checkpoints are 1 to 20 in order",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "red": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "the spread is that of the two windows",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_spread_of_a_drift_over_the_pairs"
+   ],
+   "red": [
+    "test_the_spread_of_a_drift_over_the_pairs"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "with n - 1",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_spread_of_a_drift_over_the_pairs"
+   ],
+   "red": [
+    "test_the_spread_of_a_drift_over_the_pairs"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "the highest point",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_points_of_a_curve"
+   ],
+   "red": [
+    "test_the_points_of_a_curve"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "the pairs with and without NS stand in the table",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_pair_without_ns_is_left_out_and_listed"
+   ],
+   "red": [
+    "test_a_pair_without_ns_is_left_out_and_listed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "5.4's words beside converged",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim",
+    "test_the_words_beside_converged_under_the_fallback"
+   ],
+   "red": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim",
+    "test_the_words_beside_converged_under_the_fallback"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "with 5.4's condition",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim",
+    "test_the_words_beside_converged_under_the_fallback"
+   ],
+   "red": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim",
+    "test_the_words_beside_converged_under_the_fallback"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "what flat means stands beside converged",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim",
+    "test_the_words_beside_converged_under_the_fallback"
+   ],
+   "red": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim",
+    "test_the_words_beside_converged_under_the_fallback"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "and beside the count",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim"
+   ],
+   "red": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "the words under the fallback",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_words_beside_converged_under_the_fallback"
+   ],
+   "red": [
+    "test_the_words_beside_converged_under_the_fallback"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "and only there",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim"
+   ],
+   "red": [
+    "test_the_sentence_is_one_of_two_and_is_one_claim"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "the line alone switches the fallback on",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_only_the_line_says_which_anchors_are_read"
+   ],
+   "red": [
+    "test_only_the_line_says_which_anchors_are_read"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the line is whole",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_line_is_whole_and_fits_the_runs"
+   ],
+   "red": [
+    "test_the_line_is_whole_and_fits_the_runs"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "nothing stands behind it",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_line_is_whole_and_fits_the_runs"
+   ],
+   "red": [
+    "test_the_line_is_whole_and_fits_the_runs"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a run in the line is of its arm",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_run_in_the_line_is_of_the_arm_that_it_stands_for"
+   ],
+   "red": [
+    "test_a_run_in_the_line_is_of_the_arm_that_it_stands_for"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "and is on record",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_line_is_whole_and_fits_the_runs"
+   ],
+   "red": [
+    "test_the_line_is_whole_and_fits_the_runs"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the line's configuration is the ten runs'",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_line_is_whole_and_fits_the_runs"
+   ],
+   "red": [
+    "test_the_line_is_whole_and_fits_the_runs"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the configuration has no other key",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_configuration_names_stale_runs_and_nothing_else"
+   ],
+   "red": [
+    "test_the_configuration_names_stale_runs_and_nothing_else"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "and has that one",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_configuration_names_stale_runs_and_nothing_else"
+   ],
+   "red": [
+    "test_the_configuration_names_stale_runs_and_nothing_else"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a stale run stops it",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_stale_run_stops_it"
+   ],
+   "red": [
+    "test_a_stale_run_stops_it"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "an anchor and dev-v1 too",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_stale_run_stops_it"
+   ],
+   "red": [
+    "test_a_stale_run_stops_it"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "only a run that is read",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_stale_run_that_is_not_read_does_not"
+   ],
+   "red": [
+    "test_a_stale_run_that_is_not_read_does_not"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the files are the ledger's",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_file_that_is_read_is_the_one_that_the_ledger_has"
+   ],
+   "red": [
+    "test_a_file_that_is_read_is_the_one_that_the_ledger_has"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a file without a hash is not read",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_file_without_a_hash_in_the_ledger_is_not_read"
+   ],
+   "red": [
+    "test_a_file_without_a_hash_in_the_ledger_is_not_read"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "dev-v1 is compared",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused",
+    "test_every_completed_run_of_dev_v1_agrees",
+    "test_a_mismatch_with_a_cause_leaves_the_curves_in_use_and_is_printed",
+    "test_dev_v1_was_played_on_the_same_version_of_a_world"
+   ],
+   "red": [
+    "test_a_mismatch_with_a_cause_leaves_the_curves_in_use_and_is_printed",
+    "test_curves_that_are_not_the_ten_final_ones_are_refused",
+    "test_dev_v1_was_played_on_the_same_version_of_a_world",
+    "test_every_completed_run_of_dev_v1_agrees"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "to the last digit",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "red": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "every completed run there",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_every_completed_run_of_dev_v1_agrees",
+    "test_dev_v1_was_played_on_the_same_version_of_a_world"
+   ],
+   "red": [
+    "test_dev_v1_was_played_on_the_same_version_of_a_world",
+    "test_every_completed_run_of_dev_v1_agrees"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "a pair that it lacks stops",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused",
+    "test_a_mismatch_that_no_decision_explains_stops_it"
+   ],
+   "red": [
+    "test_a_mismatch_that_no_decision_explains_stops_it",
+    "test_curves_that_are_not_the_ten_final_ones_are_refused"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "on the same version of the world",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_dev_v1_was_played_on_the_same_version_of_a_world"
+   ],
+   "red": [
+    "test_dev_v1_was_played_on_the_same_version_of_a_world"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "a mismatch without a cause stops",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused",
+    "test_every_completed_run_of_dev_v1_agrees",
+    "test_a_mismatch_that_no_decision_explains_stops_it"
+   ],
+   "red": [
+    "test_a_mismatch_that_no_decision_explains_stops_it",
+    "test_curves_that_are_not_the_ten_final_ones_are_refused",
+    "test_every_completed_run_of_dev_v1_agrees"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "the cause is for this run of dev-v1",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_mismatch_that_no_decision_explains_stops_it"
+   ],
+   "red": [
+    "test_a_mismatch_that_no_decision_explains_stops_it"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "and for this training",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_mismatch_that_no_decision_explains_stops_it"
+   ],
+   "red": [
+    "test_a_mismatch_that_no_decision_explains_stops_it"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "a superseded cause is none",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_mismatch_that_no_decision_explains_stops_it"
+   ],
+   "red": [
+    "test_a_mismatch_that_no_decision_explains_stops_it"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "a mistyped cause can be corrected",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_cause_that_was_mistyped_can_be_corrected"
+   ],
+   "red": [
+    "test_a_cause_that_was_mistyped_can_be_corrected"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "the difference is printed",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_mismatch_with_a_cause_leaves_the_curves_in_use_and_is_printed"
+   ],
+   "red": [
+    "test_a_mismatch_with_a_cause_leaves_the_curves_in_use_and_is_printed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "that ended ok",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused",
+    "test_the_starts_of_each_seed"
+   ],
+   "red": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused",
+    "test_the_starts_of_each_seed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "and is official",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused",
+    "test_the_starts_of_each_seed"
+   ],
+   "red": [
+    "test_curves_that_are_not_the_ten_final_ones_are_refused",
+    "test_the_starts_of_each_seed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "a start that failed counts",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_starts_of_each_seed"
+   ],
+   "red": [
+    "test_the_starts_of_each_seed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "a start of any kind counts",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_starts_of_each_seed"
+   ],
+   "red": [
+    "test_the_starts_of_each_seed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "one line is in force",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_two_decisions_with_the_line_stop_it"
+   ],
+   "red": [
+    "test_two_decisions_with_the_line_stop_it"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "and not none",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_line_that_was_only_taken_back_leaves_none",
+    "test_without_the_line_it_stops"
+   ],
+   "red": [
+    "test_a_line_that_was_only_taken_back_leaves_none",
+    "test_without_the_line_it_stops"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the line's index is the one given",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_line_is_whole_and_fits_the_runs",
+    "test_the_check_says_what_is_wrong"
+   ],
+   "red": [
+    "test_the_check_says_what_is_wrong",
+    "test_the_line_is_whole_and_fits_the_runs"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the check: its inputs are the two anchors",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_check_is_an_analysis_run_of_the_two_anchors"
+   ],
+   "red": [
+    "test_the_check_is_an_analysis_run_of_the_two_anchors"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the check says so",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_check_says_that_the_line_holds",
+    "test_the_check_finds_the_line_in_force"
+   ],
+   "red": [
+    "test_the_check_finds_the_line_in_force",
+    "test_the_check_says_that_the_line_holds"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a training closes the time: any kind but official",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_any_training_of_a_final_seed_closes_the_time_for_a_correction",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "red": [
+    "test_any_training_of_a_final_seed_closes_the_time_for_a_correction",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a training closes the time: dev",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_any_training_of_a_final_seed_closes_the_time_for_a_correction",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "red": [
+    "test_any_training_of_a_final_seed_closes_the_time_for_a_correction",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a training closes the time: smoke",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_any_training_of_a_final_seed_closes_the_time_for_a_correction",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "red": [
+    "test_any_training_of_a_final_seed_closes_the_time_for_a_correction",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a training closes the time: tune",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_any_training_of_a_final_seed_closes_the_time_for_a_correction",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "red": [
+    "test_any_training_of_a_final_seed_closes_the_time_for_a_correction",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a training closes the time: official and failed",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_any_training_of_a_final_seed_closes_the_time_for_a_correction",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "red": [
+    "test_any_training_of_a_final_seed_closes_the_time_for_a_correction",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a training closes the time: broken off",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_any_training_of_a_final_seed_closes_the_time_for_a_correction",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "red": [
+    "test_any_training_of_a_final_seed_closes_the_time_for_a_correction",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a training closes the time: one that is not of train-v1",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_any_training_of_a_final_seed_closes_the_time_for_a_correction",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "red": [
+    "test_any_training_of_a_final_seed_closes_the_time_for_a_correction",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "other runs of ppo close nothing",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_other_runs_close_nothing"
+   ],
+   "red": [
+    "test_other_runs_close_nothing"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a line can be corrected",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_line_can_be_corrected_before_the_first_training",
+    "test_a_line_that_was_only_taken_back_leaves_none",
+    "test_the_check_finds_the_line_in_force",
+    "test_other_runs_close_nothing"
+   ],
+   "red": [
+    "test_a_line_can_be_corrected_before_the_first_training",
+    "test_a_line_that_was_only_taken_back_leaves_none",
+    "test_other_runs_close_nothing",
+    "test_the_check_finds_the_line_in_force"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "but not after the first training",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_superseded_decision_stops_it",
+    "test_a_line_after_all_trainings_is_late",
+    "test_a_line_cannot_be_corrected_after_all_trainings",
+    "test_of_two_lines_none_can_be_taken_back_after_the_first_training",
+    "test_any_training_of_a_final_seed_closes_the_time_for_a_correction",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "red": [
+    "test_a_line_after_all_trainings_is_late",
+    "test_a_line_cannot_be_corrected_after_all_trainings",
+    "test_a_superseded_decision_stops_it",
+    "test_any_training_of_a_final_seed_closes_the_time_for_a_correction",
+    "test_of_two_lines_none_can_be_taken_back_after_the_first_training",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a line filed by then is not simply left out",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_line_after_all_trainings_is_late",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "red": [
+    "test_a_line_after_all_trainings_is_late",
+    "test_the_first_line_comes_before_any_training_of_a_final_seed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "nor one taken back by then",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_superseded_decision_stops_it",
+    "test_of_two_lines_none_can_be_taken_back_after_the_first_training"
+   ],
+   "red": [
+    "test_a_superseded_decision_stops_it",
+    "test_of_two_lines_none_can_be_taken_back_after_the_first_training"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the output names both decisions and what changed",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_line_can_be_corrected_before_the_first_training"
+   ],
+   "red": [
+    "test_a_line_can_be_corrected_before_the_first_training"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "and so does the result",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_line_can_be_corrected_before_the_first_training"
+   ],
+   "red": [
+    "test_a_line_can_be_corrected_before_the_first_training"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "only the fields that changed",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_line_can_be_corrected_before_the_first_training"
+   ],
+   "red": [
+    "test_a_line_can_be_corrected_before_the_first_training"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the old one first",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_line_can_be_corrected_before_the_first_training"
+   ],
+   "red": [
+    "test_a_line_can_be_corrected_before_the_first_training"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a field that is gone",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_line_can_be_corrected_before_the_first_training"
+   ],
+   "red": [
+    "test_a_line_can_be_corrected_before_the_first_training"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a line that cannot be read is given whole",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_line_can_be_corrected_before_the_first_training"
+   ],
+   "red": [
+    "test_a_line_can_be_corrected_before_the_first_training"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "the bound ends the gap under the fallback",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_under_the_fallback_the_bound_ends_the_gap"
+   ],
+   "red": [
+    "test_under_the_fallback_the_bound_ends_the_gap"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "an episode without a bound stops it",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_bound_that_is_not_there_stops_the_check",
+    "test_a_bound_that_is_not_there_stops_the_analysis"
+   ],
+   "red": [
+    "test_a_bound_that_is_not_there_stops_the_analysis",
+    "test_a_bound_that_is_not_there_stops_the_check"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the check: that too",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_a_bound_that_is_not_there_stops_the_check"
+   ],
+   "red": [
+    "test_a_bound_that_is_not_there_stops_the_check"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the check: only for hindsight",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_check_says_that_the_line_holds",
+    "test_the_check_finds_the_line_in_force"
+   ],
+   "red": [
+    "test_the_check_finds_the_line_in_force",
+    "test_the_check_says_that_the_line_holds"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the check: the configuration of the trainings",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_check_says_what_is_wrong"
+   ],
+   "red": [
+    "test_the_check_says_what_is_wrong"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the check: the study's worlds and seeds",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_check_wants_the_studys_worlds_and_seeds_in_the_configuration"
+   ],
+   "red": [
+    "test_the_check_wants_the_studys_worlds_and_seeds_in_the_configuration"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the check: a world that the index has",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_check_wants_the_studys_worlds_and_seeds_in_the_configuration"
+   ],
+   "red": [
+    "test_the_check_wants_the_studys_worlds_and_seeds_in_the_configuration"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the check: every dev pair",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_check_says_what_is_wrong"
+   ],
+   "red": [
+    "test_the_check_says_what_is_wrong"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the check: on the version of the index",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_check_says_what_is_wrong"
+   ],
+   "red": [
+    "test_the_check_says_what_is_wrong"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the check: the dev worlds alone",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_check_says_that_the_line_holds",
+    "test_the_check_finds_the_line_in_force"
+   ],
+   "red": [
+    "test_the_check_finds_the_line_in_force",
+    "test_the_check_says_that_the_line_holds"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the check: finished official runs with the ledger's files",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_check_says_what_is_wrong",
+    "test_the_check_reads_the_files_that_the_ledger_has"
+   ],
+   "red": [
+    "test_the_check_reads_the_files_that_the_ledger_has",
+    "test_the_check_says_what_is_wrong"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the check: a configuration of a training",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_the_check_wants_the_studys_worlds_and_seeds_in_the_configuration"
+   ],
+   "red": [
+    "test_the_check_wants_the_studys_worlds_and_seeds_in_the_configuration"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a new line without a change says so",
+   "file": "learning_curves.py",
+   "tests": [
+    "test_other_runs_close_nothing"
+   ],
+   "red": [
+    "test_other_runs_close_nothing"
+   ],
+   "caught": true
+  }
+ ]
+}
