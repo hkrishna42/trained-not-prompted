@@ -181,6 +181,7 @@ def test_the_points_of_a_curve(lab):
     for seed, curve in CURVES.items():
         assert [x["ns"] for x in got.result["seeds"][str(seed)]["curve"]] == pytest.approx([n / 400 for n in curve])
     own = [r for r in got.points if r["training_seed"] == "105"]
+    assert {r["training_seed"]: r["last_point"] for r in got.seeds} == {str(k): f"{c[-1] / 400:.3f}" for k, c in CURVES.items()}
     assert len(got.points) == 200 and [(r["checkpoint"], r["store_days"], r["ns"]) for r in (own[0], own[-1])] == [("1", "10000", "0.500"), ("20", "200000", "0.600")]
 
 
@@ -217,7 +218,8 @@ def test_the_words_beside_converged_under_the_fallback(lab):
     assert lab.do().claims == {KEY: CONVERGED.replace("a stronger reference planner", "a tighter bound").replace("reference planner", "hindsight bound")}
 
 
-@pytest.mark.parametrize("config, says", [({"fallback_words": {}}, "reference planner"), ({"fallback": "D-0099"}, "D-0099")], ids=["no_words", "no_such_decision"])
+@pytest.mark.parametrize("config, says", [({"fallback_words": {}}, "reference planner"), ({"fallback": "D-0099"}, "D-0099"), ({"fallback_words": WORDS | {"naive": "$1"}}, "TeX")],
+                         ids=["no_words", "no_such_decision", "words_with_a_sign_of_tex"])
 def test_a_fallback_without_its_words_or_its_decision_is_refused(lab, config, says):
     lab.config |= {"fallback": lab.decision("The fallback of 5.4."), "fallback_words": WORDS} | config
     campaign(lab, FLAT, top="hindsight")
@@ -262,6 +264,9 @@ def test_the_starts_of_each_seed(lab):
     assert {int(r["training_seed"]): int(r["starts"]) for r in got.seeds} == dict.fromkeys(SEEDS, 1) | {101: 3, 102: 2}
     assert {int(r["training_seed"]): r["reading"] for r in got.seeds} == READINGS
     assert got.result["last_event"] == [lab.last["seq"], lab.last["hash"]]
+    log = R.Log(lab.events[:lab.last["seq"]], {}, {"stale": {}}, {}, {}, {}, {}, ())
+    theirs = R.report(R.Checked(records={}, missing={}, log=log))["training_runs_started"]  # the count that confirm.py's checks print
+    assert {r["seed"]: r["n"] for r in theirs if r["arm"] == "ppo"} == {int(r["training_seed"]): int(r["starts"]) for r in got.seeds}
 
 
 # ------------------------------------------------------------------ 6: where it stops
@@ -302,6 +307,12 @@ def test_curves_that_are_not_the_ten_final_ones_are_refused(lab, says, kw):
     refused(lab, says)
 
 
+def test_every_completed_run_of_dev_v1_agrees(lab):
+    """The stricter reading of event 3225: a second run of a seed there is compared too, and not the first alone."""
+    lab.made["again"] = campaign(lab) and lab.repeat(103, 0, {("D1", 1002): 1000.5})
+    refused(lab, ["seed 103", "D1", "1002"])
+
+
 @pytest.mark.parametrize("says, named", [
     ("naive", lambda ids: f"Scored with {ids['oracle']}."), ("oracle", lambda ids: f"Scored with {ids['naive']}."),
     ("naive", lambda ids: f"Scored with {ids['naive']}, {ids['oracle']} and not {ids['other']}.")], ids=["no_naive", "no_oracle", "two_of_naive"])
@@ -328,6 +339,13 @@ def test_the_campaigns_decision_is_the_one_on_file_before_the_first_training(lab
     else:
         lab.config["campaign_decision"] = "D-0099"
     refused(lab, lab.config["campaign_decision"])
+
+
+def test_a_decision_after_a_failed_first_training_is_late(lab):
+    """7.1 wants it before the campaign's first run, and a run that failed was one."""
+    lab.train(100, exit=1, files=None)
+    campaign(lab)
+    refused(lab, [lab.config["campaign_decision"], "after the first"])
 
 
 @pytest.mark.parametrize("left_out", [100, "naive", "oracle", "dev 104"])
@@ -360,9 +378,18 @@ def test_official_records_are_read_only_by_a_run_of_kind_analysis(lab):
     refused(lab, "kind analysis", kind="dev")
 
 
-def test_a_constructed_file_is_no_evidence(lab):
+@pytest.mark.parametrize("marked, says", [(("config", "ledger", "runs"), "config.json is constructed"), (("ledger", "runs"), "the ledger is constructed"), (("runs",), "is constructed")],
+                         ids=["the_configuration", "the_ledger", "a_run"])
+def test_a_constructed_file_is_no_evidence(lab, marked, says):
+    """D-0305. Each of the three places stops by itself: the mark is taken off those before it."""
     campaign(lab)
-    refused(lab, "constructed", constructed=False)
+    if "config" not in marked:
+        del lab.config["constructed"]
+
+    def unmark(lab):
+        for e in lab.events if "ledger" not in marked else ():
+            del e["constructed"]
+    refused(lab, [says, "R-" if marked == ("runs",) else ""], constructed=False, after=unmark)
 
 
 def test_the_index_has_to_be_given(lab):
