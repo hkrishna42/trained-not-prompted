@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T18:49:39Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 79/142 done. Ledger: 5411 events.
+== LAB BRIEF 2026-12-29T18:49:59Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 79/142 done. Ledger: 5412 events.
 In flight:
   T2.9 [in_progress] red-team: Break the simulator before a learner does
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
@@ -25,7 +25,6 @@ Last handover (2026-12-29T18:49:31Z by lead):
 Reviews not yet passed:
   task:T3.6a prof-rl: revise (docs/reviews/task-T3.6a__prof-rl__r1.md)
   task:T3.6a test-engineer: revise (docs/reviews/task-T3.6a__test-engineer__r1.md)
-  task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r2.md)
   task:T0.11 integrity-auditor: revise (docs/reviews/task-T0.11__integrity-auditor__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r3.md)
 Budget: api $0/$600, gpu $0/$150
