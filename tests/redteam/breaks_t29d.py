@@ -153,7 +153,7 @@ BREAKS = [  # the rule, the fault, old text, new text, test file, the names of t
     ("figures", "the signed gate is asked of c", "bool(d.mean() > wide[0])", "bool(c.mean() > wide[1])", P, "figures_by_hand"),
     ("by world", "n for n - 1", "of.std(axis=0, ddof=1)", "of.std(axis=0, ddof=0)", P, "upper_ends_by_world"),
     ("by world", "the number of pairs for that of worlds", "np.sqrt(len(of))", "np.sqrt(len(d))", P, "upper_ends_by_world"),
-    ("by world", "one world has a figure", "if len(of) > 1 else None", "if len(of) else None", P, "upper_ends_by_world"),
+    ("by world", "two worlds have a figure", "if len(of) > 2 else None", "if len(of) > 1 else None", P, "upper_ends_by_world"),
     ("by world", "the program hands over the seeds", FIGURES, 'D[family], [s for *_, s in pairs[family]]))})', P, "figures_are_those"),
     ("figures", "30 for n", "np.sqrt(len(x))", "np.sqrt(30)", P, "figures_by_hand"),
     ("figures", "the larger upper end", "u = min(", "u = max(", P, "figures_by_hand"),

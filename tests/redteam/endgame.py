@@ -279,8 +279,9 @@ def judge(gain, before, inside, D, worlds):
     of = np.array([[x[ids == k].mean() for x in (d, c)] for k in np.unique(ids)])   # a row for each world
     return {"gain_true_end": float(d.mean()), "gain_pretended_ends": [float(x.mean()) for x in early],
             "excess": float(c.mean()), "upper_true_end": float(upper_d), "upper_excess": float(upper_c), "u": float(u),
-            # the seeds of one world are not independent pairs, so 4.7's upper ends are narrow. These decide nothing
-            "descriptive_upper_ends_by_world": (of.mean(axis=0) + 2 * of.std(axis=0, ddof=1) / np.sqrt(len(of))).tolist() if len(of) > 1 else None,
+            # the seeds of one world are not independent pairs, so 4.7's upper ends are narrow. These decide nothing.
+            # Of two worlds, the mean and the upper end would give both values away
+            "descriptive_upper_ends_by_world": (of.mean(axis=0) + 2 * of.std(axis=0, ddof=1) / np.sqrt(len(of))).tolist() if len(of) > 2 else None,
             "signed_gate_fires": bool(d.mean() > wide[0]),
             "gains_in_both_places": bool(d.mean() > 0 and np.mean(early) > 0),
             "passes_by_control_only": bool(upper_d > PASSES >= u),

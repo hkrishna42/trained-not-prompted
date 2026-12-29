@@ -256,12 +256,14 @@ def test_the_figures_by_hand(case):
 
 
 def test_the_upper_ends_by_world_by_hand():
-    """Two worlds at two seeds each, and a pair without a D in the first. d is .01 and .03, then .05 and .07: the worlds' means .02 and .06 have
-    the mean .04 and the sd .02 times the root of 2, so the upper end is .04 + .04. c is d less .01."""
-    got = judged([100, 100, -5, 100, 100], [1, 3, 9, 5, 7], [[1, 1, 9, 1, 1]] * 3, worlds=["made-a", "made-a", "made-a", "made-b", "made-b"])
-    assert got["descriptive_upper_ends_by_world"] == pytest.approx([.08, .07], rel=1e-12)
-    assert got["upper_true_end"] == pytest.approx(.04 + 2 * statistics.stdev([.01, .03, .05, .07]) / 2, rel=1e-12), "4.7's own stays by pair"
-    assert judged([100, 100], [1, 3], [Z, Z, Z], worlds=["made-a"] * 2)["descriptive_upper_ends_by_world"] is None
+    """Three worlds at two seeds each, and a pair without a D in the first. d is .01 and .03, .04 and .04, .05 and .07: the worlds' means .02, .04
+    and .06 have the mean .04 and the sd .02, so the upper end is .04 + .04 / root 3. c is d less .01. Of two worlds the mean and the upper end
+    would give both values away, so there it says nothing."""
+    ids = ["made-a", "made-a", "made-a", "made-b", "made-b", "made-c", "made-c"]
+    got = judged([100, 100, -5, 100, 100, 100, 100], [1, 3, 9, 4, 4, 5, 7], [[1, 1, 9, 1, 1, 1, 1]] * 3, worlds=ids)
+    assert got["descriptive_upper_ends_by_world"] == pytest.approx([.0630940108, .0530940108], abs=1e-9)
+    assert got["upper_true_end"] == pytest.approx(.04 + 2 * statistics.stdev([.01, .03, .04, .04, .05, .07]) / 6 ** .5, rel=1e-12), "4.7's own stays by pair"
+    assert judged([100] * 4, [1, 3, 5, 7], [[0] * 4] * 3, worlds=["made-a", "made-a", "made-b", "made-b"])["descriptive_upper_ends_by_world"] is None
 
 
 @pytest.mark.parametrize("bad", [
