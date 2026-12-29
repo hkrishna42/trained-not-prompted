@@ -1,0 +1,382 @@
+{
+ "metrics": {
+  "breaks": 35,
+  "caught": 35,
+  "survived": 0,
+  "error": 0,
+  "selections_passed_unchanged": 19
+ },
+ "sha256": {
+  "experiments/evaluate.py": "b486c9552a09831e34148d53cd67523d5e6e6869f08b78c5e0911dedec6d5807",
+  "experiments/refdp.py": "87e3bd4d30586c7c68dde6cc0dffe3e82d792286aac7bb6d900e9ff7ebfe571f",
+  "experiments/refmip.py": "bcaa42f585b498d45c440aeee2cbb3d52d7c344acf5751d1edb25c9a3abd4d65",
+  "experiments/tests/test_evaluate.py": "21944fde4ebecaa1369f256d7df18095874ad65017930347652bee824a5c94a7",
+  "tests/runner/test_runner.py": "193ebf86f9a3798f99d9ac4af5008fbbf3bc5c7439c99cc74b2ea4897314c223",
+  "experiments/tests/test_by_sku_values.py": "fd775a64b02eb50e6482be677ab13f047115094691bd379e881a82942c3b1322"
+ },
+ "breaks": [
+  {
+   "break": "ppo and ppo-ref write it too",
+   "old": "BY_SKU = (\"naive\", \"heuristic\", *PRIVILEGED)",
+   "new": "BY_SKU = (\"naive\", \"heuristic\", *PRIVILEGED, \"ppo\", \"ppo-ref\")",
+   "tests": "experiments/tests/test_by_sku_values.py -k five_that_5_1_names",
+   "verdict": "caught",
+   "failed": [
+    "test_the_arms_that_write_the_file_are_the_five_that_5_1_names - AssertionError: assert {'heuristic',...'oracle-list'} == {'heuristic',...', 'ppo', ...}"
+   ]
+  },
+  {
+   "break": "pto writes it too",
+   "old": "BY_SKU = (\"naive\", \"heuristic\", *PRIVILEGED)",
+   "new": "BY_SKU = (\"naive\", \"heuristic\", *PRIVILEGED, \"pto\")",
+   "tests": "experiments/tests/test_by_sku_values.py -k five_that_5_1_names",
+   "verdict": "caught",
+   "failed": [
+    "test_the_arms_that_write_the_file_are_the_five_that_5_1_names - AssertionError: assert {'heuristic',...'oracle-list'} == {'heuristic',...-list', 'pto'}"
+   ]
+  },
+  {
+   "break": "basestock writes it too",
+   "old": "BY_SKU = (\"naive\", \"heuristic\", *PRIVILEGED)",
+   "new": "BY_SKU = (\"naive\", \"heuristic\", *PRIVILEGED, \"basestock\")",
+   "tests": "experiments/tests/test_by_sku_values.py -k five_that_5_1_names",
+   "verdict": "caught",
+   "failed": [
+    "test_the_arms_that_write_the_file_are_the_five_that_5_1_names - AssertionError: assert {'heuristic',...'oracle-list'} == {'basestock',...'oracle-list'}"
+   ]
+  },
+  {
+   "break": "llm-A writes it too",
+   "old": "BY_SKU = (\"naive\", \"heuristic\", *PRIVILEGED)",
+   "new": "BY_SKU = (\"naive\", \"heuristic\", *PRIVILEGED, \"llm-A\")",
+   "tests": "experiments/tests/test_by_sku_values.py -k five_that_5_1_names",
+   "verdict": "caught",
+   "failed": [
+    "test_the_arms_that_write_the_file_are_the_five_that_5_1_names - AssertionError: assert {'heuristic',...'oracle-list'} == {'heuristic',...'oracle-list'}"
+   ]
+  },
+  {
+   "break": "llm-B and llm-C write it too",
+   "old": "BY_SKU = (\"naive\", \"heuristic\", *PRIVILEGED)",
+   "new": "BY_SKU = (\"naive\", \"heuristic\", *PRIVILEGED, \"llm-B\", \"llm-C\")",
+   "tests": "experiments/tests/test_by_sku_values.py -k five_that_5_1_names",
+   "verdict": "caught",
+   "failed": [
+    "test_the_arms_that_write_the_file_are_the_five_that_5_1_names - AssertionError: assert {'heuristic',...'oracle-list'} == {'heuristic',...'oracle', ...}"
+   ]
+  },
+  {
+   "break": "every arm writes it",
+   "old": "    if arm in BY_SKU:\n",
+   "new": "    if True:\n",
+   "tests": "experiments/tests/test_evaluate.py -k without_a_score",
+   "verdict": "caught",
+   "failed": [
+    "test_a_run_writes_episodes_and_a_result_without_a_score - AssertionError: assert {'arm_process...'result.json'} == {'arm_process...'result.json'}"
+   ]
+  },
+  {
+   "break": "heuristic does not write it",
+   "old": "BY_SKU = (\"naive\", \"heuristic\", *PRIVILEGED)",
+   "new": "BY_SKU = (\"naive\", *PRIVILEGED)",
+   "tests": "experiments/tests/test_evaluate.py -k five_arms and heuristic",
+   "verdict": "caught",
+   "failed": [
+    "test_these_five_arms_write_a_line_by_sku_for_each_episode[heuristic-dev] - FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-19182/test_these_five_arms_write_a_l0/run-dev/by_sku.jsonl'",
+    "test_these_five_arms_write_a_line_by_sku_for_each_episode[heuristic-official] - FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-19182/test_these_five_arms_write_a_l1/run-official/by_sku.jsonl'"
+   ]
+  },
+  {
+   "break": "only dev runs write it",
+   "old": "    if arm in BY_SKU:\n",
+   "new": "    if arm in BY_SKU and kind == \"dev\":\n",
+   "tests": "experiments/tests/test_evaluate.py -k five_arms and naive",
+   "verdict": "caught",
+   "failed": [
+    "test_these_five_arms_write_a_line_by_sku_for_each_episode[naive-official] - FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-19183/test_these_five_arms_write_a_l1/run-official/by_sku.jsonl'"
+   ]
+  },
+  {
+   "break": "the reference arms write it in dev and official runs only",
+   "old": "    if arm in BY_SKU:\n",
+   "new": "    if arm in BY_SKU and (arm not in PRIVILEGED or kind in (\"dev\", \"official\")):\n",
+   "tests": "experiments/tests/test_by_sku_values.py -k a_run_of_any_kind",
+   "verdict": "caught",
+   "failed": [
+    "test_a_reference_arm_writes_its_line_in_a_run_of_any_kind[oracle] - KeyError: 'by_sku'",
+    "test_a_reference_arm_writes_its_line_in_a_run_of_any_kind[oracle-list] - KeyError: 'by_sku'",
+    "test_a_reference_arm_writes_its_line_in_a_run_of_any_kind[hindsight] - KeyError: 'by_sku'"
+   ]
+  },
+  {
+   "break": "the line comes after the record",
+   "old": "                    with open(run_dir / \"by_sku.jsonl\", \"a\") as f:\n                        f.write(json.dumps(d[\"by_sku\"], allow_nan=False) + \"\\n\")\n                out.write(json.dumps(e, allow_nan=False) + \"\\n\")\n                out.flush()\n",
+   "new": "                    pass\n                out.write(json.dumps(e, allow_nan=False) + \"\\n\")\n                out.flush()\n                if \"by_sku\" in d:\n                    with open(run_dir / \"by_sku.jsonl\", \"a\") as f:\n                        f.write(json.dumps(d[\"by_sku\"], allow_nan=False) + \"\\n\")\n",
+   "tests": "experiments/tests/test_evaluate.py -k no_record_is_on_disk",
+   "verdict": "caught",
+   "failed": [
+    "test_no_record_is_on_disk_without_its_line_by_sku - assert ([2, 2, 2] == [2, 2, 2]"
+   ]
+  },
+  {
+   "break": "the line is not flushed",
+   "old": "                    with open(run_dir / \"by_sku.jsonl\", \"a\") as f:\n                        f.write(json.dumps(d[\"by_sku\"], allow_nan=False) + \"\\n\")\n",
+   "new": "                    globals().setdefault(\"KEPT\", []).append(open(run_dir / \"by_sku.jsonl\", \"a\"))\n                    KEPT[-1].write(json.dumps(d[\"by_sku\"], allow_nan=False) + \"\\n\")\n",
+   "tests": "experiments/tests/test_evaluate.py -k no_record_is_on_disk",
+   "verdict": "caught",
+   "failed": [
+    "test_no_record_is_on_disk_without_its_line_by_sku - assert ([2, 0, 2] == [2, 2, 2]"
+   ]
+  },
+  {
+   "break": "the line lacks run_id",
+   "old": "IDENTITY = (\"arm\", \"run_id\", ",
+   "new": "IDENTITY = (\"arm\", ",
+   "tests": "experiments/tests/test_by_sku_values.py -k 5_1s_identity_row",
+   "verdict": "caught",
+   "failed": [
+    "test_a_line_has_the_fields_of_5_1s_identity_row_and_three_more - AssertionError: assert {'arm', 'base...vileged', ...} == {'arm', 'base...vileged', ...}"
+   ]
+  },
+  {
+   "break": "a changed world's line names no change",
+   "old": "summary[k] for k in IDENTITY}",
+   "new": "None if k in (\"shift_family\", \"shift_level\", \"variant\", \"base_world_id\") else summary[k] for k in IDENTITY}",
+   "tests": "experiments/tests/test_by_sku_values.py -k the_shift_or_the_variant",
+   "verdict": "caught",
+   "failed": [
+    "test_a_line_names_the_shift_or_the_variant_of_its_world - AssertionError: assert [[None, None,..., None, None]] == [['dev-0', 's...value': 0.5}]]"
+   ]
+  },
+  {
+   "break": "a cost is left out",
+   "old": " - of[\"terminal_adjustment\"]",
+   "new": "",
+   "tests": "experiments/tests/test_evaluate.py -k five_arms and naive",
+   "verdict": "caught",
+   "failed": [
+    "test_these_five_arms_write_a_line_by_sku_for_each_episode[naive-dev] - AssertionError: Traceback (most recent call last):",
+    "test_these_five_arms_write_a_line_by_sku_for_each_episode[naive-official] - AssertionError: Traceback (most recent call last):"
+   ]
+  },
+  {
+   "break": "a cost is left out, and the sum is not checked",
+   "old": " - of[\"terminal_adjustment\"])\n    assert _close(float(profit.sum()), summary[\"profit\"]), \"the profits by SKU do not add up to the episode's (protocol 5.1)\"\n",
+   "new": ")\n",
+   "tests": "experiments/tests/test_evaluate.py -k each_skus_own_profit",
+   "verdict": "caught",
+   "failed": [
+    "test_profit_by_sku_is_each_skus_own_profit_at_true_costs - assert [-149.8412485...0363992172226] == approx([-178....08 \u00b1 4.5e-05])"
+   ]
+  },
+  {
+   "break": "the sum is not checked",
+   "old": "    assert _close(float(profit.sum()), summary[\"profit\"]), \"the profits by SKU do not add up to the episode's (protocol 5.1)\"\n",
+   "new": "",
+   "tests": "experiments/tests/test_by_sku_values.py -k do_not_add_up",
+   "verdict": "caught",
+   "failed": [
+    "test_profits_by_sku_that_do_not_add_up_to_the_episodes_are_refused - Failed: DID NOT RAISE AssertionError"
+   ]
+  },
+  {
+   "break": "the profits' SKUs in reverse order",
+   "old": "profit.tolist()",
+   "new": "profit[::-1].tolist()",
+   "tests": "experiments/tests/test_evaluate.py -k each_skus_own_profit",
+   "verdict": "caught",
+   "failed": [
+    "test_profit_by_sku_is_each_skus_own_profit_at_true_costs - assert [-44.57750684...8981996086105] == approx([-178....08 \u00b1 4.5e-05])"
+   ]
+  },
+  {
+   "break": "the report stays in the record too",
+   "old": "        \"hindsight_bound\": float(report[\"bound\"])",
+   "new": "        \"reference_report\": plain(report),\n        \"hindsight_bound\": float(report[\"bound\"])",
+   "tests": "experiments/tests/test_evaluate.py -k reference_arms_report",
+   "verdict": "caught",
+   "failed": [
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle] - AssertionError: assert (True is True and 'reference_report' not in {'arm': 'oracle', 'run_id': 'R', 'campaign': None, 'world_id': 'small-0', ...})",
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle-list] - AssertionError: assert (True is True and 'reference_report' not in {'arm': 'oracle-list', 'run_id': 'R', 'campaign': None, 'world_id': 'small-0', ...})",
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[hindsight] - AssertionError: assert (True is True and 'reference_report' not in {'arm': 'hindsight', 'run_id': 'R', 'campaign': None, 'world_id': 'small-0', ...})"
+   ]
+  },
+  {
+   "break": "the report is lost",
+   "old": "\"reference_report\": plain(report)",
+   "new": "\"reference_report\": None",
+   "tests": "experiments/tests/test_evaluate.py -k reference_arms_report",
+   "verdict": "caught",
+   "failed": [
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle] - AssertionError: assert None == {'bound': 1000000000.0, 'seed': 12428209374989358326, 'methods': {'dp': 3}, 'skus': [{'value': 1.5}, {'value': 1.5}, {'value': 1.5}]}",
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle-list] - AssertionError: assert None == {'bound': 1000000000.0, 'seed': 12428209374989358326, 'methods': {'dp': 3}, 'skus': [{'value': 1.5}, {'value': 1.5}, {'value': 1.5}]}",
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[hindsight] - AssertionError: assert None == {'bound': 1000000000.0, 'seed': 12428209374989358326, 'methods': {'dp': 3}, 'skus': [{'value': 1.5}, {'value': 1.5}, {'value': 1.5}]}"
+   ]
+  },
+  {
+   "break": "hindsight's bound leaves the record",
+   "old": "        \"hindsight_bound\": float(report[\"bound\"]) if arm == \"hindsight\" else None,\n",
+   "new": "",
+   "tests": "experiments/tests/test_evaluate.py -k reference_arms_report",
+   "verdict": "caught",
+   "failed": [
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle] - KeyError: 'hindsight_bound'",
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle-list] - KeyError: 'hindsight_bound'",
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[hindsight] - KeyError: 'hindsight_bound'"
+   ]
+  },
+  {
+   "break": "the report's SKUs in reverse order",
+   "old": "\"reference_report\": plain(report)",
+   "new": "\"reference_report\": plain(report and {**report, \"skus\": report[\"skus\"][::-1]})",
+   "tests": "experiments/tests/test_by_sku_values.py -k bound_for_it or oracles_report",
+   "verdict": "caught",
+   "failed": [
+    "test_no_sku_earns_more_than_hindsights_bound_for_it - assert 8 == 0",
+    "test_the_oracles_report_has_each_skus_value_with_its_error[oracle] - assert [14, 179, 79] == [79.0, 179.0, 14.0]",
+    "test_the_oracles_report_has_each_skus_value_with_its_error[oracle-list] - assert [14, 179, 79] == [79.0, 179.0, 14.0]"
+   ]
+  },
+  {
+   "break": "the oracles' values without their error",
+   "old": "\"value\": c.value, \"se\": c.se,",
+   "new": "\"value\": c.value,",
+   "tests": "experiments/tests/test_by_sku_values.py -k oracles_report",
+   "verdict": "caught",
+   "failed": [
+    "test_the_oracles_report_has_each_skus_value_with_its_error[oracle] - KeyError: 'se'",
+    "test_the_oracles_report_has_each_skus_value_with_its_error[oracle-list] - KeyError: 'se'"
+   ]
+  },
+  {
+   "break": "hindsight's SKUs without the solver's status",
+   "old": "\"incumbent\", \"method\", \"status\")",
+   "new": "\"incumbent\", \"method\")",
+   "tests": "experiments/tests/test_by_sku_values.py -k solvers_status",
+   "verdict": "caught",
+   "failed": [
+    "test_hindsights_report_has_each_skus_bound_with_the_solvers_status - KeyError: 'status'"
+   ]
+  },
+  {
+   "break": "static_profit in runs of every kind",
+   "old": "summary[\"arm\"] == \"naive\" and kind == \"official\":",
+   "new": "summary[\"arm\"] == \"naive\":",
+   "tests": "experiments/tests/test_evaluate.py -k static_profit",
+   "verdict": "caught",
+   "failed": [
+    "test_static_profit_is_written_only_for_naive_official - AssertionError: assert [[-84.96038650204063, 0.0, 38.712138084231114, 55.34999469066217, 61.762019448953396, 63.20943414388497, ...], [None, ...06.69586437355014, 199.8291085843902, 218.5131302370307, ...], [None, None, None, None, None, 10.550353837853907, ...]] is None"
+   ]
+  },
+  {
+   "break": "static_profit for every arm",
+   "old": "summary[\"arm\"] == \"naive\" and kind == \"official\":",
+   "new": "kind == \"official\":",
+   "tests": "experiments/tests/test_evaluate.py -k static_profit",
+   "verdict": "caught",
+   "failed": [
+    "test_static_profit_is_written_only_for_naive_official - AssertionError: assert [[-84.96038650204063, 0.0, 38.712138084231114, 55.34999469066217, 61.762019448953396, 63.20943414388497, ...], [None, ...06.69586437355014, 199.8291085843902, 218.5131302370307, ...], [None, None, None, None, None, 10.550353837853907, ...]] is None"
+   ]
+  },
+  {
+   "break": "static_profit null in the record too",
+   "old": "        \"hindsight_bound\": float(report[\"bound\"])",
+   "new": "        \"static_profit\": None,\n        \"hindsight_bound\": float(report[\"bound\"])",
+   "tests": "experiments/tests/test_evaluate.py -k static_profit",
+   "verdict": "caught",
+   "failed": [
+    "test_static_profit_is_written_only_for_naive_official - AssertionError: assert 'static_profit' not in {'arm': 'naive', 'run_id': 'R', 'campaign': None, 'world_id': 'small-0', ...}"
+   ]
+  },
+  {
+   "break": "static_profit null in the record too, for tests/runner",
+   "old": "        \"hindsight_bound\": float(report[\"bound\"])",
+   "new": "        \"static_profit\": None,\n        \"hindsight_bound\": float(report[\"bound\"])",
+   "tests": "tests/runner/test_runner.py -k static_profit and dev-random",
+   "verdict": "caught",
+   "failed": [
+    "test_static_profit_is_written_only_in_naives_official_episodes[dev-random] - AssertionError: assert (2 == 2 and not True)"
+   ]
+  },
+  {
+   "break": "static_profit's SKUs in reverse order",
+   "old": "for row in rec[\"static_profit\"]]",
+   "new": "for row in rec[\"static_profit\"][::-1]]",
+   "tests": "experiments/tests/test_by_sku_values.py -k static_profit_is_the_simulators",
+   "verdict": "caught",
+   "failed": [
+    "test_static_profit_is_the_simulators_for_each_sku - assert [[None, None,...8343272, ...]] == [[-311.015700...8386183, ...]]"
+   ]
+  },
+  {
+   "break": "static_profit's prices in reverse order",
+   "old": "for v in row]",
+   "new": "for v in row[::-1]]",
+   "tests": "experiments/tests/test_by_sku_values.py -k static_profit_is_the_simulators",
+   "verdict": "caught",
+   "failed": [
+    "test_static_profit_is_the_simulators_for_each_sku - assert [[34.46049976...e, None, ...]] == [[-311.015700...8386183, ...]]"
+   ]
+  },
+  {
+   "break": "static_profit doubled",
+   "old": "None if np.isnan(v) else float(v)",
+   "new": "None if np.isnan(v) else 2 * float(v)",
+   "tests": "experiments/tests/test_by_sku_values.py -k static_profit_is_the_simulators",
+   "verdict": "caught",
+   "failed": [
+    "test_static_profit_is_the_simulators_for_each_sku - assert [[-622.031401...6772366, ...]] == [[-311.015700...8386183, ...]]"
+   ]
+  },
+  {
+   "break": "world_sha256 is of the file's name",
+   "old": "json.loads(raw), sha256(raw)",
+   "new": "json.loads(raw), sha256(str(a.world[0]).encode())",
+   "tests": "experiments/tests/test_evaluate.py -k world_sha256",
+   "verdict": "caught",
+   "failed": [
+    "test_world_sha256_follows_the_file_that_is_played_and_not_its_name - AssertionError: assert ['4282b1b58a8...96b3cae6b0f6'] == ['79e283f875c...654e69be93f5']"
+   ]
+  },
+  {
+   "break": "world_sha256 is of the parsed world",
+   "old": "json.loads(raw), sha256(raw)",
+   "new": "json.loads(raw), sha256(json.dumps(json.loads(raw)).encode())",
+   "tests": "experiments/tests/test_evaluate.py -k world_sha256",
+   "verdict": "caught",
+   "failed": [
+    "test_world_sha256_follows_the_file_that_is_played_and_not_its_name - AssertionError: assert ['79e283f875c...4cd9d2f43d3d'] == ['79e283f875c...654e69be93f5']"
+   ]
+  },
+  {
+   "break": "the world file is read a second time for its hash",
+   "old": "json.loads(raw), sha256(raw)",
+   "new": "json.loads(raw), sha256(a.world[0].read_bytes())",
+   "tests": "experiments/tests/test_evaluate.py -k world_sha256",
+   "verdict": "caught",
+   "failed": [
+    "test_world_sha256_follows_the_file_that_is_played_and_not_its_name - AssertionError: assert ('79e283f875c8bc45c569be0c3a94ec384c3aaeea71b259c22b624cd9d2f43d3d' != '8731a25643467e462effa4ef1fea5e9dccbe6cc08f123e23f3a6654e69be93f5' and ['w0.json', '...n', 'w2.json'] == ['w0.json', '...n', 'w2.json']"
+   ]
+  },
+  {
+   "break": "world_sha256 is in the record only",
+   "old": "\"train_seed\", \"world_sha256\", \"privileged\")",
+   "new": "\"train_seed\", \"privileged\")",
+   "tests": "experiments/tests/test_evaluate.py -k world_sha256",
+   "verdict": "caught",
+   "failed": [
+    "test_world_sha256_follows_the_file_that_is_played_and_not_its_name - KeyError: 'world_sha256'"
+   ]
+  },
+  {
+   "break": "a language-model arm's record has no world_sha256",
+   "old": "\"world_sha256\": world_sha256,",
+   "new": "\"world_sha256\": None if arm in MODEL_ARMS else world_sha256,",
+   "tests": "experiments/tests/test_by_sku_values.py -k language_model_arms",
+   "verdict": "caught",
+   "failed": [
+    "test_a_language_model_arms_record_names_its_world_file_too - assert None == 'f7de3906135aac4cfd4994cff370f746ef0fc8044ae1fee48cd5876ad14a7d6e'"
+   ]
+  }
+ ]
+}

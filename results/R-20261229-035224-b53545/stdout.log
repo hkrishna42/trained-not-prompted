@@ -1,0 +1,72 @@
+   Building trained-not-prompted @ file:///Users/hari/code/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/code/retail-sim
+Uninstalled 1 package in 1ms
+Installed 1 package in 1ms
+the unchanged copy passes all 38 selections
+caught | p.kill() raise -> raise | test_an_arms_process_does_not_outlive_a_failure_of_the_runner
+caught | if status < 0 else -> if False else | test_an_arms_process_that_ends_or_answers_otherwise_fails_the_run_and_only_a_signal_is_10_4s[import os; os.kill(os.getpid(), 9)-InfrastructureFailure-by signal 9, which the runner did not send]
+caught | with contextlib.suppress(BrokenPipeError): # it has ended -> if True: # it has ended | test_an_arm_that_the_system_ends_is_an_infrastructure_failure[between two mornings]
+caught | if p.returncode: raise ended(p.returncode) -> | test_an_arms_process_that_ends_or_answers_otherwise_fails_the_run_and_only_a_signal_is_10_4s[print('{}'); raise SystemExit(3)-RuntimeError-with exit status 3]
+caught | if not isinstance(back, dict): -> if False: | test_an_arms_process_that_ends_or_answers_otherwise_fails_the_run_and_only_a_signal_is_10_4s[print('[1]')-TypeError-a list, not a JSON object]
+caught | os.dup2(2, 1) -> | test_what_an_arm_prints_is_kept_as_a_log_that_git_does_not_hold[stdout-plays on]
+caught | reconfigure(line_buffering=True) -> reconfigure(line_buffering=False) | test_what_an_arm_printed_before_a_signal_ended_it_is_in_its_log
+caught | if train: days.append(np.asarray(train.features(obs))) # the raw inputs, before the -> say({"action": act(obs)}) if train: days.append(np.asarray(train.features(obs))) # the raw inputs, | test_a_trained_arms_counts_come_from_its_input_counts_on_every_days_raw_inputs[ppo]
+caught | loaded_files(set(sys.modules) - before)] -> loaded_files(())] | test_the_static_check_still_refuses_an_arm_that_names_a_forbidden_route[a module it imports while it plays]
+caught | {world['world_key']}|{seed} -> {world['world_id']}|{seed} | test_the_arms_seed_is_the_hash_of_the_world_key_and_the_evaluation_seed
+caught | "seed": arm_seed(world, seed)}) -> "seed": seed}) | test_an_arm_cannot_tell_a_test_seed_from_a_dev_seed
+caught | arm_seed(world, seed), privileged= -> seed, privileged= | test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle]
+caught | "PYTHONHASHSEED": "0" -> "PYTHONHASHSEED": "1" | test_string_hashing_is_fixed_in_the_arms_process
+caught | "OMP_NUM_THREADS": "1" -> "OMP_NUM_THREADS": "2" | test_an_arms_process_may_start_only_as_the_list_has_it_and_with_nothing_that_names_the_episode
+caught | {"PYTHONPATH": f"{ROOT}{os.pathsep} -> {k: v for k, v in os.environ.items() if k[:8] | test_the_arms_process_gets_no_variable_of_the_shell_that_the_run_was_started_in
+caught | faults = [] if (cmd, env) == arm_start(arm, tmp) -> faults = [] if True else | test_an_arms_process_may_start_only_as_the_list_has_it_and_with_nothing_that_names_the_episode
+caught | for x in (*cmd, *env.values(), *sys.orig_argv) -> for x in (*env.values(), *sys.orig_argv) | test_an_arms_process_may_start_only_as_the_list_has_it_and_with_nothing_that_names_the_episode
+caught | for x in (*cmd, *env.values(), *sys.orig_argv) -> for x in (*cmd, *sys.orig_argv) | test_an_arms_process_may_start_only_as_the_list_has_it_and_with_nothing_that_names_the_episode
+caught | for x in (*cmd, *env.values(), *sys.orig_argv) -> for x in (*cmd, *env.values()) | test_an_arms_process_may_start_only_as_the_list_has_it_and_with_nothing_that_names_the_episode
+caught | in secrets.items() if secret -> in secrets.items() if True | test_an_arms_process_may_start_only_as_the_list_has_it_and_with_nothing_that_names_the_episode
+caught | if faults := start_faults(cmd, env, arm, tmp, secrets): -> if faults := []: | test_no_arm_is_started_if_its_command_or_environment_names_the_episode[the world file's path]
+caught | "the world file's path": str(a.world[0]), -> | test_no_arm_is_started_if_its_command_or_environment_names_the_episode[the world file's path]
+caught | "the world file's sha256": digest, -> | test_no_arm_is_started_if_its_command_or_environment_names_the_episode[the world file's hash]
+caught | "the world ID": world["world_id"], -> | test_no_arm_is_started_if_its_command_or_environment_names_the_episode[the world ID]
+caught | "the run ID": run_id} -> } | test_no_arm_is_started_if_its_command_or_environment_names_the_episode[the run ID]
+caught | write_bytes(text.encode()) -> write_text(text + "\n") | test_a_language_model_arms_prompt_and_configuration_lie_in_its_folder_under_fixed_names
+caught | cmd, cwd=tmp, env=env, stderr=log) -> cmd, env=env, stderr=log) | test_a_language_model_arms_prompt_and_configuration_lie_in_its_folder_under_fixed_names
+caught | cmd, cwd=tmp, env=env, stderr=log) -> cmd, cwd=tmp, env=env) | test_what_an_arm_prints_is_kept_as_a_log_that_git_does_not_hold[stdout-plays on]
+caught | a = act(obs, info) -> a = act(obs, {**info, "unit_cost": storegym.load_world(world).true.c}) | test_each_morning_the_arm_hears_the_observation_and_the_two_clip_flags_and_nothing_else[plain]
+caught | morning = {"obs": obs, "info": info} -> morning = {"obs": obs, "info": info, "day": context["day"]} | test_each_morning_the_arm_hears_the_observation_and_the_two_clip_flags_and_nothing_else[plain]
+caught | "seed": arm_seed(world, seed)}) -> "seed": arm_seed(world, seed), "unit_cost": world["skus"]["unit_cost"]}) | test_the_first_message_is_the_shapes_of_the_two_spaces_and_the_arms_seed_and_nothing_else[plain]
+caught | "-P", "-m", "experiments.evaluate", "--arm-process" -> "-m", "experiments.evaluate", "--arm-process" | test_the_arms_process_starts_with_the_arguments_and_variables_written_here_and_nothing_else[plain]
+caught | "PYTHONDONTWRITEBYTECODE": "1", -> | test_the_arms_process_starts_with_the_arguments_and_variables_written_here_and_nothing_else[plain]
+caught | {os.pathsep}{ROOT / 'src'} -> | test_the_arms_process_starts_with_the_arguments_and_variables_written_here_and_nothing_else[plain]
+caught | cmd, cwd=tmp, env=env, stderr=log) -> cmd, cwd=tmp, env=env, stderr=log, close_fds=False) | test_the_arms_process_starts_with_the_arguments_and_variables_written_here_and_nothing_else[plain]
+caught | Path(tmp, name).write_bytes(text.encode()) -> Path(tmp, name).write_bytes(text.encode()) Path(tmp, "more").touch() | test_the_arms_folder_holds_its_own_files_and_nothing_else[plain]
+caught | check_files(arm, [path]) -> | test_an_arm_that_imports_the_runner_or_the_harness_is_refused_before_its_process_starts[__main__]
+caught | PYTHONDONTWRITEBYTECODE="1", PYTHONHASHSEED="0" -> PYTHONDONTWRITEBYTECODE="1" | test_a_reference_arm_that_changes_the_store_or_its_record_is_found_out[oracle-list-the coming shocks]
+caught | PYTHONDONTWRITEBYTECODE="1", PYTHONHASHSEED="0" -> PYTHONHASHSEED="0" | test_a_reference_arm_that_changes_the_store_or_its_record_is_found_out[oracle-list-the coming shocks]
+caught | "parent_command": sys.orig_argv -> "parent_command": sys.argv | test_the_runners_record_of_the_arms_process_is_true_and_names_nothing_forbidden
+caught | if context["day"] == 0: -> if True: | test_the_runners_record_of_the_arms_process_is_true_and_names_nothing_forbidden
+caught | "day": -1, "days" -> "day": 0, "days" | test_a_calls_world_seed_day_and_length_are_added_beside_the_simulator_and_not_known_to_the_arm
+caught | files[name] = sha256(code[name].read_bytes()) -> pass | test_a_trained_arms_counts_come_from_its_input_counts_on_every_days_raw_inputs[ppo]
+caught | if "process" in d: # these two first, so -> if "by_sku" in d: with open(run_dir / "by_sku.jsonl", "a") | test_no_record_is_on_disk_without_its_line_by_sku
+caught | check_files(arm, [code[name]]) -> | test_the_static_check_still_refuses_an_arm_that_names_a_forbidden_route[a module it imports while it plays]
+caught | if not set(last["code"]) <= code.keys(): -> if False: | test_an_answer_that_was_not_asked_for_fails_the_run_and_is_not_repeated_there[__main__.loaded_files = lambda names: [__main__.ROOT / 'said by the arm']-says it loaded a file that is not under]
+caught | if back.keys() != keys: -> if False: | test_an_answer_that_was_not_asked_for_fails_the_run_and_is_not_repeated_there[__main__.encode = lambda msg: '{"said by the arm": 1}'-gives another answer than]
+caught | gives another answer than {sorted(keys)} -> gives another answer than {sorted(keys)}: {sorted(back)} | test_an_answer_that_was_not_asked_for_fails_the_run_and_is_not_repeated_there[__main__.encode = lambda msg: '{"said by the arm": 1}'-gives another answer than]
+caught | if not (whole(counts) and set(counts) == set(names)): -> if False: | test_counts_that_are_not_whole_numbers_under_5_1s_names_fail_the_run[another name]
+caught | return type(x) is int and x >= 0 or -> return isinstance(x, (int, float)) and x >= 0 or | test_counts_that_are_not_whole_numbers_under_5_1s_names_fail_the_run[one half]
+caught | return type(x) is int and x >= 0 or -> return isinstance(x, int) and x >= 0 or | test_counts_that_are_not_whole_numbers_under_5_1s_names_fail_the_run[a truth value]
+caught | if said := log.read(): -> if (said := log.read()) is not None: | test_a_run_writes_episodes_and_a_result_without_a_score
+caught | "arm.log", "ab") -> "arm.log", "wb") | test_what_an_arm_prints_is_kept_as_a_log_that_git_does_not_hold[stdout-plays on]
+caught | stderr=log if arm in PRIVILEGED else err) -> stderr=err) | test_what_a_reference_arm_says_is_in_the_log_too_and_in_no_error[plays on]
+caught | finally: log.seek(0) -> else: log.seek(0) | test_what_an_arm_prints_is_kept_as_a_log_that_git_does_not_hold[stdout-fails]
+caught | train_seed=a.train_seed, secrets= -> train_seed=None, secrets= | test_a_trained_arms_input_counts_are_what_they_were_beside_the_simulator[ppo]
+caught | if arm in PRIVILEGED and not again else None -> if arm in PRIVILEGED else None | test_a_reference_arm_that_changes_the_store_or_its_record_is_found_out[oracle-the demand function]
+caught | rec["privileged"] = again["privileged"] -> pass | test_every_arm_plays_as_it_did_beside_the_simulator[oracle]
+caught | check_modules(arm, set(sys.modules) - loaded) -> pass | test_a_module_imported_later_inside_act_is_checked_after_the_episode
+caught | one(again=d.pop("again")) != d: -> not one(again=d.pop("again")): | test_a_reference_arm_that_changes_the_store_or_its_record_is_found_out[oracle-list-the coming shocks]
+caught | one(again=d.pop("again")) != d: -> one(again=d.pop("again"))["record_sha256"] != d["record_sha256"]: | test_a_reference_arm_that_changes_the_store_or_its_record_is_found_out[oracle-the summary]
+caught | one(again=d.pop("again")) != d: -> one(again=d.pop("again"))["summary"] != d["summary"]: | test_a_reference_arm_that_changes_the_store_or_its_record_is_found_out[oracle-the figures by SKU]
+caught | TAIL = 28 -> TAIL = 27 | test_profit_before_tail_sums_the_days_before_the_last_28
+caught | rec["reward"][:-TAIL].sum() -> rec["reward"][:TAIL].sum() | test_profit_before_tail_sums_the_days_before_the_last_28
+caught | if T > TAIL else None -> if T >= TAIL else None | test_profit_before_tail_sums_the_days_before_the_last_28
+caught | true_path(run_dir), true_path(lab / "results") -> run_dir.resolve(), (lab / "results").resolve() | test_a_folder_inside_a_runs_own_is_refused_by_a_second_name_that_is_no_link[results with a long s]
+caught | if not folder.exists(): -> if False: | test_an_honest_run_is_not_refused
