@@ -605,7 +605,7 @@
    "deps": [
     "T4.4"
    ],
-   "accept": "One model gets the pre-registered number of dev episodes with reflection notes carried forward; the notes file is frozen before testing. Also (event 4789, protocol 9.7 and 10.10): the reflection call's time limit, limit on output and reasoning setting are fixed and recorded beside the hash of the reflection prompt before the first practice episode; a reflection whose provider fails waits as 9.7 says; a test shows that a reply under another model's name reaches no playbook.",
+   "accept": "One model gets the pre-registered number of dev episodes with reflection notes carried forward; the notes file is frozen before testing. Also (event 4789, protocol 9.7 and 10.10): the reflection call's time limit, limit on output and reasoning setting are fixed and recorded beside the hash of the reflection prompt before the first practice episode; a reflection whose provider fails waits as 9.7 says; a test shows that a reply under another model's name reaches no playbook. Also (D-0543, from T2.7c's reviews), each with a test written first: the eight counts of protocol 9.4 are on file before the summary is built, so that a refused count costs no episode; the counts given to the summary are those of the episode's own record; an episode that is broken off and played on counts each day once; no text of an error of the summary reaches the reflection call; and one test builds the summary at the study's size, 50 SKUs and 180 days, with the record's own clip counts.",
    "review": [
     "prof-rl"
    ],
