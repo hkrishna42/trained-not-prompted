@@ -1,0 +1,838 @@
+{
+ "metrics": {
+  "breaks": 66,
+  "caught": 66,
+  "red_without_a_break": 0
+ },
+ "commit": "56c79d3151640ac8aaf110c2efe571b3ccb11a23",
+ "not_caught": [],
+ "red_without_a_break": [],
+ "breaks": [
+  {
+   "item": "1",
+   "point": "pto and ppo need no line by item",
+   "file": "pilot.py",
+   "tests": [
+    "test_ptos_loop",
+    "test_ppos_loop"
+   ],
+   "red": [
+    "test_ppos_loop",
+    "test_ptos_loop"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "the arms that write one still do",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_heuristic_still_needs_its_lines_by_item"
+   ],
+   "red": [
+    "test_the_heuristic_still_needs_its_lines_by_item"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "each episode is held as a whole",
+   "file": "pilot.py",
+   "tests": [
+    "test_an_episode_of_pto_is_held_to_the_bound_as_a_whole",
+    "test_an_episode_of_ppos_last_checkpoint_above_the_bound"
+   ],
+   "red": [
+    "test_an_episode_of_ppos_last_checkpoint_above_the_bound",
+    "test_an_episode_of_pto_is_held_to_the_bound_as_a_whole"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "the bounds by item are for those that have items",
+   "file": "pilot.py",
+   "tests": [
+    "test_ptos_loop",
+    "test_ppos_loop"
+   ],
+   "red": [
+    "test_ppos_loop",
+    "test_ptos_loop"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "the earlier checkpoints are held too",
+   "file": "pilot.py",
+   "tests": [
+    "test_reading_Q1_an_earlier_checkpoint_above_the_bound",
+    "test_every_checkpoint_is_counted_as_held",
+    "test_an_earlier_checkpoint_on_another_world_file"
+   ],
+   "red": [
+    "test_an_earlier_checkpoint_on_another_world_file",
+    "test_every_checkpoint_is_counted_as_held",
+    "test_reading_Q1_an_earlier_checkpoint_above_the_bound"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "on hindsight's world file",
+   "file": "pilot.py",
+   "tests": [
+    "test_an_earlier_checkpoint_on_another_world_file"
+   ],
+   "red": [
+    "test_an_earlier_checkpoint_on_another_world_file"
+   ],
+   "caught": true
+  },
+  {
+   "item": "1",
+   "point": "the last one is held once",
+   "file": "pilot.py",
+   "tests": [
+    "test_every_checkpoint_is_counted_as_held"
+   ],
+   "red": [
+    "test_every_checkpoint_is_counted_as_held"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "the last checkpoint is scored",
+   "file": "pilot.py",
+   "tests": [
+    "test_ppos_loop"
+   ],
+   "red": [
+    "test_ppos_loop"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "and it alone",
+   "file": "pilot.py",
+   "tests": [
+    "test_ppos_loop"
+   ],
+   "red": [
+    "test_ppos_loop"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "every checkpoint was played once, from its own file",
+   "file": "pilot.py",
+   "tests": [
+    "test_a_training_whose_checkpoints_were_not_all_played_once_from_their_own_file"
+   ],
+   "red": [
+    "test_a_training_whose_checkpoints_were_not_all_played_once_from_their_own_file"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "T3.5c's check ends in a refusal",
+   "file": "pilot.py",
+   "tests": [
+    "test_a_training_whose_checkpoints_were_not_all_played_once_from_their_own_file"
+   ],
+   "red": [
+    "test_a_training_whose_checkpoints_were_not_all_played_once_from_their_own_file"
+   ],
+   "caught": true
+  },
+  {
+   "item": "2",
+   "point": "a version is read without its training seed",
+   "file": "pilot.py",
+   "tests": [
+    "test_ppos_loop"
+   ],
+   "red": [
+    "test_ppos_loop"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "c has the training noise of three seeds",
+   "file": "pilot.py",
+   "tests": [
+    "test_ppos_loop",
+    "test_where_e_was_doubled_the_three_scores_are_still_the_pilots",
+    "test_a_ppo_whose_attempt_0_crashed_for_one_of_its_seeds"
+   ],
+   "red": [
+    "test_a_ppo_whose_attempt_0_crashed_for_one_of_its_seeds",
+    "test_ppos_loop",
+    "test_where_e_was_doubled_the_three_scores_are_still_the_pilots"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the term is printed",
+   "file": "pilot.py",
+   "tests": [
+    "test_ppos_loop",
+    "test_a_ppo_whose_attempt_0_crashed_for_one_of_its_seeds"
+   ],
+   "red": [
+    "test_a_ppo_whose_attempt_0_crashed_for_one_of_its_seeds",
+    "test_ppos_loop"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the reading of the pilot is named and an input",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_run_that_read_the_pilot"
+   ],
+   "red": [
+    "test_the_run_that_read_the_pilot"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "it is a run of `read`",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_run_that_read_the_pilot"
+   ],
+   "red": [
+    "test_the_run_that_read_the_pilot"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "it is a run of kind analysis, and a training is no smoke run",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_run_that_read_the_pilot",
+    "test_a_smoke_run_is_no_attempt_0"
+   ],
+   "red": [
+    "test_a_smoke_run_is_no_attempt_0",
+    "test_the_run_that_read_the_pilot"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "neither is stale",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_run_that_read_the_pilot"
+   ],
+   "red": [
+    "test_the_run_that_read_the_pilot"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "it rests on the same reference runs",
+   "file": "pilot.py",
+   "tests": [
+    "test_a_reading_beside_other_runs_of_the_reference_arms"
+   ],
+   "red": [
+    "test_a_reading_beside_other_runs_of_the_reference_arms"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "dev_records is not asked for the reading",
+   "file": "pilot.py",
+   "tests": [
+    "test_ppos_loop",
+    "test_a_pilot_that_was_official"
+   ],
+   "red": [
+    "test_a_pilot_that_was_official",
+    "test_ppos_loop"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "nor for a training",
+   "file": "pilot.py",
+   "tests": [
+    "test_a_pilot_that_was_official"
+   ],
+   "red": [
+    "test_a_pilot_that_was_official"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the pilot's training is an input",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_pilots_training_is_an_input_where_e_was_doubled"
+   ],
+   "red": [
+    "test_the_pilots_training_is_an_input_where_e_was_doubled"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "which run attempt 0 is",
+   "file": "pilot.py",
+   "tests": [
+    "test_which_run_attempt_0_is",
+    "test_which_run_attempt_0_is_where_e_was_not_doubled"
+   ],
+   "red": [
+    "test_which_run_attempt_0_is",
+    "test_which_run_attempt_0_is_where_e_was_not_doubled"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "a new one where E was doubled",
+   "file": "pilot.py",
+   "tests": [
+    "test_which_run_attempt_0_is"
+   ],
+   "red": [
+    "test_which_run_attempt_0_is"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the pilot's where it was not",
+   "file": "pilot.py",
+   "tests": [
+    "test_which_run_attempt_0_is_where_e_was_not_doubled"
+   ],
+   "red": [
+    "test_which_run_attempt_0_is_where_e_was_not_doubled"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "where E was doubled the pilot's training is no version",
+   "file": "pilot.py",
+   "tests": [
+    "test_where_e_was_doubled_the_three_scores_are_still_the_pilots"
+   ],
+   "red": [
+    "test_where_e_was_doubled_the_three_scores_are_still_the_pilots"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "the new one trained the pilot's file",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_new_attempt_0_trained_the_pilots_file"
+   ],
+   "red": [
+    "test_the_new_attempt_0_trained_the_pilots_file"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "E from now on",
+   "file": "pilot.py",
+   "tests": [
+    "test_where_e_was_doubled_the_three_scores_are_still_the_pilots"
+   ],
+   "red": [
+    "test_where_e_was_doubled_the_three_scores_are_still_the_pilots"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "every version was trained with it",
+   "file": "pilot.py",
+   "tests": [
+    "test_an_attempt_that_was_trained_otherwise_than_the_pilot"
+   ],
+   "red": [
+    "test_an_attempt_that_was_trained_otherwise_than_the_pilot"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "and with the pilot's configuration",
+   "file": "pilot.py",
+   "tests": [
+    "test_an_attempt_that_was_trained_otherwise_than_the_pilot",
+    "test_a_file_of_the_configuration_with_another_content"
+   ],
+   "red": [
+    "test_a_file_of_the_configuration_with_another_content",
+    "test_an_attempt_that_was_trained_otherwise_than_the_pilot"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "by content",
+   "file": "pilot.py",
+   "tests": [
+    "test_a_file_of_the_configuration_with_another_content"
+   ],
+   "red": [
+    "test_a_file_of_the_configuration_with_another_content"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "but for how many play side by side",
+   "file": "pilot.py",
+   "tests": [
+    "test_how_many_episodes_were_played_side_by_side_does_not_matter"
+   ],
+   "red": [
+    "test_how_many_episodes_were_played_side_by_side_does_not_matter"
+   ],
+   "caught": true
+  },
+  {
+   "item": "3",
+   "point": "no threshold before a version is scored",
+   "file": "pilot.py",
+   "tests": [
+    "test_attempt_0_crashed_and_nothing_else_has_run"
+   ],
+   "red": [
+    "test_attempt_0_crashed_and_nothing_else_has_run"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "the paired form for heuristic and pto",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_heuristics_loop_goes_on_from_the_pilots",
+    "test_ptos_loop"
+   ],
+   "red": [
+    "test_ptos_loop",
+    "test_the_heuristics_loop_goes_on_from_the_pilots"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "the fits have the seeds 1 and 2",
+   "file": "pilot.py",
+   "tests": [
+    "test_which_two_fits_may_stand_there"
+   ],
+   "red": [
+    "test_which_two_fits_may_stand_there"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "each a run of its own",
+   "file": "pilot.py",
+   "tests": [
+    "test_which_two_fits_may_stand_there"
+   ],
+   "red": [
+    "test_which_two_fits_may_stand_there"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "of kind dev",
+   "file": "pilot.py",
+   "tests": [
+    "test_which_two_fits_may_stand_there"
+   ],
+   "red": [
+    "test_which_two_fits_may_stand_there"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "of this arm",
+   "file": "pilot.py",
+   "tests": [
+    "test_which_two_fits_may_stand_there"
+   ],
+   "red": [
+    "test_which_two_fits_may_stand_there"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "and an input",
+   "file": "pilot.py",
+   "tests": [
+    "test_which_two_fits_may_stand_there"
+   ],
+   "red": [
+    "test_which_two_fits_may_stand_there"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "made after a freeze",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_fits_are_made_after_the_freeze"
+   ],
+   "red": [
+    "test_the_fits_are_made_after_the_freeze"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "and not before it",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_fits_are_made_after_the_freeze"
+   ],
+   "red": [
+    "test_the_fits_are_made_after_the_freeze"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "after the last freeze",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_fits_are_made_after_the_freeze"
+   ],
+   "red": [
+    "test_the_fits_are_made_after_the_freeze"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "they are no attempts",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_three_fits_of_the_frozen_version_decide_nothing"
+   ],
+   "red": [
+    "test_the_three_fits_of_the_frozen_version_decide_nothing"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "and stand in no other table",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_three_fits_of_the_frozen_version_decide_nothing"
+   ],
+   "red": [
+    "test_the_three_fits_of_the_frozen_version_decide_nothing"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "the version kept is the fit with seed 0",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_three_fits_of_the_frozen_version_decide_nothing"
+   ],
+   "red": [
+    "test_the_three_fits_of_the_frozen_version_decide_nothing"
+   ],
+   "caught": true
+  },
+  {
+   "item": "4",
+   "point": "ppo has none",
+   "file": "pilot.py",
+   "tests": [
+    "test_ppo_has_no_further_fits"
+   ],
+   "red": [
+    "test_ppo_has_no_further_fits"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "a 31st attempt is refused",
+   "file": "pilot.py",
+   "tests": [
+    "test_reading_Q2_a_31st_attempt_is_refused",
+    "test_the_numbers_that_may_be_given"
+   ],
+   "red": [
+    "test_reading_Q2_a_31st_attempt_is_refused",
+    "test_the_numbers_that_may_be_given"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "and the 30th is not",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_loop_ends_with_30_attempts"
+   ],
+   "red": [
+    "test_the_loop_ends_with_30_attempts"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "three crashes and no fewer",
+   "file": "pilot.py",
+   "tests": [
+    "test_three_crashes_in_a_row",
+    "test_attempt_0_crashed_and_nothing_else_has_run"
+   ],
+   "red": [
+    "test_attempt_0_crashed_and_nothing_else_has_run",
+    "test_three_crashes_in_a_row"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "attempt 0 is one of the three",
+   "file": "pilot.py",
+   "tests": [
+    "test_three_crashes_in_a_row"
+   ],
+   "red": [
+    "test_three_crashes_in_a_row"
+   ],
+   "caught": true
+  },
+  {
+   "item": "5",
+   "point": "every attempt that ended is read",
+   "file": "pilot.py",
+   "tests": [
+    "test_every_attempt_that_ended_is_read"
+   ],
+   "red": [
+    "test_every_attempt_that_ended_is_read"
+   ],
+   "caught": true
+  },
+  {
+   "item": "6",
+   "point": "one crashed seed makes attempt 0 a crash",
+   "file": "pilot.py",
+   "tests": [
+    "test_a_ppo_whose_attempt_0_crashed_for_one_of_its_seeds"
+   ],
+   "red": [
+    "test_a_ppo_whose_attempt_0_crashed_for_one_of_its_seeds"
+   ],
+   "caught": true
+  },
+  {
+   "item": "6",
+   "point": "the crashed run says how it ended",
+   "file": "pilot.py",
+   "tests": [
+    "test_a_ppo_whose_attempt_0_crashed_for_one_of_its_seeds"
+   ],
+   "red": [
+    "test_a_ppo_whose_attempt_0_crashed_for_one_of_its_seeds"
+   ],
+   "caught": true
+  },
+  {
+   "item": "6",
+   "point": "the row says that it takes attempt 0's place",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_first_version_that_is_scored_takes_the_place_of_an_attempt_0_that_crashed"
+   ],
+   "red": [
+    "test_the_first_version_that_is_scored_takes_the_place_of_an_attempt_0_that_crashed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "6",
+   "point": "and only that row",
+   "file": "pilot.py",
+   "tests": [
+    "test_ptos_loop"
+   ],
+   "red": [
+    "test_ptos_loop"
+   ],
+   "caught": true
+  },
+  {
+   "item": "7",
+   "point": "the number that is given",
+   "file": "pilot.py",
+   "tests": [
+    "test_an_attempt_that_is_run_again_late_keeps_its_number"
+   ],
+   "red": [
+    "test_an_attempt_that_is_run_again_late_keeps_its_number"
+   ],
+   "caught": true
+  },
+  {
+   "item": "7",
+   "point": "is nobody else's",
+   "file": "pilot.py",
+   "tests": [
+    "test_an_attempt_that_is_run_again_late_keeps_its_number",
+    "test_a_number_waits_for_the_run_that_is_made_again"
+   ],
+   "red": [
+    "test_a_number_waits_for_the_run_that_is_made_again",
+    "test_an_attempt_that_is_run_again_late_keeps_its_number"
+   ],
+   "caught": true
+  },
+  {
+   "item": "7",
+   "point": "no two attempts have one",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_numbers_that_may_be_given"
+   ],
+   "red": [
+    "test_the_numbers_that_may_be_given"
+   ],
+   "caught": true
+  },
+  {
+   "item": "7",
+   "point": "a whole number from 1 on",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_numbers_that_may_be_given"
+   ],
+   "red": [
+    "test_the_numbers_that_may_be_given"
+   ],
+   "caught": true
+  },
+  {
+   "item": "7",
+   "point": "for a run of this loop",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_numbers_that_may_be_given"
+   ],
+   "red": [
+    "test_the_numbers_that_may_be_given"
+   ],
+   "caught": true
+  },
+  {
+   "item": "7",
+   "point": "also for one that the fault ended",
+   "file": "pilot.py",
+   "tests": [
+    "test_a_number_waits_for_the_run_that_is_made_again"
+   ],
+   "red": [
+    "test_a_number_waits_for_the_run_that_is_made_again"
+   ],
+   "caught": true
+  },
+  {
+   "item": "7",
+   "point": "judged in the order of the runs, not of the numbers",
+   "file": "pilot.py",
+   "tests": [
+    "test_an_attempt_that_is_run_again_late_keeps_its_number"
+   ],
+   "red": [
+    "test_an_attempt_that_is_run_again_late_keeps_its_number"
+   ],
+   "caught": true
+  },
+  {
+   "item": "program",
+   "point": "an unknown key is refused",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_configuration_of_a_loop",
+    "test_ppo_has_no_further_fits"
+   ],
+   "red": [
+    "test_ppo_has_no_further_fits",
+    "test_the_configuration_of_a_loop"
+   ],
+   "caught": true
+  },
+  {
+   "item": "program",
+   "point": "--arm belongs to loop",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_arm_is_named_for_a_loop_and_for_nothing_else"
+   ],
+   "red": [
+    "test_the_arm_is_named_for_a_loop_and_for_nothing_else"
+   ],
+   "caught": true
+  },
+  {
+   "item": "program",
+   "point": "loop is a run of kind analysis",
+   "file": "pilot.py",
+   "tests": [
+    "test_the_arm_is_named_for_a_loop_and_for_nothing_else"
+   ],
+   "red": [
+    "test_the_arm_is_named_for_a_loop_and_for_nothing_else"
+   ],
+   "caught": true
+  },
+  {
+   "item": "program",
+   "point": "a constructed result.json is no evidence",
+   "file": "pilot.py",
+   "tests": [
+    "test_a_constructed_loop_is_no_evidence"
+   ],
+   "red": [
+    "test_a_constructed_loop_is_no_evidence"
+   ],
+   "caught": true
+  }
+ ]
+}

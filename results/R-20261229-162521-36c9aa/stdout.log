@@ -1,0 +1,13 @@
+   Building trained-not-prompted @ file:///Users/hari/code/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/code/retail-sim
+Uninstalled 1 package in 4ms
+Installed 1 package in 4ms
+{
+ "metrics": {
+  "breaks": 66,
+  "caught": 66,
+  "red_without_a_break": 0
+ },
+ "not_caught": [],
+ "red_without_a_break": []
+}
