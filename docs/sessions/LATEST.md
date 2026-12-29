@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T16:22:30Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 75/141 done. Ledger: 5197 events.
+== LAB BRIEF 2026-12-29T16:24:26Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 75/141 done. Ledger: 5199 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T2.10 [in_progress] stats-analyst: Realism report: simulated against held-out data
@@ -24,11 +24,11 @@ Last handover (2026-12-29T16:22:23Z by lead):
   NEXT: (1) When run-operator a250b2c990fa84423 says that run 9 (compare_t36a, R-20261229-161822-c6e12c) has ended: merge 17d608dc and 2472ca6d one at a time, compare main with mg-23, ./h check, freeze verify, send run-operator the new commit. It then makes the calibration report's run again first and goes on with run 10 (breaks_t36a) and run 11 (analysis/tests for T3.7e); lane b is suspended until then. 
   RISKS: Reviewers' limits (scratchpad, rec/review-limits.md) were corrected twice; three reviewers opened the tracker entry before they had read them, and each says so in the report: it held no verdict. The T3.14a sentences change before any curve exists and need both reviewers' word. Seasonal, event and SN
 Reviews not yet passed:
+  task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
+  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
   task:T3.14a prof-stats: revise (docs/reviews/task-T3.14a__prof-stats__r1.md)
   task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r2.md)
-  task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
-  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.

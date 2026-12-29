@@ -1,0 +1,32 @@
+   Building trained-not-prompted @ file:///Users/hari/code/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/code/retail-sim
+Uninstalled 1 package in 5ms
+Installed 1 package in 7ms
+........................................................................ [ 53%]
+...............................................................          [100%]
+135 passed in 347.34s (0:05:47)
+{
+ "metrics": {
+  "calls": 164,
+  "refused": 87,
+  "files": 204,
+  "differ": 0
+ },
+ "before": "daaabd9b",
+ "calls": {
+  "first": 55,
+  "versions": 43,
+  "shifts": 31,
+  "count": 26,
+  "move": 9
+ },
+ "refused": {
+  "first": 29,
+  "versions": 15,
+  "shifts": 17,
+  "count": 20,
+  "move": 6
+ },
+ "differ": [],
+ "tests_failed": 0
+}
