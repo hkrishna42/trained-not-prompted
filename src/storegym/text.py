@@ -371,7 +371,7 @@ class Recorder:
 
     def _denominators(self) -> dict:
         days, n = len(self._actions), len(self._obs[0]["unit_cost"])
-        return dict(zip(PRINTED, (days, 2 * n * days, n * days, n * days, days)))  # 14.2, in PRINTED's order
+        return dict(zip(PRINTED, (days, 2 * n * days, n * days, n * days, days), strict=True))  # 14.2, in PRINTED's order
 
     def summary_values(self, counts) -> dict:
         if not self._done:
