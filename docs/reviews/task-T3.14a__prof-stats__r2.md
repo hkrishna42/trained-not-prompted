@@ -1,0 +1,32 @@
+<!-- task:T3.14a | reviewer: prof-stats | verdict: pass | 2026-12-29T18:11:25Z | S-0445 -->
+## Evidence checked
+- Read: the package from "Round 2"; `docs/review_responses/T3.14a-round1.md`; the page `T3.14a-expected.md`; D-0576 and D-0598; `analysis/learning_curves.py` and `analysis/tests/test_learning_curves.py` in full; the diff of `breaks_t314a.py` from 1f203406 to 5b92e4d7. T3.14a-round1.md sums up prof-rl's findings of round 1; I have opened no report of prof-rl and not the tracker entry.
+- Order of work, by `git log`: page 6a1fd38c, tests e2dde9f6, program 66e8e0b3; for the corrected line page 23aba7bb, tests 0e388b42, program 6a00ecb7. In both steps the tests have a commit of their own before the program, which round 1 did not have.
+- Runs, by `./h run show` and their folders: R-20261229-180024-1f23e2 (118 passed) and R-20261229-180053-217936 (`breaks` 97, `caught` 97, `red_without_a_break` 0, `not_caught` empty). Both on 5b92e4d7, not dirty, exit 0. `git log 5b92e4d7..HEAD` over analysis, experiments and the fault runner shows one later commit, 78f12074, which by its title is T2.8's.
+- My own copy by `git archive HEAD`: 51 of the 118 tests, those on the sentences, the line, the check, the spread, the configuration and the starts, pass. I did not run the other 67 there.
+- My own probes on constructed runs, inline in that copy, no file kept:
+  - B. Forty random curves with noise by pair. Drift, spread (n - 1) and reading worked out apart, in exact fractions from the profits. All forty readings and the counts agree; the largest difference in a drift or a spread is 1.8e-16.
+  - A1. The route around the line that is the first finding below.
+  - D. Both sentences as they are printed, for `oracle` and for `hindsight`.
+  - E, F. A replaced line that is superseded once more after the trainings stops the program. So does a mistyped DIFFERS line that nothing superseded.
+- The ledger today: 29 starts of the arm `ppo`, with seeds 0, 1, 2 or none. No start has a seed from 100 to 109.
+- Not done: I planted none of the 97 faults again, did not run `./h check`, did not read the note on T3.14 that the package cites (it is in the tracker), and opened nothing under blobs/, worlds/ or any by_sku.jsonl.
+
+## Findings
+**Round 1.** Both blocking findings are repaired. The key `fallback` is gone, a configuration that has it is refused, and my probe of round 1 is now a test and gives "rising for 10". The sentence carries 5.4's condition. The major finding is repaired: both sentences define flat, rising and falling with the limit and say that this is no test. The five minor ones are answered on the page or in the code. My four questions are answered.
+
+- [major] **One choice made after the curves exist can still turn the sentence, by a route that the package names itself (weakness 2) and D-0598 names in its "wrong if".** Only official trainings close the time for a correction. Probe A1: ten trainings of kind dev with the seeds 100 to 109 show curves that rise by 0.04; a superseding decision then changes the line from `oracle` to a bound twice as far away; ten official trainings follow. The program says "PPO converged", 10 flat. Training is meant to give the same bytes for the same seed and code, so the ten dev curves are the ten official ones. This does not hold up the pass, for four reasons: such runs are forbidden before `train-v1`, by the package's account of the note on T3.14; a change to the bound needs three reviews and Hari's approval (4.5); the table of starts shows 2 for each seed, and section 9 has a person look for the RETRY note of every second start, which these would lack; and the gap is disclosed. But `final_trainings()` already finds these runs, and `in_force()` leaves them out by its filter on kind. Without that filter the time closes at the first training of a final seed of any kind. No such run is in the ledger today, so the change would cost nothing now. I recommend it, with a test and a planted fault, before the decision on `train-v1` is filed. If it is not made, section 9 should have a person check, before the first training, that no run of any kind has a final seed.
+- [minor] A replaced line is reported by the two decision numbers only. If a correction changes the anchor's arm or the configuration, and not a typing error, the reader should be told which field changed. The pilot's curves (seeds 0 to 2) are known by then, so such a change is not blind to all curves. The reviewers of the decision on `train-v1` should ask for the reason.
+- [minor] `drift_sd_over_pairs` stands beside the number of pairs, which invites a reader to divide by its root. The caption in the paper should say what the page says: it is a standard deviation over pairs, pairs on one world are not independent, and it selects nothing.
+
+## Questions
+None that has to be answered before this pass.
+
+**The package's questions, for my part.**
+- *The two sentences:* I sign the wording of both, and the words under the fallback. What the first says of the normaliser is true as it stands: with a gap larger by one factor on every pair, every difference between checkpoints shrinks by that factor. "A looser hindsight bound" is the right counterpart of "a stronger reference planner", because both make the gap larger.
+- *Can a choice made after the curves exist still change what the program says?* After the first official training I found none, short of leaving a stale run unnamed, which section 9 gives to a person. Before it there is the route of the first finding.
+- *Does D-0598 open a choice that D-0576 had closed?* No. Under D-0576 a first line filed after such dev runs would have passed too. D-0598 lets a line change only while no official curve of a final seed exists, and any change after that stops the program.
+- *The spread of a drift:* right. It uses the two windows of 4.3, the pairs with NS and n - 1, and agrees with my own calculation. Printing no standard error is the honest choice.
+
+## Verdict
+pass. In round 1 I said what I would pass: a program that lets nobody switch the anchor after the curves, with its test and planted fault, a sentence that is true as it stands, and written answers. All of it is there. The readings, the counts and the spread agree with a calculation of my own from the profits. The gap that is left needs forbidden runs and would leave a trace in the published table of starts. It should still be closed before the decision on `train-v1` is filed, while closing it costs nothing.
