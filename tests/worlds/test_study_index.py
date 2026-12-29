@@ -14,6 +14,27 @@ from test_gen_records import failed_points
 INDEX = Path(__file__).resolve().parents[2] / "worlds" / "index.json"
 
 
+def shared_contents(index) -> set[str]:
+    """The content_sha256 that stand in an open and in a sealed world (D-0531). The hash leaves out what names a world, so
+    a sealed world filed as an open one under another name is found."""
+    found = {top: {w["content_sha256"] for w in index["worlds"] if w["path"].startswith(top + "/")} for top in ("open", "sealed")}
+    assert all(found.values()), "the index lists no open or no sealed world, so nothing was compared"
+    return found["open"] & found["sealed"]
+
+
+def test_no_content_is_shared_between_open_and_sealed_worlds_of_the_study():
+    assert shared_contents(json.loads(INDEX.read_text())) == set()
+
+
+def test_a_content_under_both_an_open_and_a_sealed_name_is_found():
+    """Constructed entries, so that the test above is known to be able to fail."""
+    worlds = [{"path": "open/train/a.json", "content_sha256": "1"}, {"path": "sealed/test/b.json", "content_sha256": "2"},
+              {"path": "sealed/shift/c.json", "content_sha256": "3"}]
+    assert shared_contents({"worlds": worlds}) == set()
+    worlds[2]["content_sha256"] = "1"
+    assert shared_contents({"worlds": worlds}) == {"1"}
+
+
 def test_the_studys_index_passes_the_split_test_and_has_the_studys_worlds():
     assert INDEX.is_file(), f"The study's index of worlds, {INDEX}, is missing: T2.6's worlds are not written, or their index is not committed."
     index = json.loads(INDEX.read_text())

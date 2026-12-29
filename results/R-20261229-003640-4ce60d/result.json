@@ -1,0 +1,21 @@
+{
+ "metrics": {
+  "breaks": 11,
+  "caught": 11,
+  "not_caught": [],
+  "base_summary": "66 passed in 2.75s",
+  "red": {
+   "none-up-to-one": 2,
+   "all-from-one-below": 6,
+   "tenth-exclusive": 5,
+   "tenth-too-wide": 7,
+   "half-exclusive": 6,
+   "half-too-wide": 5,
+   "sku-fields-over-sku-days": 8,
+   "price-clips-over-days": 9,
+   "order-clips-over-days": 8,
+   "count-above-denominator-accepted": 6,
+   "counts-printed-as-numbers": 38
+  }
+ }
+}
