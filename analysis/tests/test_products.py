@@ -2010,6 +2010,35 @@ def test_an_item_that_leaves_a_small_kind_in_one_store_does_not_show(tmp_path, m
         assert shown["s_3"]["share_of_gap"] == "0.800", "the other list has not moved"
 
 
+CAPPED, BY_AGE = "restricted", S.AWARE.format(1)
+
+
+@pytest.mark.parametrize("without, there, notes, shares", [
+    ({**dict.fromkeys(range(1, 6), (CAPPED, CAPPED, BY_AGE)), **dict.fromkeys((6, 7, 8), (CAPPED, BY_AGE, BY_AGE))}, {W1: (CAPPED, CAPPED, BY_AGE), W2: (CAPPED, BY_AGE, BY_AGE)}, ONE_STORE, None),
+    ({**dict.fromkeys((1, 2, 3, 5), (CAPPED, CAPPED, BY_AGE)), **dict.fromkeys((4, 6, 7, 8), (CAPPED, BY_AGE, BY_AGE))}, {W1: (CAPPED, CAPPED, BY_AGE), W2: (CAPPED, BY_AGE, BY_AGE)}, f"{ROUNDED}; {MEAN_IN_WORDS}", ("0.117", "0.083")),
+    ({**dict.fromkeys(range(1, 6), (CAPPED, CAPPED, BY_AGE)), **dict.fromkeys((6, 7, 8), (BY_AGE, BY_AGE, CAPPED))}, {W1: (CAPPED, CAPPED, BY_AGE), W2: (BY_AGE, BY_AGE, CAPPED)}, "", ("0.100", "0.100"))],
+    ids=["one item in one store", "one item in both stores", "three items in one store"])
+def test_what_two_large_kinds_exchange_is_a_group_of_its_own(tmp_path, monkeypatch, without, there, notes, shares):
+    """With two in the place of ten, SKUs 2 to 4 are planned `restricted` or age-aware. Both kinds have two items or more in both places. What they exchange at level 1 of f_S, where nothing
+    moves, follows from their rows: SKU 3 on pair u = 5, so 0.129167 less 0.116667 of 2400 is its 30 there, and no kind of the level stands. Or SKU 3 on a pair of each store, and
+    the two are let out as such an item would be. Or three items, which is enough, and both stand. `age-blind` on SKU 0 and `exact` on SKUs 1 and 5 do not change."""
+    monkeypatch.setattr(P, "TEN", 2)
+    shop = S.Shop(tmp_path, monkeypatch)
+    shop.plans |= {("oracle", at): ("age-blind-3", "exact", *some, "exact") for at, some in [*without.items(), *((f"{w}.f_S.up1", some) for w, some in there.items())]}
+    shop.play(study={"f_S": (1.5, 2)})
+    res = added(shop, ("H2", "H4"))
+    for on, words in ("test pairs", ""), ("f_S up, level 2", notes if shares else ""):  # level 2 has the test pairs' plans, and is held against level 1 where that stands
+        kinds = shares_of(res.tables, on)
+        assert [kinds[k]["note"] for k in (CAPPED, "age-aware")] == [words] * 2 and all(("mean_of_pairs" in kinds[k]) == (not words) for k in (CAPPED, "age-aware"))
+    kinds = shares_of(res.tables, "f_S up, level 1")
+    assert [kinds[k]["note"] for k in (CAPPED, "age-aware")] == [notes] * 2
+    if shares:
+        assert tuple(kinds[k]["share_of_gap"] for k in (CAPPED, "age-aware")) == shares and [("mean_of_pairs" in kinds[k]) for k in (CAPPED, "age-aware")] == [not notes] * 2
+        assert (kinds["exact"]["share_of_gap"], kinds["age-blind"]["share_of_gap"]) == ("0.600", "0.200")
+    else:
+        assert kinds["exact"]["note"] == kinds["age-blind"]["note"] == ONE_STORE and "share_of_gap" in kinds["s_3"]
+
+
 @pytest.mark.parametrize("both", [False, True], ids=["in one store", "in both"])
 def test_beside_the_class_the_age_aware_plans_are_as_open_as_what_is_left_of_the_perishables(tmp_path, monkeypatch, both):
     """A way that no report names, at a longer lead time. The age-aware rule is for perishables only (4.5). So the store less the class that never spoils, 0.647059, and less the

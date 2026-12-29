@@ -269,6 +269,16 @@ class Page:
                 self.weights.setdefault(g, []).extend(rows)
         return may
 
+    def between(self, group, rows):
+        """How open a group with enough items is beside its open rows before: as open as the SKU-pairs that only one of the two rows has, or whose gap moved, would be.
+        Their difference gives these. rows: what gaps_of() returns, and the second one is asked."""
+        found = [OPEN]
+        for before in self.weights.get(group, [])[1::2]:
+            apart = rows[1].keys() ^ before.keys()
+            if 0 < len({item for (item, _), _ in apart}) < TEN:
+                found.append(LET_OUT if len({describe.store(world) for _, (world, _) in apart}) > 1 else ALONE)
+        return worst(*found)
+
     def put(self, name, row, may, *, null="none", elsewhere=(), digits=3, hide=(), note="", held=""):
         """may: OPEN, LET_OUT, ALONE (the row's name and its numbers of items and pairs stay), CLOSED (the same without the pairs) or UNSEEN; it has no default, so
         that no row is open by oversight. null: the value that the row's intervals are held against, for 7.5's count. elsewhere: those that another table's count
@@ -1098,11 +1108,14 @@ def lists(page, c, items, on, pairs, planned, closed=False, base=None):
     without_shift = [dict(zip(pairs, base or pairs, strict=True))[p] for p in made["pairs"]]
 
     def against_the_open(name, at, may):
-        """E64: the small groups that divide these SKU-pairs, held against the rows that are open already on the test pairs and at other levels."""
+        """E64: how open the groups that divide these SKU-pairs are beside the rows that are open already on the test pairs and at other levels."""
         there = {(name, g): gaps_of([[(i, row[i]) for i in np.flatnonzero(own).tolist()] for row, own in zip(made["gap"].tolist(), mask, strict=True)], without_shift)
                  for g, mask in at.items() if mask.any() and may[g] in (OPEN, LET_OUT)}
+        large = {g: page.between((name, g), rows) for (_, g), rows in there.items() if may[g] == OPEN and g != "the rest"}  # nobody prints the rest
+        if ALONE in large.values():
+            return {g: worst(how, ALONE) if at[g].any() else how for g, how in may.items()}
         found = page.beside(there, [(name, g) for g in at if may[g] == OPEN])
-        return {g: worst(how, found) if how == LET_OUT else how for g, how in may.items()}
+        return {g: worst(how, found) if how == LET_OUT else large.get(g, how) for g, how in may.items()}
 
     def by_kind(of, there):
         """How open the kinds are by their items and stores, and which SKU-pairs a reader can tell to be behind each. E65: what the planner's public code says of the
