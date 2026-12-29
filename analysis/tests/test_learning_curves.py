@@ -120,11 +120,11 @@ class Lab:
         return self.run("ppo", [*PLAY, str(seed)], campaign="dev-v1", files={"result.json": {"constructed": True}, "episodes.jsonl": rows})
 
 
-def campaign(lab, curves=CURVES, *, top="oracle", text=None, anchors=None, trains=None, repeats=None, before=None):
+def campaign(lab, curves=CURVES, *, top="oracle", text=None, supersedes=None, anchors=None, trains=None, repeats=None, before=None):
     """Section 1's campaign: the anchors, the decision that names them, the ten trainings and dev-v1. trains, repeats and anchors: what to change, by seed or arm.
     text: the choice of the decision, from the runs. before: what happens between the decision and the first training."""
     ids = {arm: lab.anchor(arm, (anchors or {}).get(arm)) for arm in ("naive", top)}
-    lab.decided = lab.decision(text(ids) if text else lab.line(ids) + "\nThe rest of the choice.")
+    lab.decided = lab.decision(text(ids) if text else lab.line(ids) + "\nThe rest of the choice.", supersedes)
     if before:
         before(lab)
     curves = dict.fromkeys(SEEDS, curves) if isinstance(curves, list) else curves
@@ -146,20 +146,23 @@ def lab(tmp_path, monkeypatch):
     monkeypatch.setattr(ev, "ledger_record", record)
     monkeypatch.setattr(ev, "harness_names", lambda: {"ROOT": lab.root, "read_events": lambda: list(lab.events)})
 
-    def do(*inputs, kind="analysis", constructed=True, index=True, after=None):
-        """The registered analysis of these runs, or of all that campaign() made. after: what the ledger gets while it goes on."""
+    def do(*inputs, kind="analysis", constructed=True, index=True, after=None, check=None):
+        """The registered analysis of these runs, or of all that campaign() made. after: what the ledger gets while it goes on.
+        check: the configuration of the trainings, for --check-line."""
         lab.event("run_start", {"run_id": ME, "arm": "analysis", "kind": kind, "campaign": None, "seed": None, "cmd": [], "config": None, "config_sha": None, "worlds": None,
                                 "inputs": list(inputs), "freezes": {}})
         lab.last = lab.events[-1]
         if after:
             after(lab)
         (lab.root / "index.json").write_text(json.dumps(lab.index))
-        (lab.root / "config.json").write_text(json.dumps(lab.config))
+        (lab.root / "config.json").write_text(check or json.dumps(lab.config))
         lab.out = lab.runs / ME
         lab.out.mkdir()
         for k, v in {"RUN_KIND": kind, "RUN_DIR": lab.out, "RUN_ID": ME, "CONFIG": lab.root / "config.json", "INPUTS": ",".join(inputs or lab.made.values())}.items():
             monkeypatch.setenv(f"HARNESS_{k}", str(v))
-        program().main(["--index", str(lab.root / "index.json")] if index else [], constructed=constructed)
+        program().main(["--index", str(lab.root / "index.json")] if index else [], constructed=constructed) if not check else program().main(["--index", str(lab.root / "index.json"), "--check-line"], constructed=constructed)
+        if check:
+            return None
         read = lambda name: json.loads((lab.out / f"constructed_{name}.json").read_text())
         table = lambda name: list(csv.DictReader((lab.out / "tables" / f"constructed_{name}.csv").read_text().splitlines()))
         return SimpleNamespace(result=read("result"), claims=read("claims"), seeds=table("final_curves"), points=table("final_curve_points"))
@@ -246,13 +249,44 @@ def test_another_decision_cannot_bring_other_anchors(lab):
     assert lab.do().result["metrics"]["rising"] == 10
 
 
-@pytest.mark.parametrize("link", [False, True], ids=["two_of_them", "the_later_supersedes_the_older"])
-def test_two_decisions_with_the_line_stop_it(lab, link):
+def test_two_decisions_with_the_line_stop_it(lab):
     older = lab.decision(lab.line({"naive": lab.anchor("naive"), "oracle": lab.anchor("oracle", times=5)}))
-    decision = lab.decision
-    lab.decision = lambda text, supersedes=None: decision(text, older if link else None)
     campaign(lab, TEN_RISE)
     refused(lab, [older, lab.decided, "2 decisions", "D-0576"])
+
+
+@pytest.mark.parametrize("fault", [{"times": 5}, {"config": "c1"}], ids=["another_oracle", "a_typing_error"])
+def test_a_line_can_be_corrected_before_the_first_training(lab, capsys, fault):
+    """D-0598. The program says which decision replaced which."""
+    ids = {"naive": lab.anchor("naive"), "oracle": lab.anchor("oracle", times=fault.get("times", 1))}
+    older = lab.decision(lab.line(ids, **{k: v for k, v in fault.items() if k == "config"}))
+    campaign(lab, TEN_RISE, supersedes=older)
+    got = lab.do()
+    assert got.result["metrics"]["rising"] == 10 and got.result["campaign_decision"] == lab.decided
+    assert got.result["replaced_lines"] == [[older, lab.decided]] and f"{lab.decided} replaced the line of {older}" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("failed", [False, True], ids=["after_all", "after_a_failed_one"])
+def test_a_line_cannot_be_corrected_after_the_first_training(lab, failed):
+    def correct(lab):
+        lab.train(100, exit=1, files=None)
+        lab.newer = lab.decision(lab.line({k: ids[k] for k in ids}), lab.decided)
+    ids = {"naive": lab.anchor("naive"), "oracle": lab.anchor("oracle")}
+    campaign(lab, before=correct if failed else None)
+    if not failed:
+        lab.newer = lab.decision(lab.line(ids), lab.decided)
+    refused(lab, [lab.decided, lab.newer, "after the first", "D-0576"])
+
+
+def test_of_two_lines_none_can_be_taken_back_after_the_first_training(lab):
+    older = lab.decision(lab.line({"naive": lab.anchor("naive"), "oracle": lab.anchor("oracle")}))
+    campaign(lab)
+    refused(lab, [older, "superseded by " + lab.decision("Another text.", older), "after the first"])
+
+
+def test_a_line_that_was_only_taken_back_leaves_none(lab):
+    campaign(lab, before=lambda lab: lab.decision("Another text.", lab.decided))
+    refused(lab, ["0 decisions", "CURVES 4.3"])
 
 
 def test_a_superseded_decision_stops_it(lab):
@@ -341,6 +375,59 @@ def test_the_input_shares_stand_beside_each_point(lab):
 @pytest.mark.parametrize("drift, shown", [(0.0249, "0.0249"), (-0.0249, "-0.0249"), (0.025, "0.025"), (0.1, "0.100"), (0.0, "0.000"), (0.0002, "0.0002")])
 def test_a_drift_is_printed_so_that_it_shows_its_reading(drift, shown):
     assert program().shown(drift) == shown
+
+
+# ------------------------------------------------------------------ 4a: the check before any training
+TRAINING = '{"arm": "ppo"}'  # the configuration of the trainings, which the harness hashes
+
+
+def before_training(lab, change=None, how=None, anchor=lambda ids: ids, **fields):
+    """The two anchors and their line, and no training. change and how: of the oracle's episodes and of its run."""
+    ids = {"naive": lab.anchor("naive"), "oracle": lab.anchor("oracle", change, **how or {})}
+    lab.made = ids
+    lab.decided = lab.decision(lab.line(anchor(ids), **{"config": hashlib.sha256(TRAINING.encode()).hexdigest()} | fields))
+    return ids
+
+
+def test_the_check_says_that_the_line_holds(lab, capsys):
+    ids = before_training(lab)
+    lab.do(check=TRAINING)
+    out = capsys.readouterr().out
+    assert f"the line holds: {lab.decided}" in out and ids["naive"] in out and ids["oracle"] in out
+    assert not list(lab.out.iterdir())
+
+
+@pytest.mark.parametrize("says, kw", [
+    ("not of the form", {"config": "c1"}), ("configuration", {"config": C2}), ("index", {"index": C2}), ("no run of oracle", {"oracle": RUN}),
+    ("not official", {"how": {"kind": "dev"}}), ("did not end ok", {"how": {"exit": 1}}), ("did not end ok", {"how": {"exit": None}}),
+    ("lacks 1 of the 10 dev pairs", {"change": {("D1", 1002): None}}), ("lacks 1 of the 10 dev pairs", {"change": {("D1", 1002): {"world_sha256": "x"}}})],
+    ids=["form", "configuration", "index", "no_such_run", "not_official", "failed", "not_ended", "a_pair_less", "another_version"])
+def test_the_check_says_what_is_wrong(lab, says, kw):
+    before_training(lab, **kw)
+    refused(lab, [says], check=TRAINING)
+
+
+def test_the_check_reads_the_files_that_the_ledger_has(lab):
+    path = lab.runs / before_training(lab)["oracle"] / "episodes.jsonl"
+    path.write_text(path.read_text() + "\n")
+    refused(lab, ["episodes.jsonl", lab.made["oracle"]], check=TRAINING)
+
+
+def test_the_check_finds_the_line_in_force(lab, capsys):
+    before_training(lab, config="c1")
+    older = lab.decided
+    refused(lab, "not of the form", check=TRAINING)
+    lab.out.rmdir(), lab.events.pop()  # that analysis is taken back, so that its run ID is free
+    lab.decided = lab.decision(lab.line(lab.made, config=hashlib.sha256(TRAINING.encode()).hexdigest()), older)
+    lab.do(check=TRAINING)
+    assert f"the line holds: {lab.decided}" in (out := capsys.readouterr().out) and f"{lab.decided} replaced the line of {older}" in out
+
+
+def test_the_check_is_an_analysis_run_of_the_two_anchors(lab):
+    ids = before_training(lab)
+    refused(lab, "kind analysis", kind="dev", check=TRAINING)
+    lab.out.rmdir(), lab.events.pop()  # that analysis is taken back, so that its run ID is free
+    refused(lab, ["inputs", ids["oracle"]], ids["naive"], check=TRAINING)
 
 
 # ------------------------------------------------------------------ 5: the starts
