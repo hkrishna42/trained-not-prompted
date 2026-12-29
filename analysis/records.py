@@ -1090,7 +1090,7 @@ def second_looks(log, runs=None):
     had, again = defaultdict(list), {}
     for run, places in runs or [(r, [k[1:] for k in r.records]) for r in log.runs.values() if r.ok and not r.sealed]:
         again[run.id] = {}
-        for p in places:
+        for p in dict.fromkeys(places):  # a training has a record for each of its checkpoints, and a run is no look for itself
             earlier = had[run.campaign, run.arm, version(run.start), p]
             if first := next((x for x in earlier if is_a_look(log, x, run)), None):
                 again[run.id][p] = first
@@ -1273,5 +1273,7 @@ def dev_records(ledger, runs, inputs, constructed=False, stale=None):
             raise Refused(f"{run} is an input, and is stale by {log.config['stale'][run]} (7.1)")
         if again.get(run):
             raise Refused(f"{run} is a second look at {len(again[run])} episodes of its campaign, which is never used (7.1)")
+        if every[run].start["kind"] == "official" and len({(place(x), x.get("checkpoint")) for x in rows}) < len(rows):
+            raise Refused(f"{run} has more than one record of an episode (7.1)")
         out += rows
     return out

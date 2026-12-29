@@ -368,6 +368,53 @@ def test_what_7_8s_run_may_read(tmp_path):
             read(run, stale)
 
 
+def on_a_curve(lab, checkpoints=range(1, 21), tseed=103, arm="ppo"):
+    """Section 13 of docs/review_responses/T3.7f-expected.md: one official run whose record has a line for each of these checkpoints and each of two pairs."""
+    def each(records, skus):
+        records[:] = [r | ({"checkpoint": k} if k else {}) for k in checkpoints for r in records]
+    lab.moved |= {DEV[0]: dict(C.PLAIN)}
+    return lab.run(arm, DEV[0], (1000, 1001), campaign="train-v1", declared="train", family="dev", tseed=tseed, path=f"worlds/open/dev/{DEV[0]}.json",
+                   freezes={f"arm:{arm}": f"tree-{arm}"}, change=each)["run_id"]
+
+
+def read_back(lab, *runs):
+    lab.save()
+    return len(R.dev_records(lab.ledger, lab.runs, list(runs), constructed=True))
+
+
+def test_a_training_with_twenty_checkpoints_is_no_second_look_at_itself(tmp_path):
+    lab = C.Lab(tmp_path)
+    assert read_back(lab, on_a_curve(lab), on_a_curve(lab, tseed=104)) == 80
+
+
+@pytest.mark.parametrize("first, second", [(range(1, 21), range(1, 21)), ((None,), (None,)), (range(1, 21), (None,))])
+def test_two_runs_of_ppo_on_the_same_pairs_are_a_second_look(tmp_path, first, second):
+    """Two trainings, two evaluations, and an evaluation after a training. The number is that of the pairs."""
+    lab = C.Lab(tmp_path)
+    one, two = on_a_curve(lab, first), on_a_curve(lab, second)
+    assert read_back(lab, one) == 2 * len(first)
+    with pytest.raises(R.Refused, match=f"{two} is a second look at 2 episodes"):
+        read_back(lab, two)
+
+
+@pytest.mark.parametrize("arm, checkpoints", [("pto", (None, None)), ("ppo", (1, 2, 2))])
+def test_a_run_with_two_records_of_one_episode_is_still_refused(tmp_path, arm, checkpoints):
+    lab = C.Lab(tmp_path)
+    run = on_a_curve(lab, checkpoints, tseed=103 if arm == "ppo" else None, arm=arm)
+    with pytest.raises(R.Refused, match=f"{run} has more than one record of an episode"):
+        read_back(lab, run)
+
+
+def test_7_8_takes_no_training_for_an_evaluation(tmp_path):
+    """dev_records() lets a training through, and 7.8 needs one episode of each pair."""
+    lab = C.Lab(tmp_path)
+    run = on_a_curve(lab)
+    lab.save()
+    rows = R.dev_records(lab.ledger, lab.runs, [run], constructed=True)
+    with pytest.raises(R.Refused, match="was played twice in the runs given"):
+        A.sensitivity_records(rows, ["H2"], {})
+
+
 def test_the_program_reads_the_stale_runs_in_that_mode_too(tmp_path, monkeypatch):
     lab = C.Lab(tmp_path)
     one = on_dev(lab, "pto", "dev-v1", worlds=DEV[:1])[0]["run_id"]
