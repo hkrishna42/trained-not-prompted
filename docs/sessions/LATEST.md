@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T04:48:54Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 73/139 done. Ledger: 5066 events.
+== LAB BRIEF 2026-12-29T05:12:17Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 73/139 done. Ledger: 5070 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
