@@ -17,25 +17,34 @@ READ, POINTS, SAID, REFUSED = ("test_each_seeds_drift_and_reading_on_the_limits_
                                "test_curves_that_are_not_the_ten_final_ones_are_refused")
 STARTS, NO_NS, SHARES, SHOWN = ("test_the_starts_of_each_seed", "test_a_pair_without_ns_is_left_out_and_listed", "test_the_input_shares_stand_beside_each_point",
                                 "test_a_drift_is_printed_so_that_it_shows_its_reading")
-BOUND, WORDS, NO_WORDS = ("test_under_the_fallback_the_bound_ends_the_gap_and_the_decisions_words_stand", "test_the_words_beside_converged_under_the_fallback",
-                          "test_a_fallback_without_its_words_or_its_decision_is_refused")
-NAMES, ON_FILE, INPUTS, NO_OTHER = ("test_the_campaigns_decision_names_one_run_of_each_anchor", "test_the_campaigns_decision_is_the_one_on_file_before_the_first_training",
-                                    "test_the_inputs_are_all_that_is_read", "test_the_inputs_hold_no_other_run")
+BOUND, WORDS = "test_under_the_fallback_the_bound_ends_the_gap", "test_the_words_beside_converged_under_the_fallback"
+INPUTS, NO_OTHER = "test_the_inputs_are_all_that_is_read", "test_the_inputs_hold_no_other_run"
+ONLY_LINE, OTHER, TWO, GONE = ("test_only_the_line_says_which_anchors_are_read", "test_another_decision_cannot_bring_other_anchors", "test_two_decisions_with_the_line_stop_it",
+                               "test_a_superseded_decision_stops_it")
+WHOLE, OF_ARM, LATE, NO_LINE = ("test_the_line_is_whole_and_fits_the_runs", "test_a_run_in_the_line_is_of_the_arm_that_it_stands_for", "test_a_line_after_the_first_training_is_late",
+                                "test_without_the_line_it_stops")
+KEYS, STALE, STALE_ELSEWHERE = "test_the_configuration_names_stale_runs_and_nothing_else", "test_a_stale_run_stops_it", "test_a_stale_run_that_is_not_read_does_not"
+CAUSE, NO_CAUSE, CORRECTED, SAME_WORLD = ("test_a_mismatch_with_a_cause_leaves_the_curves_in_use_and_is_printed", "test_a_mismatch_that_no_decision_explains_stops_it",
+                                          "test_a_cause_that_was_mistyped_can_be_corrected", "test_dev_v1_was_played_on_the_same_version_of_a_world")
+IS_THE_LEDGERS, NO_HASH, SPREAD = ("test_a_file_that_is_read_is_the_one_that_the_ledger_has", "test_a_file_without_a_hash_in_the_ledger_is_not_read", "test_the_spread_of_a_drift_over_the_pairs")
+CORRECTION, TOO_LATE, NONE_BACK, TAKEN_BACK = ("test_a_line_can_be_corrected_before_the_first_training", "test_a_line_cannot_be_corrected_after_the_first_training",
+                                               "test_of_two_lines_none_can_be_taken_back_after_the_first_training", "test_a_line_that_was_only_taken_back_leaves_none")
+HOLDS, WRONG, CHECK_FILES, CHECK_FORCE, CHECK_RUN = ("test_the_check_says_that_the_line_holds", "test_the_check_says_what_is_wrong", "test_the_check_reads_the_files_that_the_ledger_has",
+                                                     "test_the_check_finds_the_line_in_force", "test_the_check_is_an_analysis_run_of_the_two_anchors")
 EVERY_DEV, CONSTRUCTED = "test_every_completed_run_of_dev_v1_agrees", "test_a_constructed_file_is_no_evidence"
-NS = '(now[pair]["profit"] - low) / d'
+NS = 'by_pair.append([(now[pair]["profit"] - low) / d for'
 ONE = 'T.need(len(done) == 1 and done[0].campaign == CAMPAIGN,'
 SAME = 'T.need(all(r.result[k] == first.result[k] for k in ("files", "config")),'
 RECORD = 'r.result["train_seed"] == seed and r.result["files"].get(r.filed["config"]) == r.filed["config_sha"]'
 VERSION = 'of_world.setdefault(e["world_id"], e["world_sha256"])'
-DEV = "T.need(set(there.get(place, [])) == {profit},"
+HASH = 'T.need(R.sha(run.folder / file) == filed if there else file == "arm_process.jsonl" and not filed,'
+HELD, FITS, CUT = 'T.need(len(held) == 1,', 'T.need(run in runs and runs[run].arm == arm,', 'if all(r.follows(e) for r in official)]'
+AT_HAND = 'T.need(pair in explained,'
 
 BREAKS = [  # (point of the acceptance, what is taken out, file, old, new, tests that must turn red)
     ("1", "the last point counts", F, 'flatness([x["ns"] for x in curve])', 'flatness([x["ns"] for x in curve[:-1]])', [READ]),
     ("1", "flat is below the limit and not on it", F, '**flatness([x["ns"] for x in curve])', '**{**(f := flatness([x["ns"] for x in curve])), "reading": "flat" if abs(f["delta_flat"]) < 0.0251 else f["reading"]}', [READ]),
     ("1", "beside the limit is flat", F, '**flatness([x["ns"] for x in curve])', '**{**(f := flatness([x["ns"] for x in curve])), "reading": "flat" if abs(f["delta_flat"]) < 0.0224 else "rising" if f["delta_flat"] > 0 else "falling"}', [READ]),
-    ("1", "a pair has its own gap", F, NS, '(now[pair]["profit"] - low) / 400', [READ, POINTS]),
-    ("1", "naive is zero", F, NS, 'now[pair]["profit"] / d', [POINTS]),
-    ("1", "the score is the mean over the pairs", F, "float(np.mean([(now", "float(np.median([(now", [NO_NS]),
     ("1", "the count has all three", F, '("rising", "flat", "falling")}', '("rising", "falling", "flat")[:2]}', [READ]),
     ("1", "each seed has its own row", F, "for k, s in seeds.items()],\n", "for k, s in list(seeds.items())[1:]],\n", [READ, STARTS]),
     ("1", "a printed drift shows its reading", F, "(abs(float(text)) < DELTA / 2) == (abs(drift) < DELTA / 2) and ", "", [SHOWN]),
@@ -46,17 +55,10 @@ BREAKS = [  # (point of the acceptance, what is taken out, file, old, new, tests
     ("2", "a rising curve is not converged", F, 'count["flat"] == len(SEEDS)', 'not count["falling"]', [SAID]),
     ("2", "the three numbers in their places", F, "rising for {{rising}}, flat for {{flat}} and falling for {{falling}}", "rising for {{falling}}, flat for {{flat}} and falling for {{rising}}", [SAID]),
     ("2", "the label", F, 'ON = "development worlds"', 'ON = "test worlds"', [READ, SAID]),
-    ("2", "5.4's words beside converged", F, ' Neither a stronger reference planner nor a weaker naive "\n             "rule is conservative everywhere.")', '")', [SAID, WORDS]),
-    ("2", "the words of the fallback's decision", F, 'A.reworded(CONVERGED if count["flat"] == len(SEEDS) else COUNTED.format(**count), config, ("4.3 (results)",))',
-     '(CONVERGED if count["flat"] == len(SEEDS) else COUNTED.format(**count))', [WORDS, NO_WORDS]),
     ("2", "the bound ends the gap under the fallback", F, "json.dumps(A.as_planner(e))", "json.dumps(e)", [BOUND]),
-    ("2", "the fallback's decision is in the ledger", F, '        decided(events, config["fallback"], harness["ROOT"])\n', "        pass\n", [NO_WORDS]),
-    ("2", "no sign that TeX reads as a command", F, "T.need(not A.NOT_AS_TYPED.search(sentence),", "T.need(True,", [NO_WORDS]),
     ("2", "the sentence is a claim", F, '"where": "results", "text": sentence}])', '"where": "results", "text": sentence}][:0])', [SAID]),
     ("3", "no more than one completed run", F, ONE, "T.need(done and done[0].campaign == CAMPAIGN,", [REFUSED]),
     ("3", "of train-v1", F, ONE, "T.need(len(done) == 1,", [REFUSED]),
-    ("3", "that ended ok", F, "if r.ok and r.start[\"seed\"] == seed]", "if r.start[\"seed\"] == seed]", [REFUSED, STARTS]),
-    ("3", "and is official", F, '[r for r in trainings if r.start["kind"] == "official"], {}', "trainings, {}", [REFUSED, STARTS]),
     ("3", "one set of files", F, 'for k in ("files", "config")),', 'for k in ("config",)),', [REFUSED]),
     ("3", "one configuration", F, 'for k in ("files", "config")),', 'for k in ("files",)),', [REFUSED]),
     ("3", "all ten are compared", F, SAME, SAME.replace("all(", "seed == 103 or all("), [REFUSED]),
@@ -65,32 +67,79 @@ BREAKS = [  # (point of the acceptance, what is taken out, file, old, new, tests
     ("3", "the study's dev worlds and seeds", F, "        T.on_the_studys_worlds(r, index)\n", "", [REFUSED]),
     ("3", "one version of a world, and not of a pair", F, VERSION, 'of_world.setdefault((e["world_id"], e["eval_seed"]), e["world_sha256"])', [REFUSED]),
     ("3", "in all ten runs", F, "first, played, of_world, versions = trained[SEEDS[0]], {}, {}, {}\n    for seed, r in trained.items():\n", "first, played, versions = trained[SEEDS[0]], {}, {}\n    for seed, r in trained.items():\n        of_world = {}\n", [REFUSED]),
-    ("3", "one run of each anchor is named", F, "T.need(len(own) == 1, f\"{decision} names", "T.need(own, f\"{decision} names", [NAMES]),
-    ("3", "a run named twice is one", F, 'dict.fromkeys(re.findall(r"R-\\d{8}-\\d{6}-[0-9a-f]{6}", text))', 're.findall(r"R-\\d{8}-\\d{6}-[0-9a-f]{6}", text)', ["test_a_run_that_the_decision_names_twice_is_one_run"]),
-    ("3", "the decision came before the first training", F, "T.need(all(r.follows(event) for r in official),", "T.need(True,", [ON_FILE]),
-    ("3", "a failed first training counts there too", F, "for r in official), f\"{decision} was filed", "for r in official if r.ok), f\"{decision} was filed", ["test_a_decision_after_a_failed_first_training_is_late"]),
-    ("3", "the decision's file is the ledger's", F, 'T.need(file.is_file() and R.sha(file) == event["data"]["sha"],', "T.need(True,", [ON_FILE]),
-    ("3", "the decision is in the ledger", F, 'T.need(event, f"{name} is not a decision in the ledger")', "pass", [ON_FILE, NO_WORDS]),
     ("3", "no input is left out", F, "T.need(set(inputs) == wanted,", "T.need(set(inputs) >= wanted,", [NO_OTHER]),
     ("3", "and none is too many", F, "T.need(set(inputs) == wanted,", "T.need(set(inputs) <= wanted,", [INPUTS]),
     ("3", "every input is official", F, 'T.need(run.filed["kind"] == "official",', "T.need(True,", ["test_an_anchor_is_an_official_run_that_ended_ok"]),
-    ("3", "the files are the ledger's", F, 'T.need(file not in run.filed["files"] or R.sha', 'T.need(True or R.sha', ["test_a_file_that_is_read_is_the_one_that_the_ledger_has"]),
     ("3", "a constructed configuration is no evidence", F, 'R.evidence([json.loads(Path(env["CONFIG"]).read_text())], env["CONFIG"], constructed)[0]', 'json.loads(Path(env["CONFIG"]).read_text())', [CONSTRUCTED]),
     ("3", "nor a constructed ledger", F, 'R.evidence(harness["read_events"](), "the ledger", constructed)', 'harness["read_events"]()', [CONSTRUCTED]),
     ("3", "nor a constructed run", F, '    R.evidence([run.result, *T.lines(run, "episodes.jsonl")], name, constructed)\n', "", [CONSTRUCTED]),
     ("3", "a run of kind analysis", F, 'T.need(env["RUN_KIND"] == "analysis",', "T.need(True,", ["test_official_records_are_read_only_by_a_run_of_kind_analysis"]),
-    ("4", "a start that failed counts", F, 'Counter(r.start["seed"] for r in trainings)', 'Counter(r.start["seed"] for r in trainings if r.ok)', [STARTS]),
-    ("4", "a start of any kind counts", F, 'Counter(r.start["seed"] for r in trainings)', 'Counter(r.start["seed"] for r in official)', [STARTS]),
     ("4", "an evaluation is no start", F, ' and "experiments.evaluate" not in r.start["cmd"]', "", [STARTS]),
     ("4", "nor is a training of ppo-ref", F, 'if r.arm == "ppo" and "experiments.evaluate"', 'if r.arm.startswith("ppo") and "experiments.evaluate"', [STARTS]),
     ("4", "nothing after its own start is read", F, "events = events[:1 + next(", "events = events[:len(events) + next(", [STARTS]),
-    ("5", "dev-v1 is compared", F, "    same_in_dev(last, [runs[x] for x in dev])\n", "", [REFUSED, EVERY_DEV]),
-    ("5", "to the last digit", F, DEV, "T.need(there.get(place) and all(abs(x - profit) < 1e-6 for x in there[place]),", [REFUSED]),
-    ("5", "every completed run there", F, DEV, "T.need(profit in there.get(place, []),", [EVERY_DEV]),
-    ("5", "a pair that it lacks stops", F, DEV, "T.need(set(there.get(place, [profit])) == {profit},", [REFUSED]),
     ("5", "it is the last checkpoint that is compared", F, "        last |= {(seed", "        now = {k[1:]: e for k, e in played[seed].items() if k[0] == 1}\n        last |= {(seed", [READ]),
     ("5", "training seed 0 is no input", F, ".get(R.TRAIN_SEED, [\"\"])[0] in map(str, SEEDS)]", ".get(R.TRAIN_SEED, [\"\"])[0]]", [READ]),
     ("6", "the shares are those of the checkpoint", F, "of = T.shares(list(now.values()))", "of = T.shares(list(played[seed].values()))", [SHARES]),
+    ("1", "a pair has its own gap", F, NS, 'by_pair.append([(now[pair]["profit"] - low) / 400 for', [READ, POINTS]),
+    ("1", "naive is zero", F, NS, 'by_pair.append([now[pair]["profit"] / d for', [POINTS]),
+    ("1", "the score is the mean over the pairs", F, "float(np.mean(by_pair[-1]))", "float(np.median(by_pair[-1]))", [NO_NS]),
+    ("1", "the checkpoints are 1 to 20 in order", F, 'T.need([c["checkpoint"] for c in r.result["checkpoints"]] == list(T.CHECKPOINTS),', "T.need(True,", [REFUSED]),
+    ("1", "the spread is that of the two windows", F, "np.mean(by_pair[-10:-5], axis=0)", "np.mean(by_pair[:-5], axis=0)", [SPREAD]),
+    ("1", "with n - 1", F, "np.std(drifts, ddof=1)", "np.std(drifts)", [SPREAD]),
+    ("1", "the highest point", F, 'A.num(max(x["ns"] for x in s["curve"]))', 'A.num(max(x["ns"] for x in s["curve"][-10:]))', [POINTS]),
+    ("1", "the pairs with and without NS stand in the table", F, '"pairs_with_ns": len(versions) - len(without), "pairs_without_ns": len(without), "dev_v1"',
+     '"pairs_with_ns": len(versions), "pairs_without_ns": 0, "dev_v1"', [NO_NS]),
+    ("2", "5.4's words beside converged", F, ' So neither a stronger reference planner nor a weaker naive rule is conservative everywhere.")', '")', [SAID, WORDS]),
+    ("2", "with 5.4's condition", F, 'were larger by "\n             "the same factor on every pair of world and evaluation seed, every', 'were larger, "\n             "every', [SAID, WORDS]),
+    ("2", "what flat means stands beside converged", F, "seeds were flat.{MEANS} If", "seeds were flat. If", [SAID, WORDS]),
+    ("2", "and beside the count", F, "falling for {{falling}}.{MEANS}", "falling for {{falling}}.", [SAID]),
+    ("2", "the words under the fallback", F, "for old, new in UNDER_THE_BOUND.items() if fallback else ():", "for old, new in ():", [WORDS]),
+    ("2", "and only there", F, "for old, new in UNDER_THE_BOUND.items() if fallback else ():", "for old, new in UNDER_THE_BOUND.items():", [SAID]),
+    ("2", "the line alone switches the fallback on", F, 'fallback = line["top"] == "hindsight"', 'fallback = any(r.arm == "hindsight" for r in R.started(events).values())', [ONLY_LINE]),
+    ("3", "the line is whole", F, "T.need(fields or gone, f", "fields = fields or re.match(re.escape(mark), first)\n            T.need(True, f", [WHOLE]),
+    ("3", "nothing stands behind it", F, 'fields, gone = re.fullmatch(', 'fields, gone = re.match(', [WHOLE]),
+    ("3", "a run in the line is of its arm", F, FITS, "T.need(run in runs,", [OF_ARM]),
+    ("3", "and is on record", F, FITS, "T.need(run not in runs or runs[run].arm == arm,", [WHOLE]),
+    ("3", "the line's configuration is the ten runs'", F, 'T.need({runs[x].filed["config_sha"] for x in trained.values()} == {line["config"]},', "T.need(True,", [WHOLE]),
+    ("3", "the configuration has no other key", F, 'T.need(config.keys() - {"constructed"} == {"stale"},', 'T.need("stale" in config,', [KEYS]),
+    ("3", "and has that one", F, 'T.need(config.keys() - {"constructed"} == {"stale"},', 'config.setdefault("stale", {})\n    T.need(config.keys() - {"constructed"} == {"stale"},', [KEYS]),
+    ("3", "a stale run stops it", F, 'if gone := sorted(wanted & config["stale"].keys()):', "if gone := []:", [STALE]),
+    ("3", "an anchor and dev-v1 too", F, 'if gone := sorted(wanted & config["stale"].keys()):', 'if gone := sorted({*trained.values()} & config["stale"].keys()):', [STALE]),
+    ("3", "only a run that is read", F, 'if gone := sorted(wanted & config["stale"].keys()):', 'if gone := sorted(config["stale"].keys()):', [STALE_ELSEWHERE]),
+    ("3", "the files are the ledger's", F, HASH, "T.need(not filed or there,", [IS_THE_LEDGERS]),
+    ("3", "a file without a hash is not read", F, HASH, 'T.need(not filed or R.sha(run.folder / file) == filed,', [NO_HASH]),
+    ("5", "dev-v1 is compared", F, "    differ = beside_dev(last, trained, [runs[x] for x in dev], explained)\n", "    differ = []\n", [REFUSED, EVERY_DEV, CAUSE, SAME_WORLD]),
+    ("5", "to the last digit", F, "if other != profit:", "if abs(other - profit) > 1e-6:", [REFUSED]),
+    ("5", "every completed run there", F, "in there[seed, world, s]:", "in there[seed, world, s][:1]:", [EVERY_DEV, SAME_WORLD]),
+    ("5", "a pair that it lacks stops", F, "        T.need((seed, world, s) in there, f\"{at}has no completed episode of it\")\n", "        there.setdefault((seed, world, s), [])\n", [REFUSED, NO_CAUSE]),
+    ("5", "on the same version of the world", F, "T.need(its == version,", "T.need(True,", [SAME_WORLD]),
+    ("5", "a mismatch without a cause stops", F, AT_HAND, "explained.setdefault(pair, (RULE, None))\n                T.need(True,", [REFUSED, EVERY_DEV, NO_CAUSE]),
+    ("5", "the cause is for this run of dev-v1", F, AT_HAND, "explained.update({(pair[0], pair[1]): v for k, v in list(explained.items()) if k[0] == pair[0]})\n                T.need(pair in explained,", [NO_CAUSE]),
+    ("5", "and for this training", F, AT_HAND, "explained.update({(pair[0], pair[1]): v for k, v in list(explained.items()) if k[1] == pair[1]})\n                T.need(pair in explained,", [NO_CAUSE]),
+    ("5", "a superseded cause is none", F, 'in carried(events, "DIFFERS 7.1") if not gone}', 'in carried(events, "DIFFERS 7.1")}', [NO_CAUSE]),
+    ("5", "a mistyped cause can be corrected", F, "T.need(fields or gone, f", "T.need(fields, f", [CORRECTED]),
+    ("5", "the difference is printed", F, 'differ.append({"training_seed": seed,', '[].append({"training_seed": seed,', [CAUSE]),
+    ("3", "that ended ok", F, 'r.start["kind"] == "official" and r.ok and r.start["seed"] == seed]', 'r.start["kind"] == "official" and r.start["seed"] == seed]', [REFUSED, STARTS]),
+    ("3", "and is official", F, 'r.start["kind"] == "official" and r.ok and r.start["seed"] == seed]', 'r.ok and r.start["seed"] == seed]', [REFUSED, STARTS]),
+    ("4", "a start that failed counts", F, 'Counter(r.start["seed"] for r in trainings)', 'Counter(r.start["seed"] for r in trainings if r.ok)', [STARTS]),
+    ("4", "a start of any kind counts", F, 'Counter(r.start["seed"] for r in trainings)', 'Counter(r.start["seed"] for r in trainings if r.start["kind"] == "official")', [STARTS]),
+    ("3", "one line is in force", F, HELD, "held = held[-1:]\n    T.need(held,", [TWO]),
+    ("3", "and not none", F, HELD, "held = held or [(found[0][0]['data']['id'], found[0][1])] if found else [('', carried(events, 'CURVES 4.3')[0][1])]\n    T.need(True,", [TAKEN_BACK, NO_LINE]),
+    ("3", "a line can be corrected", F, "for e, line, gone in found if not gone]", "for e, line, gone in found]", [CORRECTION, TAKEN_BACK, CHECK_FORCE]),
+    ("3", "but not after the first training", F, "T.need(not late,", "T.need(True,", [GONE, LATE, TOO_LATE, NONE_BACK]),
+    ("3", "a line filed by then is not simply left out", F, 'if (e, line, gone) not in found]', 'if gone and (e, line, gone) not in found]', [LATE]),
+    ("3", "nor one taken back by then", F, 'if (e, line, gone) not in found]', 'if e not in [x[0] for x in found]]', [GONE, NONE_BACK]),
+    ("3", "a failed first training counts there too", F, CUT, "if all(r.follows(e) for r in official if r.ok)]", [LATE, TOO_LATE]),
+    ("3", "the output names both decisions", F, 'print(f"{newer} replaced the line of {older} before', 'print(f"{newer} counts before', [CORRECTION, CHECK_FORCE]),
+    ("3", "and so does the result", F, '"replaced_lines": replaced,', '"replaced_lines": [],', [CORRECTION]),
+    ("3", "the line's index is the one given", F, 'T.need(ev.sha256(text) == line["index"],', "T.need(True,", [WHOLE, WRONG]),
+    ("3", "the check: the configuration of the trainings", F, 'T.need(R.sha(config) == line["config"],', "T.need(True,", [WRONG]),
+    ("3", "the check: every dev pair", F, 'T.need(not gone, f"{decision}: {name} of', 'T.need(True, f"{decision}: {name} of', [WRONG]),
+    ("3", "the check: on the version of the index", F, '- {(e["world_sha256"], e["eval_seed"])', '- {("sha of " + e["world_id"], e["eval_seed"])', [WRONG]),
+    ("3", "the check: the dev worlds alone", F, 'if w["family"] == "dev" for s in T.DEV_SEEDS}', "for s in T.DEV_SEEDS}", [HOLDS, CHECK_FORCE]),
+    ("3", "the check: finished official runs with the ledger's files", F, 'T.lines(opened(name, folder, constructed), "episodes.jsonl")', 'T.lines(SimpleNamespace(folder=folder / name), "episodes.jsonl")', [WRONG, CHECK_FILES]),
+    ("3", "the check: its inputs are the two anchors", F, "    these_inputs(inputs, set(anchors.values()))\n", "", [CHECK_RUN]),
+    ("3", "the check says so", F, 'print(f"the line holds: {decision}, with', 'print(f"{decision}, with', [HOLDS, CHECK_FORCE]),
 ]
 
 if __name__ == "__main__":

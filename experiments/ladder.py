@@ -6,7 +6,7 @@ Reads episodes.jsonl and result.json of each input run (results/<run>/, beside $
 did not play every world and seed it was asked, and pairs the arms on
 (world_id, eval_seed), which share their demand draws (env_spec 13). The criterion (D-0166), fixed before any
 ladder run by decision: the ladder holds if, on every world, mean profit over its seeds ranks
-random < naive < basestock. Also reported: the share of pairs in each order, and basestock's
+random < naive < basestock; on fewer than 36 worlds or 180 pairs ladder_holds is null. Also reported: the share of pairs in each order, and basestock's
 capacity-clip share (order_clips over SKU-days, overall and by shelf-life class); above 0.05, D_cap
 (P39) is revisited by decision before G2 (env_spec 7.1).
 
@@ -33,6 +33,7 @@ from scripts.p07_count import opening
 
 ARMS = ("random", "naive", "basestock")
 CLIP_LIMIT = 0.05  # env_spec 7.1
+FULL = (36, 180)   # worlds, and pairs as well as replayed episodes: D-0166 and D-0548's full set
 SHORT_COVER = 10   # days (P07, D-0537)
 SMALLEST = 5       # items; a smaller group gives its number and no value (D-0497, D-0498)
 
@@ -40,25 +41,32 @@ SMALLEST = 5       # items; a smaller group gives its number and no value (D-049
 def capacity_groups(rows):
     """rows: one per (world, seed, SKU): class, cover_days (capacity over the window's mean demand a day), days,
     bound_days (days on which capacity bound), lost and demand (units). Groups are shelf-life classes, over the
-    SKU-world-seeds with cover under SHORT_COVER. A group's number of items is the most of them in any one world, a
-    lower bound on distinct items, so it never holds back too little. "all" is left out if it would give away a small
-    group by subtraction."""
+    SKU-world-seeds with cover under SHORT_COVER. A group's number of items is its different SKU positions over all
+    worlds, since position i is the same item in every train world (protocol 3.4, D-0585); items_at_least keeps its
+    name. The total prints if it has SMALLEST items and what is left after the open classes has SMALLEST or none. The
+    figures are D-0587's rounded ones: shares in per cent, lost_share with one decimal, share_bound whole and in words
+    below 1, and no share_bound in the total while any class is closed. No count of cases or days is given (D-0601)."""
     short = [r for r in rows if r["cover_days"] < SHORT_COVER]
 
-    def one(group):
-        items = defaultdict(set)
-        for r in group:
-            items[r["world_id"]].add(r["sku"])
-        n = max(map(len, items.values()), default=0)
-        if n < SMALLEST:
-            return {"items_at_least": n}
-        total = {k: sum(r[k] for r in group) for k in ("days", "bound_days", "lost", "demand")}
-        return {"items_at_least": n, "sku_days": total["days"], "share_bound": total["bound_days"] / total["days"],
-                "lost_units": total["lost"], "lost_share": total["lost"] / total["demand"] if total["demand"] else None}
+    def items(group):
+        return len({r["sku"] for r in group})
 
-    out = {c: one([r for r in short if r["class"] == c]) for c in sorted({r["class"] for r in short})}
-    hidden = any("share_bound" not in v for v in out.values())
-    out["all"] = {"items_at_least": one(short)["items_at_least"]} if hidden else one(short)
+    def figures(group):
+        total = {k: sum(r[k] for r in group) for k in ("days", "bound_days", "lost", "demand")}
+        bound = 100 * total["bound_days"] / total["days"]
+        return {"items_at_least": items(group),
+                "share_bound": "less than 1" if bound < 1 else round(bound), "lost_units": total["lost"],
+                "lost_share": round(100 * total["lost"] / total["demand"], 1) if total["demand"] else None}
+
+    by_class = {c: [r for r in short if r["class"] == c] for c in sorted({r["class"] for r in short})}
+    closed = [r for group in by_class.values() if items(group) < SMALLEST for r in group]
+    out = {c: figures(g) if items(g) >= SMALLEST else {"items_at_least": items(g)} for c, g in by_class.items()}
+    if items(short) >= SMALLEST and not 0 < items(closed) < SMALLEST:
+        out["all"] = figures(short)
+        if closed:
+            del out["all"]["share_bound"]
+    else:
+        out["all"] = {"items_at_least": items(short)}
     return out
 
 
@@ -131,11 +139,13 @@ def main(argv=None):
     by_class = {c: [sum(e["order_clips_by_class"][c][k] for e in bs) for k in ("clipped", "sku_days")]
                 for c in bs[0]["order_clips_by_class"]}
     clip = sum(e["order_clips"] for e in bs) / sum(e["sku_days"] for e in bs)
+    short = capacity_groups(replay(worlds_dir, bs))             # stops at the first episode that differs
+    full = (len(worlds), len(pairs), len(bs)) == (FULL[0], FULL[1], FULL[1])
     result = {
-        "short_cover": capacity_groups(replay(worlds_dir, bs)),
+        "short_cover": short,
         "metrics": {
-            "replayed": len(bs),  # replay() stops at the first that differs
-            "ladder_holds": all(v["in_order"] for v in per_world.values()),
+            "replayed": len(bs), "full_set": full,
+            "ladder_holds": all(v["in_order"] for v in per_world.values()) if full else None,  # no verdict on a part
             "worlds": len(worlds), "worlds_in_order": sum(v["in_order"] for v in per_world.values()),
             "pairs": len(pairs),
             "pairs_random_below_naive": sum(p["random"] < p["naive"] for p in pairs) / len(pairs),

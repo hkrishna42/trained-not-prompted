@@ -1,0 +1,64 @@
+{
+ "metrics": {
+  "runs_read": 15
+ },
+ "data_origin": "fitted-M5",
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "e34f6164fee4523e5ab3db45a8ef9c9c29642f728b39403330080cae62a267f5",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+   "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+   "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "2c5017c09f0b5124ec3e87d6905419cf510420cb",
+  "uncommitted_changes": false,
+  "generator": "62b86388a17460d0ac9d761dcfb368b8c702ab7e4cd2b063f363e6afe7d0cade"
+ },
+ "inputs": {
+  "R-20261228-151524-51529e": "c9ddc7a6b3b0ad4fbcb3f905b30b2f5c665bc40450c8157d43f5b7501bbc5503",
+  "R-20261228-152748-1bfa7a": "86a912385cfbbcf6e001561694c3468e3a9696276e97c1ac6ee31d97ef302cd8",
+  "R-20261228-210137-6df9ae": "9b08e71e245e32623cf7bcb9e1a13d3ae6c9504709b9dae0b8a6a7724df99ae9",
+  "R-20261228-161108-4a0754": "b3ace52fa9c14df4c09f913bbf8f2106a17cc318c6af0d81289d745499b3f8cf",
+  "R-20261228-122536-557ff5": "9e96e7a370dc889176f12a98fb2c0cddc2e2850ef32275fa583755425d6675eb",
+  "R-20261228-121930-0868f9": "8c920d4d556df17c40a797dfd4c3961841625b378b211643f08294165e079711",
+  "R-20261228-122040-1b68bc": "dd090bb0eb7968604b18bdc26d9f59421f4994e9e6452b458960952a778ca5aa",
+  "R-20261228-122224-b03d12": "f9f9cf39bfa0aeb2dff65cc9c5a3bf57f98ee68cc59fdd2b45a9c7f644e81e2e",
+  "R-20261228-122345-c76fe4": "4464b4af6546afe91686468f7bcf1ec5741bdb97d8c9d39e3d2d25bba9a202d2",
+  "R-20261228-124619-500c8e": "925a4f77fedd262eb864da6d5d9452e6efe5b4e8eec1cbedf4ad8191699d939d",
+  "R-20261228-220945-e7697a": "ef5420d6a7847a5018c951d3e086f45ad9dd905802921e36e7d8f20a5fd1297d",
+  "R-20261229-160750-76852d": "45b110330091bb6d19b877839ba0982f678610021e0cc218eb220251aa2b0f6b",
+  "R-20261228-223953-c54bf3": "9f3392fe963827c3ce5a9e31161d575a04955f9bb4b29c9db56224244acbdd9e",
+  "R-20261228-225447-cee1ce": "eb588109b400b8c27deb8f5e2e284fb9e928cd77e2dc34a80cb2dbf344226f39",
+  "R-20261229-171332-cc2735": "2f7aeb0de859ec543a914b5cb629ee4f87b0ee559d5f3cbf6d579b0a2aec4d5a"
+ },
+ "decision": "D-0469",
+ "signed_for": {
+  "deviation": [
+   "D-0538",
+   5098
+  ],
+  "answered": [
+   "Q-043",
+   4768
+  ]
+ },
+ "with_the_check_on_the_worlds": true,
+ "signs": {
+  "level_correlation": null,
+  "largest_lift": false
+ },
+ "questions_for_hari": {
+  "sources": true,
+  "sources_counted_again": false,
+  "drawn_skus": false,
+  "dispersion": false,
+  "markdowns": false
+ },
+ "closed_places": 28,
+ "report_sha256": "9ee7aa092a86332f340ff046c63d61ae58d4ea82d1a9d10b74710fdc784df342"
+}

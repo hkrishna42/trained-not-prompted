@@ -39,7 +39,6 @@ def classify(cap, mean, pre, drawn, floor, need, ip, most):
         case = {"why": why}
         if why is None:
             g, h = float(mean[i] / pre[i]), float(pre[i] / drawn[i])
-            assert math.isclose(g * h, float(mean[i] / drawn[i]), rel_tol=1e-12)
             case |= {"log_g": math.log(g), "log_h": math.log(h)}
         out.append(case)
     return out
