@@ -1,0 +1,37 @@
+the unchanged copy passes
+caught | the answers are written when the episode is over | 
+caught | the days are not flushed to the disk | 
+caught | the copy is written line by line under its own name | 
+caught | a run stops if no run before it has a file | 
+caught | a file that the note calls lost stops the run | 
+caught | a finished episode comes from file too | 
+caught | an episode that the latest run finished is played from the file of an earlier run that broke it off | 
+caught | an earlier file counts whatever training seed it is of | 
+caught | an earlier file counts whatever arm it is of | 
+caught | a run that is still under way is no attempt | 
+caught | otherwise is a number for an arm that calls a model | 
+caught | an ended run without an episodes.jsonl is no attempt, whatever else is on record | 
+caught | a call log alone makes an ended run no attempt | 
+caught | a file of the days alone makes an ended run no attempt | 
+caught | every ended run is an attempt | 
+caught | a run that ended ok without its record is followed by another | 
+caught | the latest file decides, though it is lost from a day on | 
+caught | an earlier file takes the place of the days that the later one has | 
+caught | two files that differ are not compared | 
+caught | a day that was asked again after a transport fallback is a difference | 
+caught | a model takes --anew | 
+caught | the result does not say that --anew was used | 
+caught | a model's finished episode is played again | 
+caught | only the latest attempt can have finished a model's episode | 
+caught | a model's finished episode is refused though its run is stale | 
+caught | what ended ok is refused though it is set aside | 
+caught | a file that is gone counts as never made, though the run's own files show a played day | 
+caught | a run that made no call has lost its call log | 
+caught | a run without a result.json has lost its call log | 
+caught | a run without a trajectory has lost its file of the days | 
+caught | not_played is always 0 | 
+caught | not_played counts the days from file too | 
+caught | an episode without a day from file has no entry | 
+caught | the days of a file that the note calls lost are not counted | 
+caught | a call that had not ended counts as an answer on file | 
+caught | a line that cannot be read ends the count with an error | 

@@ -1,0 +1,15 @@
+a throwaway lab with simulated stores; the ledger it writes: /private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/throwaway-lab-vc7ytfbe/tree/harness/ledger/events.jsonl
+the throwaway lab's ./h said: R-20261229-004123-96b234 exit=0 dir=results/R-20261229-004123-96b234 (log: stdout.log)
+{
+ "official_runs_in_the_throwaway_ledger": 1,
+ "checkpoints": 20,
+ "checkpoints_compared": 20,
+ "episodes": 100,
+ "trajectories": 100,
+ "files_of_the_days": 100,
+ "differences": 0,
+ "faults_planted": 4,
+ "faults_noticed": 4,
+ "throwaway_events_in_our_ledger": 0,
+ "events_of_this_run_in_our_ledger": 1
+}

@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T00:47:41Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 70/139 done. Ledger: 4998 events.
+== LAB BRIEF 2026-12-29T01:11:41Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 71/139 done. Ledger: 5003 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
@@ -11,7 +11,6 @@ In flight:
   T2.6e [in_progress] calibration-analyst: The check of env_spec 5.2 before G2, on the written worlds
   T3.5b [in_progress] llm-engineer: The days that were played stand: the runner keeps them, and a retry plays them from file
   T3.5c [in_progress] rl-engineer: The code of the learning arm's pilot: the arm's file, the training command with its checkpoints and curve, and the budget rule, before any world of the study exists
-  T2.7c [in_progress] sim-engineer: The end-of-episode summary tells its counts in bands, so that no model learns an episode's length from it
 Ready to start (dependencies met):
   T2.10 stats-analyst      Realism report: simulated against held-out data
   T5.2 run-operator       vast.ai dry run under one GPU-hour
