@@ -340,7 +340,8 @@
    ],
    "accept": "Generated figures compare daily sales distribution, share of zero days, weekday pattern and price response; the report says plainly where the simulator is unlike the data.",
    "review": [
-    "prof-stats"
+    "prof-stats",
+    "prof-or"
    ],
    "gate": "G2"
   },
