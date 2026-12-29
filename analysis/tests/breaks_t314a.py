@@ -27,6 +27,10 @@ KEYS, STALE, STALE_ELSEWHERE = "test_the_configuration_names_stale_runs_and_noth
 CAUSE, NO_CAUSE, CORRECTED, SAME_WORLD = ("test_a_mismatch_with_a_cause_leaves_the_curves_in_use_and_is_printed", "test_a_mismatch_that_no_decision_explains_stops_it",
                                           "test_a_cause_that_was_mistyped_can_be_corrected", "test_dev_v1_was_played_on_the_same_version_of_a_world")
 IS_THE_LEDGERS, NO_HASH, SPREAD = ("test_a_file_that_is_read_is_the_one_that_the_ledger_has", "test_a_file_without_a_hash_in_the_ledger_is_not_read", "test_the_spread_of_a_drift_over_the_pairs")
+CORRECTION, TOO_LATE, NONE_BACK, TAKEN_BACK = ("test_a_line_can_be_corrected_before_the_first_training", "test_a_line_cannot_be_corrected_after_the_first_training",
+                                               "test_of_two_lines_none_can_be_taken_back_after_the_first_training", "test_a_line_that_was_only_taken_back_leaves_none")
+HOLDS, WRONG, CHECK_FILES, CHECK_FORCE, CHECK_RUN = ("test_the_check_says_that_the_line_holds", "test_the_check_says_what_is_wrong", "test_the_check_reads_the_files_that_the_ledger_has",
+                                                     "test_the_check_finds_the_line_in_force", "test_the_check_is_an_analysis_run_of_the_two_anchors")
 EVERY_DEV, CONSTRUCTED = "test_every_completed_run_of_dev_v1_agrees", "test_a_constructed_file_is_no_evidence"
 NS = 'by_pair.append([(now[pair]["profit"] - low) / d for'
 ONE = 'T.need(len(done) == 1 and done[0].campaign == CAMPAIGN,'
@@ -34,7 +38,7 @@ SAME = 'T.need(all(r.result[k] == first.result[k] for k in ("files", "config")),
 RECORD = 'r.result["train_seed"] == seed and r.result["files"].get(r.filed["config"]) == r.filed["config_sha"]'
 VERSION = 'of_world.setdefault(e["world_id"], e["world_sha256"])'
 HASH = 'T.need(R.sha(run.folder / file) == filed if there else file == "arm_process.jsonl" and not filed,'
-ONE_LINE, FITS = 'T.need(len(found) == 1,', 'T.need(run in runs and runs[run].arm == arm,'
+HELD, FITS, CUT = 'T.need(len(held) == 1,', 'T.need(run in runs and runs[run].arm == arm,', 'if all(r.follows(e) for r in official)]'
 AT_HAND = 'T.need(pair in explained,'
 
 BREAKS = [  # (point of the acceptance, what is taken out, file, old, new, tests that must turn red)
@@ -55,8 +59,6 @@ BREAKS = [  # (point of the acceptance, what is taken out, file, old, new, tests
     ("2", "the sentence is a claim", F, '"where": "results", "text": sentence}])', '"where": "results", "text": sentence}][:0])', [SAID]),
     ("3", "no more than one completed run", F, ONE, "T.need(done and done[0].campaign == CAMPAIGN,", [REFUSED]),
     ("3", "of train-v1", F, ONE, "T.need(len(done) == 1,", [REFUSED]),
-    ("3", "that ended ok", F, "if r.ok and r.start[\"seed\"] == seed]", "if r.start[\"seed\"] == seed]", [REFUSED, STARTS]),
-    ("3", "and is official", F, '[r for r in trainings if r.start["kind"] == "official"], {}', "trainings, {}", [REFUSED, STARTS]),
     ("3", "one set of files", F, 'for k in ("files", "config")),', 'for k in ("config",)),', [REFUSED]),
     ("3", "one configuration", F, 'for k in ("files", "config")),', 'for k in ("files",)),', [REFUSED]),
     ("3", "all ten are compared", F, SAME, SAME.replace("all(", "seed == 103 or all("), [REFUSED]),
@@ -72,8 +74,6 @@ BREAKS = [  # (point of the acceptance, what is taken out, file, old, new, tests
     ("3", "nor a constructed ledger", F, 'R.evidence(harness["read_events"](), "the ledger", constructed)', 'harness["read_events"]()', [CONSTRUCTED]),
     ("3", "nor a constructed run", F, '    R.evidence([run.result, *T.lines(run, "episodes.jsonl")], name, constructed)\n', "", [CONSTRUCTED]),
     ("3", "a run of kind analysis", F, 'T.need(env["RUN_KIND"] == "analysis",', "T.need(True,", ["test_official_records_are_read_only_by_a_run_of_kind_analysis"]),
-    ("4", "a start that failed counts", F, 'Counter(r.start["seed"] for r in trainings)', 'Counter(r.start["seed"] for r in trainings if r.ok)', [STARTS]),
-    ("4", "a start of any kind counts", F, 'Counter(r.start["seed"] for r in trainings)', 'Counter(r.start["seed"] for r in official)', [STARTS]),
     ("4", "an evaluation is no start", F, ' and "experiments.evaluate" not in r.start["cmd"]', "", [STARTS]),
     ("4", "nor is a training of ppo-ref", F, 'if r.arm == "ppo" and "experiments.evaluate"', 'if r.arm.startswith("ppo") and "experiments.evaluate"', [STARTS]),
     ("4", "nothing after its own start is read", F, "events = events[:1 + next(", "events = events[:len(events) + next(", [STARTS]),
@@ -96,17 +96,11 @@ BREAKS = [  # (point of the acceptance, what is taken out, file, old, new, tests
     ("2", "the words under the fallback", F, "for old, new in UNDER_THE_BOUND.items() if fallback else ():", "for old, new in ():", [WORDS]),
     ("2", "and only there", F, "for old, new in UNDER_THE_BOUND.items() if fallback else ():", "for old, new in UNDER_THE_BOUND.items():", [SAID]),
     ("2", "the line alone switches the fallback on", F, 'fallback = line["top"] == "hindsight"', 'fallback = any(r.arm == "hindsight" for r in R.started(events).values())', [ONLY_LINE]),
-    ("3", "no more than one decision with the line", F, ONE_LINE, "found = found[-1:]\n    T.need(found,", [TWO]),
-    ("3", "a decision without the line is not taken", F, ONE_LINE, "T.need(len(found) < 2,", [NO_LINE]),
-    ("3", "the line is not superseded", F, "T.need(not gone, f", "T.need(True, f", [GONE]),
     ("3", "the line is whole", F, "T.need(fields or gone, f", "fields = fields or re.match(re.escape(mark), first)\n            T.need(True, f", [WHOLE]),
     ("3", "nothing stands behind it", F, 'fields, gone = re.fullmatch(', 'fields, gone = re.match(', [WHOLE]),
     ("3", "a run in the line is of its arm", F, FITS, "T.need(run in runs,", [OF_ARM]),
     ("3", "and is on record", F, FITS, "T.need(run not in runs or runs[run].arm == arm,", [WHOLE]),
-    ("3", "the decision came before the first training", F, "T.need(all(r.follows(event) for r in official),", "T.need(True,", [LATE]),
-    ("3", "a failed first training counts there too", F, "for r in official), f\"{decision} was filed", "for r in official if r.ok), f\"{decision} was filed", [LATE]),
     ("3", "the line's configuration is the ten runs'", F, 'T.need({runs[x].filed["config_sha"] for x in trained.values()} == {line["config"]},', "T.need(True,", [WHOLE]),
-    ("3", "the line's index is the one given", F, 'T.need(ev.sha256(text) == line["index"],', "T.need(True,", [WHOLE]),
     ("3", "the configuration has no other key", F, 'T.need(config.keys() - {"constructed"} == {"stale"},', 'T.need("stale" in config,', [KEYS]),
     ("3", "and has that one", F, 'T.need(config.keys() - {"constructed"} == {"stale"},', 'config.setdefault("stale", {})\n    T.need(config.keys() - {"constructed"} == {"stale"},', [KEYS]),
     ("3", "a stale run stops it", F, 'if gone := sorted(wanted & config["stale"].keys()):', "if gone := []:", [STALE]),
@@ -125,6 +119,27 @@ BREAKS = [  # (point of the acceptance, what is taken out, file, old, new, tests
     ("5", "a superseded cause is none", F, 'in carried(events, "DIFFERS 7.1") if not gone}', 'in carried(events, "DIFFERS 7.1")}', [NO_CAUSE]),
     ("5", "a mistyped cause can be corrected", F, "T.need(fields or gone, f", "T.need(fields, f", [CORRECTED]),
     ("5", "the difference is printed", F, 'differ.append({"training_seed": seed,', '[].append({"training_seed": seed,', [CAUSE]),
+    ("3", "that ended ok", F, 'r.start["kind"] == "official" and r.ok and r.start["seed"] == seed]', 'r.start["kind"] == "official" and r.start["seed"] == seed]', [REFUSED, STARTS]),
+    ("3", "and is official", F, 'r.start["kind"] == "official" and r.ok and r.start["seed"] == seed]', 'r.ok and r.start["seed"] == seed]', [REFUSED, STARTS]),
+    ("4", "a start that failed counts", F, 'Counter(r.start["seed"] for r in trainings)', 'Counter(r.start["seed"] for r in trainings if r.ok)', [STARTS]),
+    ("4", "a start of any kind counts", F, 'Counter(r.start["seed"] for r in trainings)', 'Counter(r.start["seed"] for r in trainings if r.start["kind"] == "official")', [STARTS]),
+    ("3", "one line is in force", F, HELD, "held = held[-1:]\n    T.need(held,", [TWO]),
+    ("3", "and not none", F, HELD, "held = held or [(found[0][0]['data']['id'], found[0][1])] if found else [('', carried(events, 'CURVES 4.3')[0][1])]\n    T.need(True,", [TAKEN_BACK, NO_LINE]),
+    ("3", "a line can be corrected", F, "for e, line, gone in found if not gone]", "for e, line, gone in found]", [CORRECTION, TAKEN_BACK, CHECK_FORCE]),
+    ("3", "but not after the first training", F, "T.need(not late,", "T.need(True,", [GONE, LATE, TOO_LATE, NONE_BACK]),
+    ("3", "a line filed by then is not simply left out", F, 'if (e, line, gone) not in found]', 'if gone and (e, line, gone) not in found]', [LATE]),
+    ("3", "nor one taken back by then", F, 'if (e, line, gone) not in found]', 'if e not in [x[0] for x in found]]', [GONE, NONE_BACK]),
+    ("3", "a failed first training counts there too", F, CUT, "if all(r.follows(e) for r in official if r.ok)]", [LATE, TOO_LATE]),
+    ("3", "the output names both decisions", F, 'print(f"{newer} replaced the line of {older} before', 'print(f"{newer} counts before', [CORRECTION, CHECK_FORCE]),
+    ("3", "and so does the result", F, '"replaced_lines": replaced,', '"replaced_lines": [],', [CORRECTION]),
+    ("3", "the line's index is the one given", F, 'T.need(ev.sha256(text) == line["index"],', "T.need(True,", [WHOLE, WRONG]),
+    ("3", "the check: the configuration of the trainings", F, 'T.need(R.sha(config) == line["config"],', "T.need(True,", [WRONG]),
+    ("3", "the check: every dev pair", F, 'T.need(not gone, f"{decision}: {name} of', 'T.need(True, f"{decision}: {name} of', [WRONG]),
+    ("3", "the check: on the version of the index", F, '- {(e["world_sha256"], e["eval_seed"])', '- {("sha of " + e["world_id"], e["eval_seed"])', [WRONG]),
+    ("3", "the check: the dev worlds alone", F, 'if w["family"] == "dev" for s in T.DEV_SEEDS}', "for s in T.DEV_SEEDS}", [HOLDS, CHECK_FORCE]),
+    ("3", "the check: finished official runs with the ledger's files", F, 'T.lines(opened(name, folder, constructed), "episodes.jsonl")', 'T.lines(SimpleNamespace(folder=folder / name), "episodes.jsonl")', [WRONG, CHECK_FILES]),
+    ("3", "the check: its inputs are the two anchors", F, "    these_inputs(inputs, set(anchors.values()))\n", "", [CHECK_RUN]),
+    ("3", "the check says so", F, 'print(f"the line holds: {decision}, with', 'print(f"{decision}, with', [HOLDS, CHECK_FORCE]),
 ]
 
 if __name__ == "__main__":

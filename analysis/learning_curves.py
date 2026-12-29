@@ -7,12 +7,15 @@ The inputs are the ten completed official trainings of train-v1, one run each of
 training seeds 100 to 109. The program finds them in the ledger by itself, and stops if the inputs are others.
 
 Which anchors, which configuration of ppo, which index of worlds, and whether 5.4's fallback holds stand in the first line of the choice of the decision on train-v1,
-filed before the first of its trainings (D-0576; LINES below). Nothing written later is read for that. The configuration of this run is {"stale": {run: the decision
+filed before the first of its trainings (D-0576; LINES below). Until then a line can be corrected by a decision that supersedes its own (D-0598). Nothing written later is read for that. The configuration of this run is {"stale": {run: the decision
 that made it stale}}, usually empty, and can only stop the program. D-0576 also says what may change here once a run of train-v1 exists. The windows, the limit
 and the sentences may not.
 
 Scores, windows and limits are those of experiments/ppo: finished(), curve_records(), scale(), shares() and flatness(). Every stop comes before the first
 file is written. The expected answers of the tests, and what a person has to check beside this, are in docs/review_responses/T3.14a-expected.md.
+
+--check-line, before the first training: is that line right? The run's --config is then the configuration of the trainings, and its inputs are the two anchors. It says
+"the line holds" or what is wrong, and writes no file.
 
 Writes, in $HARNESS_RUN_DIR: claims.json with the sentence, result.json, and two tables: final_curves (one row for each seed) and final_curve_points.
 """
@@ -72,30 +75,63 @@ def carried(events, mark):
     return out
 
 
-def chosen(events):
-    """What is read, by the ledger alone: the decision on train-v1 and its line, {training seed: its run}, {naive or the arm that ends the gap: its run}, the runs of
-    dev-v1, and the starts of each seed (7.1), which are counted as records.report() counts them."""
-    runs = R.started(events)
-    trainings = [r for r in runs.values() if r.arm == "ppo" and "experiments.evaluate" not in r.start["cmd"] and r.start["seed"] in SEEDS]
-    official, trained = [r for r in trainings if r.start["kind"] == "official"], {}
-    for seed in SEEDS:
-        done = [r for r in official if r.ok and r.start["seed"] == seed]
-        T.need(len(done) == 1 and done[0].campaign == CAMPAIGN, f"training seed {seed} has {len(done)} completed official runs"
-               f"{''.join(f', {r.id} of {r.campaign}' for r in done)}, and 4.3 reads exactly one, of {CAMPAIGN}. For a training made again {RULE} says what may change")
-        trained[seed] = done[0].id
-    found = carried(events, "CURVES 4.3")
-    T.need(len(found) == 1, f"{len(found)} decisions begin with the line CURVES 4.3 ({', '.join(e['data']['id'] for e, *_ in found)}), and the curves are read with exactly one. {RULE} says "
-           "what may change")
-    (event, line, gone), = found
-    decision = event["data"]["id"]
-    T.need(not gone, f"{decision} was superseded by {gone}. {RULE} says what may change")
-    T.need(all(r.follows(event) for r in official), f"{decision} was filed after the first official training of a final seed, and 7.1 wants it before")
+def final_trainings(runs):
+    return [r for r in runs.values() if r.arm == "ppo" and "experiments.evaluate" not in r.start["cmd"] and r.start["seed"] in SEEDS]
+
+
+def in_force(events, runs):
+    """The decision on train-v1, its line, {naive or the arm that ends the gap: its run}, and [(older decision, the one that replaced it)]. The line is the one in
+    force when the first official training of a final seed started, and from then on nothing about these lines may change (D-0598)."""
+    official = [r for r in final_trainings(runs) if r.start["kind"] == "official"]
+    now, found = carried(events, "CURVES 4.3"), carried([e for e in events if all(r.follows(e) for r in official)], "CURVES 4.3")
+    late = [e["data"]["id"] + (f" superseded by {gone}" if gone else "") for e, line, gone in now if (e, line, gone) not in found]
+    T.need(not late, f"a line CURVES 4.3 was filed or superseded after the first official training of a final seed, and 7.1 wants it before: {', '.join(late)}. {RULE} says what may change")
+    held = [(e["data"]["id"], line) for e, line, gone in found if not gone]
+    T.need(len(held) == 1, f"{len(held)} decisions with the line CURVES 4.3 are in force ({', '.join(name for name, _ in held)}), and the curves are read with exactly one. {RULE} says what "
+           "may change")
+    (decision, line), = held
     anchors = {"naive": line["naive"], line["top"]: line["run"]}
     for arm, run in anchors.items():
         T.need(run in runs and runs[run].arm == arm, f"{decision}: {run} is no run of {arm}")
+    replaced = [(e["data"]["id"], gone) for e, _, gone in found if gone]
+    for older, newer in replaced:
+        print(f"{newer} replaced the line of {older} before the first official training of a final seed")
+    return decision, line, anchors, replaced
+
+
+def chosen(events, runs):
+    """The rest of what is read, by the ledger alone: {training seed: its run}, the runs of dev-v1, and the starts of each seed (7.1), which are counted as
+    records.report() counts them."""
+    trainings, trained = final_trainings(runs), {}
+    for seed in SEEDS:
+        done = [r for r in trainings if r.start["kind"] == "official" and r.ok and r.start["seed"] == seed]
+        T.need(len(done) == 1 and done[0].campaign == CAMPAIGN, f"training seed {seed} has {len(done)} completed official runs"
+               f"{''.join(f', {r.id} of {r.campaign}' for r in done)}, and 4.3 reads exactly one, of {CAMPAIGN}. For a training made again {RULE} says what may change")
+        trained[seed] = done[0].id
     dev = [r.id for r in runs.values() if r.start["kind"] == "official" and r.campaign == "dev-v1" and r.arm == "ppo" and r.ok
            and R.split(r.start["cmd"])[1].get(R.TRAIN_SEED, [""])[0] in map(str, SEEDS)]
-    return decision, line, trained, anchors, dev, Counter(r.start["seed"] for r in trainings)
+    return trained, dev, Counter(r.start["seed"] for r in trainings)
+
+
+def these_inputs(inputs, wanted):
+    T.need(set(inputs) == wanted, f"the inputs are not the runs that are read; too many or too few: {', '.join(sorted(wanted ^ set(inputs)))}")
+
+
+def on_these_worlds(decision, line, index):
+    text = index.read_bytes()
+    T.need(ev.sha256(text) == line["index"], f"{decision}: its line has another index of the worlds than {index}")
+    return json.loads(text)
+
+
+def check_line(decision, line, anchors, config, index, inputs, folder, constructed):
+    """D-0598: whether the line would hold for trainings from this configuration."""
+    T.need(R.sha(config) == line["config"], f"{decision}: its line has another configuration than {config}")
+    pairs = {(w["sha256"], s) for w in on_these_worlds(decision, line, index)["worlds"] if w["family"] == "dev" for s in T.DEV_SEEDS}
+    these_inputs(inputs, set(anchors.values()))
+    for arm, name in anchors.items():
+        gone = pairs - {(e["world_sha256"], e["eval_seed"]) for e in T.lines(opened(name, folder, constructed), "episodes.jsonl")}
+        T.need(not gone, f"{decision}: {name} of {arm} lacks {len(gone)} of the {len(pairs)} dev pairs of the index")
+    print(f"the line holds: {decision}, with {' and '.join(f'{run} of {arm}' for arm, run in anchors.items())}, the configuration {line['config']} and the index {line['index']}")
 
 
 def opened(name, results, constructed):
@@ -174,25 +210,29 @@ def main(argv=None, constructed=False):
     """constructed: a test's own call on constructed files. What it writes is marked, so the harness finds no claim in it."""
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--index", type=Path, required=True, help="the index of the set of worlds")
+    p.add_argument("--check-line", action="store_true", help="only say whether the line of the decision on train-v1 holds")
     a = p.parse_args(argv)
     env = {k: os.environ.get(f"HARNESS_{k}", "") for k in ("RUN_KIND", "RUN_DIR", "RUN_ID", "CONFIG", "INPUTS")}
     T.need(env["RUN_KIND"] == "analysis", "official records are read only by a run of kind analysis (10.3)")
     out, inputs, harness = Path(env["RUN_DIR"]), sorted(x for x in env["INPUTS"].split(",") if x), ev.harness_names()
-    config = R.evidence([json.loads(Path(env["CONFIG"]).read_text())], env["CONFIG"], constructed)[0]
+    config = None if a.check_line else R.evidence([json.loads(Path(env["CONFIG"]).read_text())], env["CONFIG"], constructed)[0]
     events = R.evidence(harness["read_events"](), "the ledger", constructed)
     events = events[:1 + next(i for i, e in enumerate(events) if e["type"] == "run_start" and e["data"]["run_id"] == env["RUN_ID"])]  # 7.1: up to its own start
+    runs = R.started(events)
+    if a.check_line:
+        return check_line(*in_force(events, runs)[:3], Path(env["CONFIG"]), a.index, inputs, out.parent, constructed)
     T.need(config.keys() - {"constructed"} == {"stale"}, f"the configuration names the stale runs under `stale` and nothing else ({RULE})")
 
-    decision, line, trained, anchors, dev, starts = chosen(events)
+    trained, dev, starts = chosen(events, runs)
+    decision, line, anchors, replaced = in_force(events, runs)
     fallback = line["top"] == "hindsight"
     wanted = {*trained.values(), *anchors.values(), *dev}
     if gone := sorted(wanted & config["stale"].keys()):
         sys.exit("; ".join(f"{x} is stale by {config['stale'][x]}" for x in gone) + f", so none of its figures is used (7.1). {RULE} says what may change")
-    T.need(set(inputs) == wanted, f"the inputs are not the runs that are read; too many or too few: {', '.join(sorted(wanted ^ set(inputs)))}")
+    these_inputs(inputs, wanted)
     runs = {name: opened(name, out.parent, constructed) for name in inputs}
-    text = a.index.read_bytes()
-    T.need(ev.sha256(text) == line["index"], f"{decision}: its line has another index of the worlds than {a.index}")
-    seeds, last, versions, without = curves({k: runs[x] for k, x in trained.items()}, runs[anchors["naive"]], runs[line["run"]], json.loads(text), fallback)
+    index = on_these_worlds(decision, line, a.index)
+    seeds, last, versions, without = curves({k: runs[x] for k, x in trained.items()}, runs[anchors["naive"]], runs[line["run"]], index, fallback)
     T.need({runs[x].filed["config_sha"] for x in trained.values()} == {line["config"]}, f"{decision}: its line has another configuration than the ten runs")
     explained = {(x["train"], x["dev"]): (e["data"]["id"], x["cause"]) for e, x, gone in carried(events, "DIFFERS 7.1") if not gone}
     differ = beside_dev(last, trained, [runs[x] for x in dev], explained)
@@ -208,7 +248,7 @@ def main(argv=None, constructed=False):
         "final_curve_points": [{"on": ON, "training_seed": k} | x | {n: A.num(x[n]) for n in ("ns", "untrained", "clipped")} for k, s in seeds.items() for x in s["curve"]]}
     result = {"metrics": {**count, "pairs": len(versions), "pairs_without_ns": len(without), **{f"starts_of_seed_{k}": starts[k] for k in SEEDS}}, "sentence": sentence,
               "scored_on": ON, "seeds": seeds, "pairs_without_ns": without, "anchors": anchors, "compared_with_dev_v1": len(last), "differs_from_dev_v1": differ,
-              "campaign_decision": decision, "fallback": fallback, "index": {"file": str(a.index), "sha256": ev.sha256(text)},
+              "campaign_decision": decision, "replaced_lines": replaced, "fallback": fallback, "index": {"file": str(a.index), "sha256": line["index"]},
               "last_event": [events[-1]["seq"], events[-1]["hash"]], "inputs": inputs}
     (out / "tables").mkdir()
     for name, rows in tables.items():
