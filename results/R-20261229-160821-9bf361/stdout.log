@@ -1,0 +1,38 @@
+{
+ "metrics": {
+  "worlds": 36,
+  "seeds": [
+   0,
+   4
+  ],
+  "worlds_sha256": "b83471b2186316f226b6ccdd7be21288947bd81f73f7ee9b9b5f8c186001123d",
+  "by_class": {
+   "medium": {
+    "items_at_least": 5,
+    "cases": 5,
+    "median_log_g": 0.04066231842051765,
+    "median_log_h": 0.7510413635161717,
+    "median_log_sum": 0.7960310275714793,
+    "median_share_g": 0.054286907967208725,
+    "says": "mostly the chance of 28 days"
+   },
+   "non_perishable": {
+    "items_at_least": 1
+   },
+   "short": {
+    "items_at_least": 4
+   }
+  },
+  "total": {
+   "items_at_least": 10
+  },
+  "apart": {
+   "floor": {
+    "items_at_least": 2
+   },
+   "opening": {
+    "items_at_least": 1
+   }
+  }
+ }
+}

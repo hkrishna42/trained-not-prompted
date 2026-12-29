@@ -1,0 +1,131 @@
+{
+ "metrics": {
+  "kinds": 3,
+  "sets": 600
+ },
+ "data_origin": "simulated",
+ "note": "Exploratory, added after the count. Simulated sales only. Quarter 1 has the sets whose own error goes furthest against the fault.",
+ "fault": "tail too light, by exactly the limit, fitted; high days, volume group 5",
+ "quarters": [
+  {
+   "kind": "nb",
+   "quarter": 1,
+   "sets": 50,
+   "within_the_limit": 18,
+   "own_error_from": "-0.165",
+   "own_error_to": "-0.065"
+  },
+  {
+   "kind": "nb",
+   "quarter": 2,
+   "sets": 50,
+   "within_the_limit": 17,
+   "own_error_from": "-0.064",
+   "own_error_to": "-0.022"
+  },
+  {
+   "kind": "nb",
+   "quarter": 3,
+   "sets": 50,
+   "within_the_limit": 7,
+   "own_error_from": "-0.021",
+   "own_error_to": "0.013"
+  },
+  {
+   "kind": "nb",
+   "quarter": 4,
+   "sets": 50,
+   "within_the_limit": 0,
+   "own_error_from": "0.013",
+   "own_error_to": "0.152"
+  },
+  {
+   "kind": "zinb",
+   "quarter": 1,
+   "sets": 50,
+   "within_the_limit": 15,
+   "own_error_from": "-0.168",
+   "own_error_to": "-0.088"
+  },
+  {
+   "kind": "zinb",
+   "quarter": 2,
+   "sets": 50,
+   "within_the_limit": 7,
+   "own_error_from": "-0.088",
+   "own_error_to": "-0.041"
+  },
+  {
+   "kind": "zinb",
+   "quarter": 3,
+   "sets": 50,
+   "within_the_limit": 4,
+   "own_error_from": "-0.039",
+   "own_error_to": "-0.007"
+  },
+  {
+   "kind": "zinb",
+   "quarter": 4,
+   "sets": 50,
+   "within_the_limit": 0,
+   "own_error_from": "-0.006",
+   "own_error_to": "0.108"
+  },
+  {
+   "kind": "edges",
+   "quarter": 1,
+   "sets": 50,
+   "within_the_limit": 16,
+   "own_error_from": "-0.171",
+   "own_error_to": "-0.064"
+  },
+  {
+   "kind": "edges",
+   "quarter": 2,
+   "sets": 50,
+   "within_the_limit": 9,
+   "own_error_from": "-0.063",
+   "own_error_to": "-0.030"
+  },
+  {
+   "kind": "edges",
+   "quarter": 3,
+   "sets": 50,
+   "within_the_limit": 10,
+   "own_error_from": "-0.028",
+   "own_error_to": "0.016"
+  },
+  {
+   "kind": "edges",
+   "quarter": 4,
+   "sets": 50,
+   "within_the_limit": 0,
+   "own_error_from": "0.019",
+   "own_error_to": "0.165"
+  }
+ ],
+ "count": {
+  "run": "R-20261228-121759-274aa8",
+  "sha256": {
+   "tables/sizes.csv": "b51c2fea2e543ca59a5f3b5da76e53a5a774a42c666c3fcc1c0fedd8fe96a43a",
+   "tables/verdicts.csv": "cc878f2b51c11c9469aed850c8968fecdfcbf6bd0d2f7dc4c197ea6294eaece6",
+   "tables/rates.csv": "858c57fbfb2591c503e968ce6ff3b1ec0cef34a700ae530775cd2c36724e4b36"
+  }
+ },
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "e34f6164fee4523e5ab3db45a8ef9c9c29642f728b39403330080cae62a267f5",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+   "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+   "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "8a264c20f897e835fe98481888ba2dae4b82b310",
+  "uncommitted_changes": false,
+  "slow_tail": "f95fbaf0d1314ad669571e8e6bdd9c50aabce7c9c96cf2d49de25f3ec6d93b2c"
+ }
+}
