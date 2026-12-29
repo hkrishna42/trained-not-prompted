@@ -1937,12 +1937,12 @@ def test_what_moved_in_one_store_alone_is_a_figure_of_that_store(shop, monkeypat
 
 def test_a_closed_level_0_holds_nothing_back(shop, monkeypatch):
     """A curve with one level that lost a pair of each store, u = 3 and 7, and SKU 0 earns 5 less there in W2. Against the test pairs both stores differ, so the rows stand:
-    345 of 1785. Against level 0, on the same six pairs, W2 alone would, and level 0 is in no open file."""
+    345 of 1785, and 525 for the age-aware plans on SKUs 0 and 3. Against level 0, on the same six pairs, W2 alone would, and level 0 is in no open file."""
     one, two = (a_curve_that_lost(f"{w}.f_S.up1") for w in (W1, W2))
     references_earn(shop, monkeypatch, {(f"{W2}.f_S.up1", 0): -5})
     shop.play(study={"f_S": (1.5,)}, later=lambda *of: one["later"](*of) or two["later"](*of), excused={4: f"{one['excused'][4]},{two['excused'][4]}"})
     shown = shares_of(added(shop, ("H2", "H4")).tables, "f_S up, level 1")
-    assert (shown["s_loss"]["pairs"], shown["s_loss"]["share_of_gap"], shown["s_3"]["note"]) == (6, "0.193", f"{ROUNDED}; {MEAN_IN_WORDS}")
+    assert (shown["s_loss"]["pairs"], shown["s_loss"]["share_of_gap"], shown["age-aware"]["share_of_gap"]) == (6, "0.193", "0.294") and "share_of_gap" in shown["s_3"]
 
 
 SPOILS = [3, 0, 5, 14, 9, 0]  # SKUs 1 and 5 never spoil
@@ -2083,6 +2083,23 @@ def test_what_two_large_kinds_exchange_is_a_group_of_its_own(tmp_path, monkeypat
         assert (kinds["exact"]["share_of_gap"], kinds["age-blind"]["share_of_gap"]) == ("0.600", "0.200")
     else:
         assert kinds["exact"]["note"] == kinds["age-blind"]["note"] == ONE_STORE and "share_of_gap" in kinds["s_3"]
+        assert row(res.tables["gap_by_kind"], on="f_S up, level 1", kind="base-stock")["share_of_gap"] == "0.000", "an empty kind hides nobody"
+
+
+def test_a_large_kind_is_held_against_every_open_row_before_and_not_the_last_alone(tmp_path, monkeypatch):
+    """The first of the three stores above, with its level 1 now at level 2. At level 1 SKUs 2 to 4 of W2 all change, so it stands, and level 2 differs from it by the same three.
+    From the test pairs level 2 differs by SKU 3 on pair u = 5 alone, so no kind of it stands."""
+    monkeypatch.setattr(P, "TEN", 2)
+    shop = S.Shop(tmp_path, monkeypatch)
+    before, after = (CAPPED, CAPPED, BY_AGE), (CAPPED, BY_AGE, BY_AGE)
+    at = dict.fromkeys(range(1, 6), before) | dict.fromkeys((6, 7, 8), after)
+    at |= {f"{W1}.f_S.up1": before, f"{W2}.f_S.up1": (BY_AGE, CAPPED, CAPPED), f"{W1}.f_S.up2": before, f"{W2}.f_S.up2": after}
+    shop.plans |= {("oracle", on): ("age-blind-3", "exact", *some, "exact") for on, some in at.items()}
+    shop.play(study={"f_S": (1.5, 2)})
+    tables = added(shop, ("H2", "H4")).tables
+    one, two = (shares_of(tables, f"f_S up, level {i}") for i in (1, 2))
+    assert [(one[k]["share_of_gap"], one[k]["note"]) for k in (CAPPED, "age-aware")] == [("0.150", ""), ("0.050", "")]
+    assert [two[k]["note"] for k in (CAPPED, "age-aware", "exact", "age-blind")] == [ONE_STORE] * 4
 
 
 @pytest.mark.parametrize("both", [False, True], ids=["in one store", "in both"])
