@@ -419,6 +419,12 @@ def test_a_mismatch_with_a_cause_leaves_the_curves_in_use_and_is_printed(lab):
     assert got.result["differs_from_dev_v1"] == [{"training_seed": 103, "world_id": "D1", "eval_seed": 1002, "train_v1": 1000.0, "dev_v1": 1000.5, "decision": name, "cause": "another version of a library"}]
 
 
+def test_a_cause_that_was_mistyped_can_be_corrected(lab):
+    campaign(lab, repeats={103: {("D1", 1002): 1000.5}})
+    name = differs(lab, supersedes=lab.decision("DIFFERS 7.1 | a line with a fault"))
+    assert lab.do().result["differs_from_dev_v1"][0]["decision"] == name
+
+
 @pytest.mark.parametrize("change, decide", [
     ({("D1", 1002): 1000.5}, lambda lab: differs(lab, dev="dev 104")), ({("D1", 1002): 1000.5}, lambda lab: differs(lab, train=104)),
     ({("D1", 1002): 1000.5}, lambda lab: lab.decision("Another text.", differs(lab))), ({("D1", 1002): None}, differs)], ids=["another_run_of_dev_v1", "another_training", "superseded", "a_pair_is_not_there"])

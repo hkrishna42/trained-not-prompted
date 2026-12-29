@@ -3,12 +3,13 @@
   ./h run exec --kind analysis --inputs R-...,R-... --config <file>.json ... -- \\
       env ... uv run --locked --no-editable python -m analysis.learning_curves --index worlds/index.json
 
-The inputs are the ten completed official trainings of train-v1, the one run each of naive and oracle that the campaign's decision names, and the
-runs of ppo in dev-v1 with the training seeds 100 to 109. The program finds them in the ledger by itself, and stops if the inputs are others.
+The inputs are the ten completed official trainings of train-v1, one run each of naive and of the arm that ends the gap, and the runs of ppo in dev-v1 with the
+training seeds 100 to 109. The program finds them in the ledger by itself, and stops if the inputs are others.
 
-The configuration is one JSON object, of which this program reads:
-  campaign_decision  the decision on train-v1 (7.1). Its file names exactly one run of naive and one of oracle
-  fallback, fallback_words  as analysis/records.py has them. Under 5.4's fallback the hindsight bound ends the gap, and the decision names a run of hindsight
+Which anchors, which configuration of ppo, which index of worlds, and whether 5.4's fallback holds stand in the first line of the choice of the decision on train-v1,
+filed before the first of its trainings (D-0576; LINES below). Nothing written later is read for that. The configuration of this run is {"stale": {run: the decision
+that made it stale}}, usually empty, and can only stop the program. D-0576 also says what may change here once a run of train-v1 exists. The windows, the limit
+and the sentences may not.
 
 Scores, windows and limits are those of experiments/ppo: finished(), curve_records(), scale(), shares() and flatness(). Every stop comes before the first
 file is written. The expected answers of the tests, and what a person has to check beside this, are in docs/review_responses/T3.14a-expected.md.
@@ -36,11 +37,20 @@ from experiments.ppo.crosscheck import DELTA, flatness
 
 SEEDS, CAMPAIGN = R.PPO_SEEDS, "train-v1"
 ON = "development worlds"  # 7.1: a learning curve carries the label of the worlds on which it is scored
-# 4.3's two sentences, fixed before any curve existed. What follows "converged" is what 5.4 has the paper say beside that word
-CONVERGED = (f"On {ON}, PPO converged: the learning curves of all ten final training seeds were flat. A larger gap between the naive rule and the reference planner makes "
-             "every difference in score smaller, and so makes a flat curve, and with it this statement, easier to reach. Neither a stronger reference planner nor a weaker naive "
-             "rule is conservative everywhere.")
-COUNTED = f"On {ON}, the learning curves of PPO's ten final training seeds were rising for {{rising}}, flat for {{flat}} and falling for {{falling}}."
+# 4.3's two sentences, fixed before any curve existed, with what the words mean and, beside "converged", what 5.4 has the paper say there
+MEANS = (f" A curve is called flat if the mean score of its last five checkpoints lies less than {DELTA / 2} from the mean score of the five before, rising if it lies {DELTA / 2} or "
+         f"more above it and falling if it lies {DELTA / 2} or more below it. This describes the curve and is no test.")
+CONVERGED = (f"On {ON}, PPO converged: the learning curves of all ten final training seeds were flat.{MEANS} If the gap between the naive rule and the reference planner were larger by "
+             "the same factor on every pair of world and evaluation seed, every difference in score would shrink by that factor, and a flat curve, and with it this statement, would be "
+             "easier to reach. So neither a stronger reference planner nor a weaker naive rule is conservative everywhere.")
+COUNTED = f"On {ON}, the learning curves of PPO's ten final training seeds were rising for {{rising}}, flat for {{flat}} and falling for {{falling}}.{MEANS}"
+UNDER_THE_BOUND = {"a stronger reference planner": "a looser hindsight bound", "reference planner": "hindsight bound"}  # 4.5: the words under 5.4's fallback
+
+RULE = "D-0576"  # the line that carries every choice, and what may change once a run of train-v1 exists
+SHA, RUN = "[0-9a-f]{64}", r"R-\d{8}-\d{6}-[0-9a-f]{6}"
+LINES = {  # the first line of a decision's choice, by the words that it begins with
+    "CURVES 4.3": rf"campaign={CAMPAIGN} \| config=(?P<config>{SHA}) \| index=(?P<index>{SHA}) \| naive=(?P<naive>{RUN}) \| (?P<top>oracle|hindsight)=(?P<run>{RUN})",
+    "DIFFERS 7.1": rf"train=(?P<train>{RUN}) \| dev=(?P<dev>{RUN}) \| cause=(?P<cause>[^|]+)"}
 
 
 def shown(drift):
@@ -49,44 +59,52 @@ def shown(drift):
                 if (abs(float(text)) < DELTA / 2) == (abs(drift) < DELTA / 2) and (float(text) == 0) == (drift == 0))
 
 
-def decided(events, name, root):
-    """A decision's event, and its text from the file that the ledger has."""
-    event = next((e for e in events if e["type"] == "decision" and e["data"]["id"] == name), None)
-    T.need(event, f"{name} is not a decision in the ledger")
-    file = root / event["data"]["file"]
-    T.need(file.is_file() and R.sha(file) == event["data"]["sha"], f"the file of {name} is not the one that the ledger has")
-    return event, file.read_text()
+def carried(events, mark):
+    """[(event, fields of its line, the decision that superseded it or None)] for the decisions whose choice begins with this mark. The ledger's hash chain
+    holds the first 400 characters of a choice, so no file is read."""
+    decisions, out = [e for e in events if e["type"] == "decision"], []
+    later = {e["data"].get("supersedes"): e["data"]["id"] for e in decisions}
+    for e in decisions:
+        if (first := e["data"]["choice"].partition("\n")[0]).startswith(mark):
+            fields, gone = re.fullmatch(rf"{re.escape(mark)} \| {LINES[mark]}", first), later.get(e["data"]["id"])
+            T.need(fields or gone, f"the first line of {e['data']['id']} is not of the form that {RULE} gives for {mark}")
+            out.append((e, fields and fields.groupdict(), gone))
+    return out
 
 
-def chosen(events, decision, root, top):
-    """What is read, by the ledger alone: {training seed: its run}, {naive or the arm that ends the gap: its run}, the runs of dev-v1, and the starts of each
-    seed (7.1), which are counted as records.report() counts them."""
+def chosen(events):
+    """What is read, by the ledger alone: the decision on train-v1 and its line, {training seed: its run}, {naive or the arm that ends the gap: its run}, the runs of
+    dev-v1, and the starts of each seed (7.1), which are counted as records.report() counts them."""
     runs = R.started(events)
     trainings = [r for r in runs.values() if r.arm == "ppo" and "experiments.evaluate" not in r.start["cmd"] and r.start["seed"] in SEEDS]
     official, trained = [r for r in trainings if r.start["kind"] == "official"], {}
     for seed in SEEDS:
         done = [r for r in official if r.ok and r.start["seed"] == seed]
         T.need(len(done) == 1 and done[0].campaign == CAMPAIGN, f"training seed {seed} has {len(done)} completed official runs"
-               f"{''.join(f', {r.id} of {r.campaign}' for r in done)}, and 4.3 reads exactly one, of {CAMPAIGN}")
+               f"{''.join(f', {r.id} of {r.campaign}' for r in done)}, and 4.3 reads exactly one, of {CAMPAIGN}. For a training made again {RULE} says what may change")
         trained[seed] = done[0].id
-    event, text = decided(events, decision, root)
+    found = carried(events, "CURVES 4.3")
+    T.need(len(found) == 1, f"{len(found)} decisions begin with the line CURVES 4.3 ({', '.join(e['data']['id'] for e, *_ in found)}), and the curves are read with exactly one. {RULE} says "
+           "what may change")
+    (event, line, gone), = found
+    decision = event["data"]["id"]
+    T.need(not gone, f"{decision} was superseded by {gone}. {RULE} says what may change")
     T.need(all(r.follows(event) for r in official), f"{decision} was filed after the first official training of a final seed, and 7.1 wants it before")
-    named, anchors = [runs[x] for x in dict.fromkeys(re.findall(r"R-\d{8}-\d{6}-[0-9a-f]{6}", text)) if x in runs], {}
-    for arm in ("naive", top):
-        own = [r.id for r in named if r.arm == arm]
-        T.need(len(own) == 1, f"{decision} names {len(own)} runs of {arm}, and the curves are scored against exactly one")
-        anchors[arm] = own[0]
+    anchors = {"naive": line["naive"], line["top"]: line["run"]}
+    for arm, run in anchors.items():
+        T.need(run in runs and runs[run].arm == arm, f"{decision}: {run} is no run of {arm}")
     dev = [r.id for r in runs.values() if r.start["kind"] == "official" and r.campaign == "dev-v1" and r.arm == "ppo" and r.ok
            and R.split(r.start["cmd"])[1].get(R.TRAIN_SEED, [""])[0] in map(str, SEEDS)]
-    return trained, anchors, dev, Counter(r.start["seed"] for r in trainings)
+    return decision, line, trained, anchors, dev, Counter(r.start["seed"] for r in trainings)
 
 
 def opened(name, results, constructed):
     """A finished run, if it is official and what is read of it is what the ledger has."""
     run = T.finished(name, results)
     T.need(run.filed["kind"] == "official", f"{name} is not official, so no figure of it enters the paper (7.1)")
-    for file in ("result.json", "episodes.jsonl", "arm_process.jsonl"):
-        T.need(file not in run.filed["files"] or R.sha(run.folder / file) == run.filed["files"][file]["sha"], f"{file} of {name} is not the one that the ledger has")
+    for file in ("result.json", "episodes.jsonl", "arm_process.jsonl"):  # an anchor can be without the last
+        there, filed = (run.folder / file).is_file(), run.filed["files"].get(file, {}).get("sha")
+        T.need(R.sha(run.folder / file) == filed if there else file == "arm_process.jsonl" and not filed, f"{file} of {name} is not the one that the ledger has")
     R.evidence([run.result, *T.lines(run, "episodes.jsonl")], name, constructed)
     return run
 
@@ -101,12 +119,13 @@ def gap(versions, naive, top, fallback):
 
 
 def curves(trained, naive, top, index, fallback):
-    """{training seed: its curve and its reading}, the profits of the last checkpoints by seed and pair, the pairs, and those without NS."""
+    """{training seed: its curve and its reading}, the profits and world versions of the last checkpoints by seed and pair, the pairs, and those without NS."""
     first, played, of_world, versions = trained[SEEDS[0]], {}, {}, {}
     for seed, r in trained.items():
         T.need(r.result["train_seed"] == seed and r.result["files"].get(r.filed["config"]) == r.filed["config_sha"],
                f"{r.id}: the ledger has another training seed or configuration than the run used")
         T.need(all(r.result[k] == first.result[k] for k in ("files", "config")), f"{r.id} and {first.id} did not use the same files and one configuration")
+        T.need([c["checkpoint"] for c in r.result["checkpoints"]] == list(T.CHECKPOINTS), f"the checkpoints of {r.id} are not 1 to 20 in order")
         T.on_the_studys_worlds(r, index)
         played[seed] = T.curve_records(r)
         for e in played[seed].values():
@@ -115,25 +134,40 @@ def curves(trained, naive, top, index, fallback):
     ns_of, without = gap(versions, naive, top, fallback)
     seeds, last = {}, {}
     for seed, r in trained.items():
-        curve = []
+        curve, by_pair = [], []
         for c in r.result["checkpoints"]:
             now = {k[1:]: e for k, e in played[seed].items() if k[0] == c["checkpoint"]}
             of = T.shares(list(now.values()))
-            curve.append({"checkpoint": c["checkpoint"], "store_days": c["store_days"], "ns": float(np.mean([(now[pair]["profit"] - low) / d for pair, (low, d) in ns_of.items()])),
-                          "untrained": of["untrained"], "clipped": of["clipped"]})
-        last |= {(seed, *pair): e["profit"] for pair, e in now.items()}
-        seeds[seed] = {"run_id": r.id, **flatness([x["ns"] for x in curve]), "curve": curve}
+            by_pair.append([(now[pair]["profit"] - low) / d for pair, (low, d) in ns_of.items()])
+            curve.append({"checkpoint": c["checkpoint"], "store_days": c["store_days"], "ns": float(np.mean(by_pair[-1])), "untrained": of["untrained"], "clipped": of["clipped"]})
+        last |= {(seed, *pair): (e["profit"], e["world_sha256"]) for pair, e in now.items()}
+        drifts = np.mean(by_pair[-5:], axis=0) - np.mean(by_pair[-10:-5], axis=0)
+        seeds[seed] = {"run_id": r.id, **flatness([x["ns"] for x in curve]), "sd_over_pairs": float(np.std(drifts, ddof=1)), "curve": curve}
     return seeds, last, versions, without
 
 
-def same_in_dev(last, dev):
-    """Event 3225, point b: the last checkpoint of each seed earns on each pair what it earns in dev-v1."""
-    there = {}
-    for e in (e for r in dev for e in T.lines(r, "episodes.jsonl")):
-        there.setdefault((e["train_seed"], e["world_id"], e["eval_seed"]), []).append(e["profit"])
-    for place, profit in last.items():
-        T.need(set(there.get(place, [])) == {profit}, "training seed {} on {}/{}: ".format(*place) + (
-            "dev-v1 has another profit than the last checkpoint of train-v1" if place in there else "dev-v1 has no completed episode of it"))
+def beside_dev(last, trained, dev, explained):
+    """Event 3225, point b: the last checkpoint of each seed earns on each pair what it earns in dev-v1. The differences of which a decision names the cause
+    (7.1; explained: {(training run, run of dev-v1): (decision, cause)}); any other stops the program."""
+    there, differ = {}, []
+    for r in dev:
+        for e in T.lines(r, "episodes.jsonl"):
+            there.setdefault((e["train_seed"], e["world_id"], e["eval_seed"]), []).append((r.id, e["profit"], e["world_sha256"]))
+    for (seed, world, s), (profit, version) in last.items():
+        at = f"training seed {seed} on {world}/{s}: dev-v1 "
+        T.need((seed, world, s) in there, f"{at}has no completed episode of it")
+        for run, other, its in there[seed, world, s]:
+            T.need(its == version, f"{at}played another version of the world")
+            if other != profit:
+                pair = trained[seed], run
+                T.need(pair in explained, f"{at}has another profit than the last checkpoint of train-v1, and no decision names the cause (7.1; {RULE}, case 3)")
+                differ.append({"training_seed": seed, "world_id": world, "eval_seed": s, "train_v1": profit, "dev_v1": other, "decision": explained[pair][0], "cause": explained[pair][1]})
+    return differ
+
+
+def compared(differ, seed):
+    own = [x for x in differ if x["training_seed"] == seed]
+    return f"differs on {len(own)} pair{'s' * (len(own) > 1)} ({', '.join(sorted({x['decision'] for x in own}))})" if own else "the same"
 
 
 def main(argv=None, constructed=False):
@@ -147,28 +181,34 @@ def main(argv=None, constructed=False):
     config = R.evidence([json.loads(Path(env["CONFIG"]).read_text())], env["CONFIG"], constructed)[0]
     events = R.evidence(harness["read_events"](), "the ledger", constructed)
     events = events[:1 + next(i for i, e in enumerate(events) if e["type"] == "run_start" and e["data"]["run_id"] == env["RUN_ID"])]  # 7.1: up to its own start
-    if config.get("fallback"):
-        decided(events, config["fallback"], harness["ROOT"])
-    top = "hindsight" if config.get("fallback") else "oracle"
+    T.need(config.keys() - {"constructed"} == {"stale"}, f"the configuration names the stale runs under `stale` and nothing else ({RULE})")
 
-    trained, anchors, dev, starts = chosen(events, config["campaign_decision"], harness["ROOT"], top)
+    decision, line, trained, anchors, dev, starts = chosen(events)
+    fallback = line["top"] == "hindsight"
     wanted = {*trained.values(), *anchors.values(), *dev}
+    if gone := sorted(wanted & config["stale"].keys()):
+        sys.exit("; ".join(f"{x} is stale by {config['stale'][x]}" for x in gone) + f", so none of its figures is used (7.1). {RULE} says what may change")
     T.need(set(inputs) == wanted, f"the inputs are not the runs that are read; too many or too few: {', '.join(sorted(wanted ^ set(inputs)))}")
     runs = {name: opened(name, out.parent, constructed) for name in inputs}
     text = a.index.read_bytes()
-    seeds, last, versions, without = curves({k: runs[x] for k, x in trained.items()}, runs[anchors["naive"]], runs[anchors[top]], json.loads(text), config.get("fallback"))
-    same_in_dev(last, [runs[x] for x in dev])
+    T.need(ev.sha256(text) == line["index"], f"{decision}: its line has another index of the worlds than {a.index}")
+    seeds, last, versions, without = curves({k: runs[x] for k, x in trained.items()}, runs[anchors["naive"]], runs[line["run"]], json.loads(text), fallback)
+    T.need({runs[x].filed["config_sha"] for x in trained.values()} == {line["config"]}, f"{decision}: its line has another configuration than the ten runs")
+    explained = {(x["train"], x["dev"]): (e["data"]["id"], x["cause"]) for e, x, gone in carried(events, "DIFFERS 7.1") if not gone}
+    differ = beside_dev(last, trained, [runs[x] for x in dev], explained)
 
     count = {k: sum(s["reading"] == k for s in seeds.values()) for k in ("rising", "flat", "falling")}
-    sentence = A.reworded(CONVERGED if count["flat"] == len(SEEDS) else COUNTED.format(**count), config, ("4.3 (results)",))
-    T.need(not A.NOT_AS_TYPED.search(sentence), "the sentence holds a sign that TeX would not print as it stands (13.2)")
+    sentence = CONVERGED if count["flat"] == len(SEEDS) else COUNTED.format(**count)
+    for old, new in UNDER_THE_BOUND.items() if fallback else ():
+        sentence = sentence.replace(old, new)
     tables = {
-        "final_curves": [{"on": ON, "training_seed": k, "run_id": s["run_id"], "starts": starts[k], "drift": shown(s["delta_flat"]), "reading": s["reading"],
-                          "last_point": A.num(s["curve"][-1]["ns"])} for k, s in seeds.items()],
+        "final_curves": [{"on": ON, "training_seed": k, "run_id": s["run_id"], "starts": starts[k], "drift": shown(s["delta_flat"]), "drift_sd_over_pairs": A.num(s["sd_over_pairs"]),
+                          "reading": s["reading"], "last_point": A.num(s["curve"][-1]["ns"]), "highest_point": A.num(max(x["ns"] for x in s["curve"])),
+                          "pairs_with_ns": len(versions) - len(without), "pairs_without_ns": len(without), "dev_v1": compared(differ, k)} for k, s in seeds.items()],
         "final_curve_points": [{"on": ON, "training_seed": k} | x | {n: A.num(x[n]) for n in ("ns", "untrained", "clipped")} for k, s in seeds.items() for x in s["curve"]]}
     result = {"metrics": {**count, "pairs": len(versions), "pairs_without_ns": len(without), **{f"starts_of_seed_{k}": starts[k] for k in SEEDS}}, "sentence": sentence,
-              "scored_on": ON, "seeds": seeds, "pairs_without_ns": without, "anchors": anchors, "compared_with_dev_v1": len(last),
-              "campaign_decision": config["campaign_decision"], "fallback": config.get("fallback"), "index": {"file": str(a.index), "sha256": ev.sha256(text)},
+              "scored_on": ON, "seeds": seeds, "pairs_without_ns": without, "anchors": anchors, "compared_with_dev_v1": len(last), "differs_from_dev_v1": differ,
+              "campaign_decision": decision, "fallback": fallback, "index": {"file": str(a.index), "sha256": ev.sha256(text)},
               "last_event": [events[-1]["seq"], events[-1]["hash"]], "inputs": inputs}
     (out / "tables").mkdir()
     for name, rows in tables.items():
