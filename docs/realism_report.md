@@ -71,8 +71,8 @@ group 2 (1.2). No limit was set for the level beforehand, so it has no verdict e
   H1 (trained policies beat prompted language models) and H2 (they beat the tuned classical arms) lean. The first part alone
   would favour an arm that earns by cutting prices. If the margins moved with the response, it would be another store, and no
   sign is known for that either (D-0160).
-- **What stays of the caution.** Under the same assumptions, any lead that an arm earns by cutting prices on these 39 items is too large
-  in the simulator, whichever arm it is, our trained policies included. By protocol 8.6 the paper prints the mean price relative to
+- **What stays of the caution.** Under the same assumptions, any lead that an arm earns by cutting prices on the items set at the low edge
+  is too large in the simulator, whichever arm it is, our trained policies included. By protocol 8.6 the paper prints the mean price relative to
   list, for the trained policies and the tuned heuristic, with the normal and with the weakest price response, and the share of days
   priced above list at each level. That helps to see which way an arm priced.
 - **This page takes a caution back, and it does so after the row's result was known.** Texts in force still say it the old way: that the
@@ -147,10 +147,11 @@ The recorded sales are full of long runs of days on which an item sold nothing i
 - **It is unlikely that empty shelves alone explain these runs.** Shelf audits put the share of consumer-goods items missing at any
   one moment at about 8 percent (Gruen and Corsten 2007, *A Comprehensive Guide to Retail Out-of-Stock Reduction in the Fast-Moving
   Consumer Goods Industry*, p. 13, an industry report funded by Procter & Gamble that restates their 2002 study;
-  `gruen2007outofstock`). Averaged over a period, that is the share of days on which an item is missing, the same unit as in the
-  table above. If every long run were an empty shelf, the items of these four groups would have been missing on at least 27 to 32
-  percent of days, with shorter gaps not counted. That is more than three times the audits' rate. And the empty shelf is the one
-  reading under which the simulator is right.
+  `gruen2007outofstock`). Averaged over a period, that is the share of time in which items are missing, and it can be held against
+  the table above. If every long run were an empty shelf, the items would have been missing on at least 27.2 to 31.6 percent of days,
+  by group. That is more than three times the audits' rate. The audits' share holds gaps of a few hours too, while the table counts
+  only whole days in runs of a week or more. That makes the bound stronger. And the empty shelf is the one reading under which the
+  simulator is right.
 - **The limits of that comparison.** The audits were made in other chains and in other years. Which items they covered, and whether those
   were mostly fast sellers, is not known: the lab's record of the source does not say. The figure is second-hand. So this is a bound and no
   verdict. It does not tell how many of the runs were empty shelves, and stores with far emptier shelves than the audited ones would
@@ -243,7 +244,9 @@ separate confirmations.
   - *High days, group 4:* the row stays within the limit, and the words "a difference is there" would go.
   - *Zero days, group 5:* **if** this link belongs to the interval shown, the row would stand at its limit, and "a difference is there"
     would go. If it belongs to the look over all days, it is that interval (-0.151 to -0.093) that is probably too short. There only too
-    *many* zero days count against the simulator, so the verdict stays.
+    *many* zero days count against the simulator, so this link does not touch the verdict. But the link of the interval shown is then
+    not printed, and it can be anything up to 0.872. A link well below that would be enough for "a difference is there" to go, and one
+    close to it would put the row at its limit in this case too. Nothing more can be said of this row.
   - *Zero days, group 2:* the row stays within the limit in both cases.
   - No "unlike" in daily sales would go.
 - **Zero days, groups 3 and 5: the way of fitting can hide a fault.** In the count a right simulator had too few zero days once it was
