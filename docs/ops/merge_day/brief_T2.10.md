@@ -57,5 +57,5 @@ It prints nothing. If it stops, the task is blocked with the exact error. The pa
 
 ## 5. Closing
 
-A page with a sentence for each of the four comparisons that says plainly where the simulator is unlike the data; the run's ID; the freeze's tree; what was
+A page with a sentence for each of the five comparisons (daily sales, zero days, weekday pattern, price response, high days) that says plainly where the simulator is unlike the data; the run's ID; the freeze's tree; what was
 not compared. prof-stats reviews the text against the closed file.
