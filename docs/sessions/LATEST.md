@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T03:33:59Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 71/139 done. Ledger: 5026 events.
+== LAB BRIEF 2026-12-29T03:53:25Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 71/139 done. Ledger: 5034 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
@@ -23,8 +23,6 @@ Last handover (2026-12-29T03:33:55Z by lead):
   NEXT: (1) Wait for prof-rl (ad36846d5a9fb05b2) and integrity-auditor (ae54f14723681966e) on T3.5b, round 2, and for run-operator (a5895b9336367dbd1) with 1d, 5, 6 and breaks_t33b.py made again (rec/brief-t35b-runs3.md); put those IDs into a note on T3.5b, look at the folders, commit them by name. No verdict in a note or commit title before both have filed. (2) If both pass: llm-engineer closes T3.5b (a 
   RISKS: D-0538 waits for Hari: no run on the study's worlds until then. Known limits of the runner stand in the package: a lost file of the days of a broken episode of an arm that calls no model shows only to the auditor; a model's run of which every sign is removed before its end is recorded counts as no a
 Reviews not yet passed:
-  task:T3.5b integrity-auditor: revise (docs/reviews/task-T3.5b__integrity-auditor__r1.md)
-  task:T3.5b prof-rl: revise (docs/reviews/task-T3.5b__prof-rl__r1.md)
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
 Waiting on Hari:
