@@ -30,7 +30,7 @@ W1, W2 = C.WORLDS
 ROOT = Path(P.__file__).resolve().parents[1]
 YES = "D-0001"  # any decision of the constructed ledger
 SOURCES, LISTS = ("data", "weak", "edge"), ("test pairs", "development worlds")
-DATA, WEAK, EDGE = ("items whose price elasticity counts as calibrated (2)", "items with an imprecise estimate, used by assumption (2)",
+DATA, WEAK, EDGE = ("items whose price elasticity comes from the data (2)", "items with an imprecise estimate, used by assumption (2)",
                     "items set at the edge of the assumed margin band, by assumption (2)")
 OPENING = "Split by where the items' price elasticity comes from, this result holds for "
 LAST = (" A result holds for a group if the group's 95% interval lies on the same side of zero (secondary, unadjusted). Where it does not, the group may be "
@@ -869,7 +869,7 @@ def test_with_every_item_from_one_source_its_rows_are_the_stores(tmp_path, monke
             if name == "by_source":
                 assert store["estimate"] == about(main[store["comparison"]][store["figure"].removeprefix("H4b ")]) and store["pairs"] == 8
     assert row(res.closed["by_source"], comparison="C2.1", group="data")["estimate_own_errors"].keys() == {"ppo"}
-    assert said(res, "S10 C2.1") == ["Every item is in the group items whose price elasticity counts as calibrated (6), so there is nothing to split."]
+    assert said(res, "S10 C2.1") == ["Every item is in the group items whose price elasticity comes from the data (6), so there is nothing to split."]
     empty = [r for r in res.tables["by_source"] if r["group"] in ("weak", "edge")]
     assert len(empty) == 2 * 8 and {tuple(r[k] for k in ("items", "pairs", "pairs_left_out", "small_gaps", "share_of_gap", "estimate", "note")) for r in empty} == {
         (0, 0, 0, 0, "0.000", "", "")}
@@ -2417,7 +2417,7 @@ def test_every_fixed_sentence_is_in_the_protocol():
 
 def test_every_word_that_prof_stats_ruled_is_in_its_notes():
     """The words of S10's split, of the exact pricing share, of what stands where a figure is held back and of S14's second estimate: events 3453, 3534 and 3644,
-    and D-0379, which has the last two as the integrity-auditor's note changed them."""
+    and D-0379, which has the last two as the integrity-auditor's note changed them. The name of the group `data` is no longer theirs (D-0549): the page has it."""
     ledger = [json.loads(line) for line in (ROOT / "harness" / "ledger" / "events.jsonl").read_text().splitlines()]
     notes = [e["data"]["text"] for e in ledger if e["seq"] in (3453, 3534, 3644) and e["actor"] == "prof-stats"]
     decisions = [f.read_text() for f in (ROOT / "docs" / "decisions").glob("D-0379-*.md")]
@@ -2425,15 +2425,20 @@ def test_every_word_that_prof_stats_ruled_is_in_its_notes():
     review = (ROOT / "docs" / "reviews" / "task-T3.7e__prof-stats__r1.md").read_text()  # event 4047: "our planner"
     text = " ".join(" ".join([*notes, *decisions, review]).split())
     for name, template in P.RULED.items():
-        for part in parts_of(template):
+        for part in parts_of(template) if name != "data" else ():
             assert part in text, (name, part)
 
 
 def test_every_word_of_mine_is_on_the_page_that_prof_stats_reads():
     page = " ".join((ROOT / "docs" / "review_responses" / "T3.7e-expected.md").read_text().replace("`", "").split())
-    for name, template in P.MINE.items():
+    for name, template in (P.MINE | {"data": P.RULED["data"]}).items():
         for part in parts_of(template):
             assert part in page, (name, part)
+
+
+def test_no_sentence_calls_an_elasticity_calibrated():
+    """13.5: the paper "never uses the word for elasticities without "`<n_data>` of the 50 SKUs" beside it (D-0479)". No sentence here has that number (D-0549)."""
+    assert not [name for of in (P.SAYS, P.RULED, P.MINE) for name, text in of.items() if "calibrated" in text]
 
 
 def test_the_pages_list_names_places_that_the_code_has():

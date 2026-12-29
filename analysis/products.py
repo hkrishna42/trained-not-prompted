@@ -75,7 +75,7 @@ SAYS = {
 # prof-stats' words where the text has none (events 3453, 3534, 3644 and 4047, the third as D-0379 has them now).
 RULED = {
     "opening": "Split by where the items' price elasticity comes from, this result holds for ",
-    "data": "items whose price elasticity counts as calibrated",
+    "data": "items whose price elasticity comes from the data",  # not theirs: 13.5 has no "calibrated" here without a number (D-0549)
     "weak": "items with an imprecise estimate, used by assumption",
     "edge": "items set at the edge of the assumed margin band, by assumption",
     "all": "each of the {number} groups: {these}.", "some": "{these}, and not for {those}.", "one": "{these} only, and not for {those}.",
