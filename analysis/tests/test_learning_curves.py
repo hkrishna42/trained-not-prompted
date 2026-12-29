@@ -252,12 +252,12 @@ def test_another_decision_cannot_bring_other_anchors(lab):
 def test_two_decisions_with_the_line_stop_it(lab):
     older = lab.decision(lab.line({"naive": lab.anchor("naive"), "oracle": lab.anchor("oracle", times=5)}))
     campaign(lab, TEN_RISE)
-    refused(lab, [older, lab.decided, "2 decisions", "D-0606"])
+    refused(lab, [older, lab.decided, "2 decisions", "D-0608"])
 
 
 @pytest.mark.parametrize("fault", ["another_oracle", "a_typing_error", "the_bound"])
 def test_a_line_can_be_corrected_before_the_first_training(lab, capsys, fault):
-    """D-0606. The program says which decision replaced which, and what changed."""
+    """D-0608. The program says which decision replaced which, and what changed."""
     own, other = {}, lab.anchor("hindsight" if fault == "the_bound" else "oracle", times=5)
 
     def wrong(ids):
@@ -279,29 +279,50 @@ def test_a_line_can_be_corrected_before_the_first_training(lab, capsys, fault):
 TRAININGS = pytest.mark.parametrize("kind, exit", [("dev", 0), ("smoke", 0), ("tune", 0), ("official", 1), ("dev", None)], ids=["dev", "smoke", "tune", "official_and_failed", "broken_off"])
 
 
+def late(lab, start, corrected):
+    """The one training is before a correction, or before the only line."""
+    def correct(lab):
+        start()
+        lab.newer = lab.decision(lab.line({"naive": lab.anchor("naive"), "oracle": lab.anchor("oracle", times=5)}), lab.decided)
+    if not corrected:
+        start()
+    campaign(lab, TEN_RISE, before=correct if corrected else None)
+    refused(lab, [f": {lab.decided} superseded by {lab.newer}. " if corrected else f": {lab.decided}. ", "after the first", "D-0608"])
+
+
 @TRAININGS
 def test_any_training_of_a_final_seed_closes_the_time_for_a_correction(lab, kind, exit):
     """prof-rl's probe J and prof-stats' A1: the curve of such a run is that of the official one."""
-    def correct(lab):
-        lab.train(100, TEN_RISE, kind=kind, exit=exit, campaign=None)
-        lab.newer = lab.decision(lab.line({"naive": lab.anchor("naive"), "oracle": lab.anchor("oracle", times=5)}), lab.decided)
-    campaign(lab, TEN_RISE, before=correct)
-    refused(lab, [f"{lab.decided} superseded by {lab.newer}", "after the first", "D-0606"])
+    late(lab, lambda: lab.train(100, TEN_RISE, kind=kind, exit=exit, campaign=None), True)
 
 
 @TRAININGS
 def test_the_first_line_comes_before_any_training_of_a_final_seed(lab, kind, exit):
     """prof-rl's probe J0."""
-    lab.train(100, TEN_RISE, kind=kind, exit=exit, campaign=None)
-    campaign(lab, TEN_RISE)
-    refused(lab, [lab.decided, "after the first", "D-0606"])
+    late(lab, lambda: lab.train(100, TEN_RISE, kind=kind, exit=exit, campaign=None), False)
+
+
+LOOP = ["bash", "-c", "for s in 100 101; do HARNESS_SEED=$s python -m experiments.ppo.run; done"]
+
+
+@pytest.mark.parametrize("corrected", [True, False], ids=["a_correction", "the_first_line"])
+@pytest.mark.parametrize("arm, kind, seed, cmd", [
+    ("smoke", "smoke", 100, TRAIN), ("ppo-ref", "dev", 100, TRAIN), ("smoke", "smoke", 100, ["python", "experiments/ppo/run.py"]), ("ppo", "dev", 0, ["env", "HARNESS_SEED=100", *TRAIN]),
+    ("smoke", "smoke", None, LOOP), ("ppo", "dev", 100, ["python", "another_script.py"])],
+    ids=["as_smoke", "as_ppo_ref", "by_its_file", "seed_in_the_command", "seeds_in_a_loop", "as_ppo_by_another_script"])
+def test_a_training_closes_the_time_whatever_it_is_filed_as(lab, arm, kind, seed, cmd, corrected):
+    """Round 3: prof-rl's probes R and V, and prof-stats' first finding."""
+    late(lab, lambda: lab.run(arm, cmd, kind=kind, seed=seed, files=None), corrected)
 
 
 def test_other_runs_close_nothing(lab, capsys):
     """The new line is the old one word for word, and the output says that no field changed."""
     def others(lab):
         lab.train(0, kind="dev", campaign=None)
-        lab.run("ppo-ref", TRAIN, kind="dev", seed=100, files=None)
+        lab.run("ppo-ref", TRAIN, kind="dev", seed=200, files=None)
+        lab.run("ppo", ["env", "HARNESS_SEED=1", *TRAIN], kind="dev", seed=0, files=None)
+        lab.run("ppo", ["env", "FILE=final-100.json", *TRAIN], kind="dev", seed=0, files=None)
+        lab.run("smoke", ["python", "another_script.py"], kind="smoke", seed=100, files=None)
         lab.run("ppo", [*PLAY, "100"], kind="dev", seed=100, files=None)
         lab.decided = lab.decision(lab.line(own), lab.decided)
     own = {"naive": lab.anchor("naive"), "oracle": lab.anchor("oracle")}
@@ -314,7 +335,7 @@ def test_other_runs_close_nothing(lab, capsys):
 
 def test_a_line_cannot_be_corrected_after_all_trainings(lab):
     ids = campaign(lab)
-    refused(lab, [lab.decided, lab.decision(lab.line(ids), lab.decided), "after the first", "D-0606"])
+    refused(lab, [f": {lab.decided} superseded by {lab.decision(lab.line(ids), lab.decided)}. ", "after the first", "D-0608"])
 
 
 def test_of_two_lines_none_can_be_taken_back_after_the_first_training(lab):
@@ -331,7 +352,7 @@ def test_a_line_that_was_only_taken_back_leaves_none(lab):
 def test_a_superseded_decision_stops_it(lab):
     """prof-rl's probe I."""
     campaign(lab)
-    refused(lab, [lab.decided, "superseded by " + lab.decision("Another text.", lab.decided), "D-0606"])
+    refused(lab, [lab.decided, "superseded by " + lab.decision("Another text.", lab.decided), "D-0608"])
 
 
 def test_a_decision_after_the_analysis_began_is_not_read(lab):
@@ -370,7 +391,7 @@ def test_the_configuration_names_stale_runs_and_nothing_else(lab, change):
 @pytest.mark.parametrize("who", [103, "naive", "oracle", "dev 104"])
 def test_a_stale_run_stops_it(lab, who):
     lab.config["stale"] = {campaign(lab)[who]: "D-0077"}
-    refused(lab, [lab.made[who], "stale by D-0077", "D-0606"])
+    refused(lab, [lab.made[who], "stale by D-0077", "D-0608"])
 
 
 def test_a_stale_run_that_is_not_read_does_not(lab):
@@ -503,14 +524,25 @@ def test_the_starts_of_each_seed(lab):
         lab.train(102, [200] * 15 + [280] * 5, kind="dev", campaign=None)
         lab.run("ppo-ref", TRAIN, campaign="train-v1", seed=104, files=None, exit=1)
         lab.run("ppo", [*PLAY, "103"], campaign="dev-v1", seed=103, files=None, exit=1)
+        lab.run("smoke", ["bash", "-c", LOOP[2].replace("100 101", "105 106")], kind="smoke", files=None)
     campaign(lab, before=earlier)
     got = lab.do(after=lambda lab: lab.train(105, exit=None, files=None))
-    assert {int(r["training_seed"]): int(r["starts"]) for r in got.seeds} == dict.fromkeys(SEEDS, 1) | {101: 3, 102: 2}
+    assert {int(r["training_seed"]): int(r["starts"]) for r in got.seeds} == dict.fromkeys(SEEDS, 1) | {101: 3, 102: 2, 104: 2, 105: 2, 106: 2}
     assert {int(r["training_seed"]): r["reading"] for r in got.seeds} == READINGS
     assert got.result["last_event"] == [lab.last["seq"], lab.last["hash"]]
     log = R.Log(lab.events[:lab.last["seq"]], {}, {"stale": {}}, {}, {}, {}, {}, ())
     theirs = R.report(R.Checked(records={}, missing={}, log=log))["training_runs_started"]  # the count that confirm.py's checks print
-    assert {r["seed"]: r["n"] for r in theirs if r["arm"] == "ppo"} == {int(r["training_seed"]): int(r["starts"]) for r in got.seeds}
+    assert {r["seed"]: r["n"] for r in theirs if r["arm"] == "ppo"} == dict.fromkeys(SEEDS, 1) | {101: 3, 102: 2}  # by the arm that a run is filed as
+
+
+@pytest.mark.parametrize("beside", [False, True], ids=["alone", "beside_the_right_one"])
+def test_a_completed_official_training_filed_as_another_arm_stops_it(lab, beside):
+    def second(lab):
+        lab.other = lab.run("ppo-ref", TRAIN, seed=104, campaign="train-v1", files=None)
+    campaign(lab, before=second if beside else None)
+    if not beside:
+        next(e for e in lab.events if e["data"].get("run_id") == lab.made[104])["data"]["arm"] = "ppo-ref"
+    refused(lab, ["seed 104", f"{lab.other if beside else lab.made[104]} of train-v1, filed as ppo-ref"])
 
 
 # ------------------------------------------------------------------ 6: where it stops
@@ -543,7 +575,7 @@ def moved(some):
     ("episodes", {"trains": {103: {"change": lambda result, rows: rows.pop()}}}),
     ("holds moved", {"trains": {103: {"change": lambda result, rows: rows[5].update(held_input_days=1)}}}),
     ("1 to 20", {"trains": {103: {"change": lambda result, rows: result["checkpoints"].reverse()}}}),
-    (["seed 103", "D1", "1002", "D-0606"], {"repeats": {103: {("D1", 1002): 1000.0000000001}}}), (["seed 109", "D2", "1004"], {"repeats": {109: {("D2", 1004): None}}})],
+    (["seed 103", "D1", "1002", "D-0608"], {"repeats": {103: {("D1", 1002): 1000.0000000001}}}), (["seed 109", "D2", "1004"], {"repeats": {109: {("D2", 1004): None}}})],
     ids=["failed", "no_end", "of_kind_dev_alone", "another_campaign", "two_of_train_v1", "one_in_a_second_campaign", "other_code", "another_configuration", "another_configuration_file",
          "a_configuration_not_on_record", "another_seed_on_record", "a_world_in_two_versions_at_one_point", "a_world_in_two_versions_by_evaluation_seed", "a_world_in_two_versions_by_run",
          "naive_elsewhere", "oracle_elsewhere", "a_dev_world_less", "other_evaluation_seeds", "an_episode_less", "a_held_input_moved", "checkpoints_in_another_order", "dev_v1_differs", "dev_v1_lacks_a_pair"])

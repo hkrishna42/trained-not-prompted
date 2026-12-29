@@ -7,9 +7,9 @@ The inputs are the ten completed official trainings of train-v1, one run each of
 training seeds 100 to 109. The program finds them in the ledger by itself, and stops if the inputs are others.
 
 Which anchors, which configuration of ppo, which index of worlds, and whether 5.4's fallback holds stand in the first line of the choice of the decision on train-v1
-(LINES below). It has to be filed before the first training of ppo with one of these seeds, of any kind and however it ended. Until then a decision that supersedes
+(LINES below). It has to be filed before the first training of one of these seeds, of any kind, under any arm's name and however it ended. Until then a decision that supersedes
 its own can correct it, and nothing written later is read for it. The configuration of this run is {"stale": {run: the decision that made it stale}}, usually
-empty, and can only stop the program. D-0606 has the whole rule, and what a repair may change here once a curve exists. The windows, the limit and the sentences
+empty, and can only stop the program. D-0608 has the whole rule, and what a repair may change here once a curve exists. The windows, the limit and the sentences
 may not.
 
 Scores, windows and limits are those of experiments/ppo: finished(), curve_records(), scale(), shares() and flatness(). Every stop comes before the first
@@ -50,7 +50,7 @@ CONVERGED = (f"On {ON}, PPO converged: the learning curves of all ten final trai
 COUNTED = f"On {ON}, the learning curves of PPO's ten final training seeds were rising for {{rising}}, flat for {{flat}} and falling for {{falling}}.{MEANS}"
 UNDER_THE_BOUND = {"a stronger reference planner": "a looser hindsight bound", "reference planner": "hindsight bound"}  # 4.5: the words under 5.4's fallback
 
-RULE = "D-0606"  # the line that carries every choice, and what may change once a run of train-v1 exists
+RULE = "D-0608"  # the line that carries every choice, and what may change once a run of train-v1 exists
 SHA, RUN = "[0-9a-f]{64}", r"R-\d{8}-\d{6}-[0-9a-f]{6}"
 LINES = {  # the first line of a decision's choice, by the words that it begins with
     "CURVES 4.3": rf"campaign={CAMPAIGN} \| config=(?P<config>{SHA}) \| index=(?P<index>{SHA}) \| naive=(?P<naive>{RUN}) \| (?P<top>oracle|hindsight)=(?P<run>{RUN})",
@@ -76,8 +76,19 @@ def carried(events, mark):
     return out
 
 
+def final_seeds(run):
+    """The seeds from 100 to 109 that this run trained: by the trainer in its command, whatever arm it is filed as, or filed as ppo and no evaluation. The seed is the
+    record's. A command that names HARNESS_SEED may set another, so there every number from 100 to 109 counts too."""
+    cmd, seeds = " ".join(run.start["cmd"]), {run.start["seed"]}
+    if not (re.search(r"experiments(\.ppo\.run|/ppo/run\.py)\b", cmd) or run.arm == "ppo" and "experiments.evaluate" not in run.start["cmd"]):
+        return set()
+    if "HARNESS_SEED" in cmd:
+        seeds |= {int(n) for n in re.findall(r"(?<!\d)10\d(?!\d)", cmd)}
+    return seeds & set(SEEDS)
+
+
 def final_trainings(runs):
-    return [r for r in runs.values() if r.arm == "ppo" and "experiments.evaluate" not in r.start["cmd"] and r.start["seed"] in SEEDS]
+    return [r for r in runs.values() if final_seeds(r)]
 
 
 def in_force(events, runs):
@@ -85,8 +96,9 @@ def in_force(events, runs):
     training of a final seed started, of whatever kind: its curve is that of the official one. From then on nothing about these lines may change."""
     before = [e for e in events if all(r.follows(e) for r in final_trainings(runs))]
     now, found = carried(events, "CURVES 4.3"), carried(before, "CURVES 4.3")
-    late = [e["data"]["id"] + (f" superseded by {gone}" if gone else "") for e, line, gone in now if (e, line, gone) not in found]
-    T.need(not late, f"a line CURVES 4.3 was filed or superseded after the first training of a final seed, and it has to be before: {', '.join(late)}. {RULE} says what may change")
+    late = {e["data"]["id"]: gone for e, line, gone in now if (e, line, gone) not in found}
+    names = [f"{name} superseded by {gone}" if gone else name for name, gone in late.items() if gone or name not in late.values()]
+    T.need(not late, f"a line CURVES 4.3 was filed or superseded after the first training of a final seed, and it has to be before: {', '.join(names)}. {RULE} says what may change")
     held = [(e["data"]["id"], line) for e, line, gone in found if not gone]
     T.need(len(held) == 1, f"{len(held)} decisions with the line CURVES 4.3 are in force ({', '.join(name for name, _ in held)}), and the curves are read with exactly one. {RULE} says what "
            "may change")
@@ -112,17 +124,17 @@ def changed(events, found, older, newer):
 
 
 def chosen(events, runs):
-    """The rest of what is read, by the ledger alone: {training seed: its run}, the runs of dev-v1, and the starts of each seed (7.1), which are counted as
-    records.report() counts them."""
+    """The rest of what is read, by the ledger alone: {training seed: its run}, the runs of dev-v1, and the starts of each seed (7.1). records.report() counts
+    those by the arm that a run is filed as, so it can give fewer."""
     trainings, trained = final_trainings(runs), {}
     for seed in SEEDS:
-        done = [r for r in trainings if r.start["kind"] == "official" and r.ok and r.start["seed"] == seed]
-        T.need(len(done) == 1 and done[0].campaign == CAMPAIGN, f"training seed {seed} has {len(done)} completed official runs"
-               f"{''.join(f', {r.id} of {r.campaign}' for r in done)}, and 4.3 reads exactly one, of {CAMPAIGN}. For a training made again {RULE} says what may change")
+        done = [r for r in trainings if r.start["kind"] == "official" and r.ok and seed in final_seeds(r)]
+        T.need(len(done) == 1 and done[0].campaign == CAMPAIGN and done[0].arm == "ppo", f"training seed {seed} has {len(done)} completed official runs"
+               f"{''.join(f', {r.id} of {r.campaign}, filed as {r.arm}' for r in done)}, and 4.3 reads exactly one, of {CAMPAIGN}. For a training made again {RULE} says what may change")
         trained[seed] = done[0].id
     dev = [r.id for r in runs.values() if r.start["kind"] == "official" and r.campaign == "dev-v1" and r.arm == "ppo" and r.ok
            and R.split(r.start["cmd"])[1].get(R.TRAIN_SEED, [""])[0] in map(str, SEEDS)]
-    return trained, dev, Counter(r.start["seed"] for r in trainings)
+    return trained, dev, Counter(s for r in trainings for s in final_seeds(r))
 
 
 def these_inputs(inputs, wanted):
