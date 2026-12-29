@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T18:05:55Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 78/142 done. Ledger: 5368 events.
+== LAB BRIEF 2026-12-29T18:09:18Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 78/142 done. Ledger: 5371 events.
 In flight:
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
   T3.7f [in_progress] stats-analyst: The counting code follows the supplement of T2.9b: an own error stays the cause, and a later closing note cannot turn a no into a yes
@@ -24,13 +24,12 @@ Last handover (2026-12-29T18:05:48Z by lead):
   NEXT: Take the reports as they come: T3.14a's two runs, then its round 2; T2.9d's two reviews, then a note that fixes T2.9's seeds and number of attack runs, then brief_T2.9.md from section 1. Look for Hari's note on the amendment (task T2.9).
   RISKS: The amendment is not in force until Hari has signed. Section 1 of brief_T2.9.md has points to be shown one by one, U1 and U4 among them. T4.2e, which changes evaluate.py, must not be merged between steps 2 and 3 of T2.9. Never git add -A.
 Reviews not yet passed:
+  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
+  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r3.md)
   task:T3.6a prof-rl: revise (docs/reviews/task-T3.6a__prof-rl__r1.md)
   task:T3.6a test-engineer: revise (docs/reviews/task-T3.6a__test-engineer__r1.md)
   task:T3.14a prof-stats: revise (docs/reviews/task-T3.14a__prof-stats__r1.md)
   task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r1.md)
-  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r3.md)
-  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
-  task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
