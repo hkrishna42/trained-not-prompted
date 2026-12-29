@@ -379,7 +379,7 @@ FAULTS = {  # what is wrong: (the words of confirm.py, what replaces them)
     "the lowest NS over the pairs that are defined at every level": (
         "~np.isnan(p) & (gap > 0)[..., None]", "~np.isnan(p) & (gap > 0).all(1)[:, None, None]"),
     "the lowest NS over all levels": (".min((0, 2))", ".min() * np.ones(p.shape[1])"),
-    "the lowest NS left at 0": ('condition | (how.fill == "lowest")', "condition"),
+    "the lowest NS left at 0": ('np.where(how.fill == "lowest", low[arm][:, None], 0.0)', "0.0"),
     "world anchors over all pairs of the world": (
         "naive[ok & (worlds == w)].mean(0), top[ok & (worlds == w)].mean(0)", "np.nanmean(naive[worlds == w], 0), np.nanmean(top[worlds == w], 0)"),
     "both arms' own errors filled in at once": ("s = scored(data, how, (arm,))", "s = scored(data, how, tuple(data.profit))"),

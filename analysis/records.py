@@ -522,6 +522,7 @@ class Checked:
     missing: dict = field(default_factory=dict)    # key: (cause or None, decision or None), in the blocks read
     closed: dict = field(default_factory=dict)     # block read: None, or why it is not closed
     attempts: dict = field(default_factory=dict)   # key: its attempts, in order
+    on_file: dict = field(default_factory=dict)    # key of a missing episode: its records that are still on file with their hash (7.1, 10.4)
     notes: list = field(default_factory=list)
     stale: list = field(default_factory=list)
     deviations: list = field(default_factory=list)  # declared family, W19
