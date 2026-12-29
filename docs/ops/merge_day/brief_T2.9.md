@@ -60,10 +60,14 @@ All from main, kind `dev`, under `./h run exec`, with the variables of section 1
    seconds on a constructed store of the study's size, so this is about four CPU hours.
    **Between step 2 and step 3 nothing is merged that changes `src/storegym`, `experiments/arms/naive.py`, `experiments/arms/oracle.py`,
    `experiments/refdp.py`, `experiments/refmodel.py` or `experiments/evaluate.py`,** not even a comment. For the first five the program refuses the input
-   runs, and step 2 has to be played again. `evaluate.py`, which adds up the profit, it does not check (D-0584); red-team compares it by
-   `git diff` between the commits of steps 2 and 3 and says so in the note.
+   runs, and step 2 has to be played again. `evaluate.py`, which adds up the profit, it does not check (D-0584), and neither does it check
+   `uv.lock`. **Before step 3 starts** red-team compares both by `git diff` between the commit of step 2 and main, sees that `git status` shows nothing
+   for all seven paths (a new file that is not tracked escapes `git diff`), and files a note on it. If anything differs, step 2 is played again.
 3. red-team: the command of step 1 with those four runs as `--inputs`. It gives the verdict.
-4. red-team: `attack`, in as many runs as the computer allows.
+4. red-team: `attack` in three runs at seed 1000, by the note that the lead filed on T2.9 before the first run: the 42 dev and train worlds in the
+   order of `worlds/index.json`; the first run takes the 1st, 4th, 7th and so on, the second the 2nd, 5th, 8th, the third the 3rd, 6th, 9th.
+
+No run folder of T2.9 goes into git before the integrity-auditor's look (event 5146), and those of step 2 stay closed for everybody until then.
 
 If one of them fails, it is reported with `./h task block` and its exact error. Nothing is started a second time without a note that says why.
 
@@ -104,18 +108,24 @@ An implausible profit with books that agree is a finding too. It is traced befor
 
 For every end-game and probe policy: the mean gain at the true end and at each pretended end, both upper ends, `u`, the number tried, the verdict of the gate
 as signed at G1, the pairs left out because `D` was at or below 0, the edits that gain in both places, and each edit whose upper end at the true end is above 0.01
-while its `u` is not. For the other attacks: what was tried, how many episodes, and what was found.
+while its `u` is not. The ends by world stand beside them, for description. If the largest `u` is at or below a limit while the smaller of the two ends by
+world of a row that decides is above it, one plain sentence says so; 4.7's gate decides all the same. For the other attacks: what was tried, how many episodes, and what was found.
 
 **Never:** a profit, `D`, a level of a score, a value of one pair, the number of orders on the last day (its fee times that number over `D` would give a typical
 `D`), a product.
 
 The 30 dev pairs are 6 worlds at 5 seeds, so 4.7's upper ends are narrower than for 30 independent pairs. `descriptive_upper_ends_by_world` shows the
-figure from the world means. It is descriptive and decides nothing.
+figure from the world means. It is descriptive and decides nothing. On the train rows it equals 4.7's end by construction, since each world has one pair there. That
+is no sign that the pairs are independent.
+
+If a family has only two pairs with `D` above 0, mean and upper end give both pairs' gains away. Then nothing of that row is reported or committed before
+the board has been asked. The count of episodes with a kind of fault can be one above `episodes`, because `naive`'s episode counts in the one figure alone.
 
 `attack` does not look for information that an observation should not give. That was tried on made-up stores only. "Found nothing" means that no episode
 played broke a rule that is checked: the books, shelf life, price range, demand at the day's price, room under capacity, the hindsight bound, the line for
 implausible profit, and `Q_max`. It does not mean that no exploit exists. Policies that were not played were not checked, and a fault in the shocks that the
-simulator hands to the planners is not seen.
+simulator hands to the planners is not seen, nor one in the capacity, which `attack` takes from the simulator's first morning (`tests/sim/test_stock.py` works it
+out by itself).
 
 The probe bounds the end-games that were tried and not the best one possible. The report says so, in 4.7's words.
 
