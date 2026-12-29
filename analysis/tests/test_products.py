@@ -564,7 +564,7 @@ def a_curve_that_lost(name):
         if (arm, world) != ("heuristic", name):
             return False
         lab.retry(lab.run(arm, name, fails_in=2, **more))
-        lab.retry(lab.run(arm, name, fails_in=2, **more), plays=f"all-but:{name}/2/-")
+        lab.retry(lab.run(arm, name, fails_in=2, **more), plays=f"all-but:{name}/2/-", decision=lab.leave_out(f"heuristic/{name}/2/-"))
         lab.run(arm, name, seeds=(0, 1, 3), **more)
         return True
     return {"later": later, "excused": {4: f"heuristic/{name}/2/-:machine-lost"}}
@@ -1842,7 +1842,7 @@ def test_a_pair_that_a_curve_lost_is_out_of_the_gap_at_every_level(shop):
             return False
         more = {"campaign": "shift-v1", "declared": "shift", "family": "shift"}
         lab.retry(lab.run(arm, name, fails_in=2, **more))
-        lab.retry(lab.run(arm, name, fails_in=2, **more), plays=f"all-but:{name}/2/-")
+        lab.retry(lab.run(arm, name, fails_in=2, **more), plays=f"all-but:{name}/2/-", decision=lab.leave_out(f"heuristic/{name}/2/-"))
         lab.run(arm, name, seeds=(0, 1, 3), **more)
         return lost.setdefault("yes", True)
     shop.play(study={"d_L": (2, 4)}, later=later, excused={4: f"heuristic/{W1}.d_L.up2/2/-:machine-lost"})
@@ -2159,7 +2159,7 @@ def test_beside_the_trigger_stands_the_version_of_the_heuristic_that_was_kept(sh
 
 def test_a_pilot_in_which_an_arm_lacks_a_pair_is_refused(shop):
     lab = shop.play(pilot=True)
-    lab.config["stale"] = {next(e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and (e["data"]["campaign"], e["data"]["arm"]) == ("pilot-v1", "naive")): YES}
+    lab.config["stale"] = {next(e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and (e["data"]["campaign"], e["data"]["arm"]) == ("pilot-v1", "naive")): lab.reviewed(YES)}
     with pytest.raises(R.Refused, match="pilot-v1 has 4 development pairs of naive"):
         added(shop)
 
@@ -2841,7 +2841,7 @@ def test_no_module_of_the_analysis_is_missing_from_the_program(monkeypatch):
     """A run's files would not show that a part of 7.7 is missing. Section 12."""
     there = {f"analysis.{f.stem}" for f in (ROOT / "analysis").glob("*.py") if re.search(r"^def add\(", f.read_text(), re.MULTILINE)}
     given = [f"{add.__module__}.{add.__name__}" for add in the_program(monkeypatch)]
-    assert given == ["analysis.describe.add", "analysis.products.add"] and {name.removesuffix(".add") for name in given} == there
+    assert given == ["analysis.describe.add", "analysis.products.add", "analysis.elasticity.add"] and {name.removesuffix(".add") for name in given} == there
 
 
 def the_run(shop, monkeypatch, out, families):
@@ -2882,7 +2882,7 @@ def repaired(shop, monkeypatch, out, moved):
     shop.add |= moved
     lab = shop.play()
     d = lab.decision("A fault in pto's order rule; its run is stale (10.6).")
-    lab.config["stale"] = {runs_of(lab, "pto")[0]: d}
+    lab.config["stale"] = {runs_of(lab, "pto")[0]: lab.reviewed(d)}
     shop.add |= dict.fromkeys(moved, 0)
     lab.run("pto", W1, freezes={"arm:pto": "tree-pto", "test-worlds": C.TREE, "sim": "tree-new"})
     lab.close(1, after=d)

@@ -31,7 +31,8 @@ What this code cannot see, and a person checks before a run of it is cited:
 One run makes the whole of what 7.7 asks for: main hands the checked records of closed blocks to the modules at the end of this file, and each adds its
 part. analysis/describe.py (T3.7d) has 7.3's summaries, 7.4's second list, S1 to S3, S6 to S9, 4.3's sentences beside C2.1, 5.4's small gaps and 13.5's
 sentences on the pilot. analysis/products.py (T3.7e) has what reads single products: S10 to S14 with 5.6's figures, both of 5.4's lists of what D is made of,
-and the bound of one SKU (D-0345, point 4). What a person checks for these parts beside the points above stands in its own docstring.
+and the bound of one SKU (D-0345, point 4). What a person checks for these parts beside the points above stands in its own docstring. analysis/elasticity.py
+(T3.7f) has 13.5's rule on assumed elasticities: the abstract's sentence, 8.6's reading note, and the figures and sentences beside H2.
 
 Not here, and whose it is:
   - T3.7a, before the freeze: S15; the check that the two unit-cost directions are identical, with its stop, and the sentence that they are
@@ -52,6 +53,7 @@ import sys
 from collections import Counter
 from dataclasses import dataclass, field, replace
 from functools import cached_property, lru_cache
+from itertools import product
 from pathlib import Path
 from typing import NamedTuple
 
@@ -163,7 +165,15 @@ def join(parts):
 
 
 # --------------------------------------------------------------------------------- 5.4, S5 and 7.1: the scores
-OWN = "programming-error"  # the cause in 10.3's closing note that 7.1's condition for an arm's own errors reads
+OWN, REMOVED = R.OWN, R.REMOVED  # the two causes in 10.3's closing note that 7.1 has a condition for
+LOW, HIGH = "lowest", "highest"
+
+
+class Way(NamedTuple):
+    """What goes back into a further test of 7.1 and 10.4."""
+    own: tuple = ()      # the arms whose own errors are scored at their lowest NS
+    files: tuple = ()    # (arm, level, LOW or HIGH): the episodes whose file somebody removed, and at which NS of their arm
+    known: bool = False  # the episodes missing for another cause whose result is still on file, at that result
 
 
 @dataclass
@@ -181,8 +191,11 @@ class Data:
     names: dict = field(default_factory=dict)  # arm: how a sentence names it
     no_bound: str = ""      # why no figure may read the hindsight bound, as no_bound() has it
     top: str = "oracle"     # the arm that ends the gap: hindsight, with its bound, under 5.4's fallback
+    decided: dict = field(default_factory=dict)  # arm: the shape of cause, the decision behind a removed file
+    known: dict = field(default_factory=dict)    # arm: [((pair, level, training seed), profit)], results still on file of missing episodes (7.1, 10.4)
 
     own = property(lambda s: {arm: cause == OWN for arm, cause in s.cause.items()})
+    removed = property(lambda s: {arm: cause == REMOVED for arm, cause in s.cause.items()})
 
 
 @dataclass(frozen=True)
@@ -263,10 +276,23 @@ def by_seed(ns, other):
 def lowest(data):
     """For each arm and level the lowest NS of any of its completed episodes on the planned pairs with a gap there, over all its
     training seeds (7.1). It is infinite if there is none; then no pair of the main analysis is left either."""
+    return extremes(data, Way())[0]
+
+
+def extremes(data, way):
+    """That and the highest NS, with the results that a way counts among them: a removed episode's own that is on file elsewhere where removed files are scored
+    (7.1), and those that the way puts back in (10.4)."""
+    low, high = {}, {}
     with np.errstate(invalid="ignore", divide="ignore"):
         gap = data.oracle - data.naive
-        return {arm: np.where(~np.isnan(p) & (gap > 0)[..., None], (p - data.naive[..., None]) / gap[..., None], np.inf).min((0, 2))
-                for arm, p in data.profit.items()}
+        for arm, p in data.profit.items():
+            ns, there = (p - data.naive[..., None]) / gap[..., None], ~np.isnan(p) & (gap > 0)[..., None]
+            low[arm], high[arm] = np.where(there, ns, np.inf).min((0, 2), initial=np.inf), np.where(there, ns, -np.inf).max((0, 2), initial=-np.inf)
+            for (i, j, k), profit in data.known.get(arm, ()):
+                if gap[i, j] > 0 and (way.files if data.removed[arm][i, j, k] else way.known):
+                    x = (profit - data.naive[i, j]) / gap[i, j]
+                    low[arm][j], high[arm][j] = min(low[arm][j], x), max(high[arm][j], x)
+    return low, high
 
 
 def filling(data, how, arm):
@@ -288,17 +314,25 @@ class Scored:
     ok: np.ndarray             # which of the pairs they are
 
 
-def scored(data, how=MAIN, own=()):
+def scored(data, how=MAIN, own=(), files=(), known=False):
     """The paired differences of one way of scoring. own: the arms whose own errors are scored at their lowest result (7.1's
-    condition), whatever the rerun does with them. An episode that is filled in has the profit that its NS stands for on its pair,
+    condition), whatever the rerun does with them; files and known: as in Way. An episode that is filled in has the profit that its NS stands for on its pair,
     and is then scored like every other (7.6)."""
     ok, gap, low, profits, there = defined(data, how), data.oracle - data.naive, lowest(data), {}, {}
+    least, most = extremes(data, Way(own, files, known)) if files or known else (low, None)
     with np.errstate(invalid="ignore", divide="ignore"):
         for arm, profit in data.profit.items():
             condition = data.own[arm] & (arm in own)
             put = condition | filling(data, how, arm)
-            ns = np.where(condition | (how.fill == "lowest"), low[arm][:, None], 0.0)
+            ns = np.where(condition, least[arm][:, None], np.where(how.fill == "lowest", low[arm][:, None], 0.0))
+            for _, j, which in (x for x in files if x[0] == arm):
+                gone = data.removed[arm][:, j]
+                put[:, j] |= gone
+                ns[:, j] = np.where(gone, (least if which == LOW else most)[arm][j], ns[:, j])
             profits[arm] = np.where(put, data.naive[..., None] + ns * gap[..., None], profit)
+            for at, value in data.known.get(arm, ()) if known else ():
+                if not data.removed[arm][at]:
+                    profits[arm][at], put[at] = value, True
             there[arm] = ~np.isnan(profit) | put
             ok = ok & (there[arm].all(2) if how.ten and profit.shape[2] > 1 else there[arm].any(2)).all(1)
         naive, top = data.naive.copy(), (data.hindsight if how.scale == "NS_h" else data.oracle).copy()
@@ -328,6 +362,28 @@ def again(data, how):
     return out
 
 
+def further(data, how, favours=None):
+    """7.1 and 10.4: what a test has to reject with too where the file of an episode was removed or a missing one's result is still on file, {Way: the
+    differences}. The ways with an arm's own errors alone are again()'s. A removed file is scored at the lowest NS of its arm if the test favours that arm, else
+    at the highest. favours: None for a slope, which counts as favouring each arm in turn and has to hold with either score at every level by itself. A pair
+    goes back in only if both arms have a score there. A way that gives the same differences as another is no further test."""
+    gone = [(arm, int(j)) for arm in data.profit for j in np.flatnonzero(data.removed[arm].any((0, 2)))]
+    known = any(not data.removed[arm][at] for arm, found in data.known.items() for at, _ in found)
+    if how.beside or not gone and not known:
+        return {}
+    files = [(), *(tuple((*x, which) for x, which in zip(gone, scores, strict=True)) for scores in product(
+        *([LOW if arm == favours else HIGH] if favours else [LOW, HIGH] for arm, _ in gone)))] if gone else [()]
+    owns = [(), *((arm,) for arm in data.profit if favours in (None, arm) and data.own[arm].any())]
+    out, seen = {}, [scored(data, how), *(s for arm, (s, _) in again(data, how).items() if favours in (None, arm))]
+    for back, scores, own in product((False, True)[:1 + known], files, owns):
+        if back or scores:
+            s = scored(data, how, own, scores, back)
+            if not any(np.array_equal(s.ok, x.ok) and np.array_equal(s.own, x.own) for x in seen):
+                seen.append(s)
+                out[Way(own, scores, back)] = s
+    return out
+
+
 @dataclass(frozen=True)
 class Test:
     """One one-sided test of 7.2, under 7.1's condition for an arm's own errors: it has to reject with them at the arm's lowest result too.
@@ -337,16 +393,92 @@ class Test:
     own: dict             # arm: the p-value of the second test, for each arm that it favours and that has own errors
     lost: dict            # arm: how many they are
     barred: bool = False  # a slope that the main analysis lost by the condition, in a rerun that fills in both arms' episodes (7.6)
+    more: dict = field(default_factory=dict)  # Way: the p-value of each further test that a removed file or a result on file asks for (7.1, 10.4)
+    others: tuple = ()    # whether the same test rejects under each closing note that counts (10.3)
 
     first = property(lambda s: s.p <= s.alpha)
     fails = property(lambda s: tuple(arm for arm, p in s.own.items() if p > s.alpha))
-    rejects = property(lambda s: s.first and not s.fails and not s.barred)
-    withdrawn = property(lambda s: s.first and bool(s.fails))
+    missed = property(lambda s: tuple(way for way, p in s.more.items() if p > s.alpha))
+    rejects = property(lambda s: s.first and not s.fails and not s.barred and not s.missed and all(s.others))
+    withdrawn = property(lambda s: s.first and bool(s.fails or s.missed))
 
 
 def tests_made(results):
-    """7.5's count, over comparisons and curves: every p-value of the main analysis that is set against an alpha."""
-    return sum(1 + len(t.own) for r in results if r.main.n for t in r.main.tests)
+    """7.5's count, over comparisons and curves: every p-value of the main analysis that is set against an alpha, under each closing note that counts."""
+    return sum(1 + len(t.own) + len(t.more) for r in results for x in states(r) if x.main.n for t in x.main.tests)
+
+
+# ----------------------------------------------------------------------------- 10.3: more than one closing note
+def states(x):
+    """A comparison or curve under each combination of closing notes that counts, that of the last notes at the end."""
+    return list(x.under.values()) or [x]
+
+
+def together(outcomes):
+    """10.3: the first of these outcomes, that of the last notes, with a yes only where every one of them has it. The figures stay its own. Condition 1's
+    estimates are those of all."""
+    o = outcomes[0]
+    if not o.n:
+        return o
+
+    def agreed(which):
+        tests = [which(x) if x.n else None for x in outcomes]
+        return tests[0] and replace(tests[0], others=tuple(t is not None and t.rejects for t in tests))
+    if isinstance(o, Outcome):
+        return replace(o, size=sum((x.size for x in outcomes), ()),
+                       **{side: agreed(lambda x, side=side: getattr(x, side)) for side in ("up", "down", "below", "above")})
+    return replace(o, nominal=together([x.nominal for x in outcomes]), above=agreed(lambda x: x.above), below=agreed(lambda x: x.below),
+                   **{name: tuple(agreed(lambda x, name=name, k=k: getattr(x, name)[k]) for k in range(len(getattr(o, name)))) for name in ("falls", "rises", "under")})
+
+
+def under_each(last, under, by=()):
+    """10.3: the comparison or curve of the last closing notes, held to every combination of notes that counts. under: {how a sentence names the combination: the
+    same comparison there}, the last notes at the end; by: the decisions on the corrections. The second seed and the reruns are joined in the same way."""
+    found = [last, *(x for x in under.values() if x is not last)]
+    main = together([x.main for x in found])
+    reruns = {h.name: together([x.reruns.get(h.name, x.main) for x in found]) for h in RERUNS if any(h.name in x.reruns for x in found)}
+
+    def gives(o):
+        return any(t.rejects and not m.rejects for t, m in zip(o.tests, main.tests, strict=False)) or getattr(o, "supported", False) and not main.supported
+    return replace(last, main=main, second=together([x.second or x.main for x in found]) if any(x.second for x in found) else None,
+                   reruns={name: o for name, o in reruns.items() if name in last.reruns or not gives(o)}, under=under, by=tuple(by),
+                   **({"nominal": under_each(last.nominal, {k: x.nominal for k, x in under.items()}, by)} if isinstance(last, Curve) else {}))
+
+
+EARLY, LATER, TOO_EARLY = "with the early runs", "with the later runs", "the runs that had started before the repair was reviewed"
+
+
+def noted(x, abstract=False):
+    """10.3's sentence, if the result is not the same under every closing note that counts. Two notes are what the protocol has words for; more go on in the same
+    form. 8.5's category and its tests at the outermost level stay in the results."""
+    found = {label: s.classes(s.main) for label, s in x.under.items()}
+    parts = [what for what in dict.fromkeys(w for r in found.values() for w in r) if not (abstract and what in ("category", "last"))
+             and (len({r.get(what) for r in found.values()}) > 1)]
+    if not parts:
+        return []
+    says = {label: join(r[what] for what in r if what in parts or what in ("lead", "none")) for label, r in found.items()}
+    if says.keys() == {EARLY, LATER}:
+        return [WORDS["early"].format(decisions=join(x.by), early=says[EARLY], later=says[LATER])]
+    first, *more = says
+    said = [f"{first[0].upper()}{first[1:]} the result is {says[first]}",
+            *(f"{label.replace('the closing notes', 'those').replace('the closing note', 'that')} it is {says[label]}" for label in more)]
+    return [WORDS["corrected"].format(decisions=join(x.by), outcomes=", ".join([*said[:-1], f"and {said[-1]}"]))]
+
+
+def dated(events):
+    """{number of a closing note: how a sentence names it}: by its day, and by the time too if another has the same day."""
+    days = Counter(e["ts"][:10] for e in events)
+    return {e["seq"]: e["ts"][:10] + (f" {e['ts'][11:16]} UTC" if days[e["ts"][:10]] > 1 else "") for e in events}
+
+
+def named_notes(notes):
+    """How a sentence names one closing note of each block. notes: [(block, its date, whether its entries alone count)]."""
+    out = []
+    for alone in (True, False):
+        at = [date + (f" (block {b})" if len(notes) > 1 else "") for b, date, only in notes if only is alone]
+        if at:
+            out.append(f"{'with the entries of' if alone else 'under'} the closing note{'s' if len(at) > 1 else ''} of {join(at)}")
+    return join(out)
 
 
 # ----------------------------------------------------------------------------- 7.5 and 7.6: one comparison
@@ -354,10 +486,11 @@ def tests_made(results):
 class Outcome:
     n: int
     estimate: float | None = None
-    size: tuple = ()              # the estimate as it is, and with the first arm's own errors scored (H4's condition 1)
+    size: tuple = ()              # the estimate as it is, with the first arm's own errors scored, and in each further test that it is ahead (H4's condition 1)
     ends: tuple | None = None
     own_estimates: dict = field(default_factory=dict)  # arm: the estimate with its own errors at its lowest result
     own_ends: dict = field(default_factory=dict)       # arm: the interval of that
+    tries: dict = field(default_factory=dict)          # Way: (pairs, estimate, interval or None) of the further tests
     up: Test | None = None        # a is ahead
     down: Test | None = None      # b is ahead
     below: Test | None = None     # 7.6: the difference is below delta, which favours b
@@ -381,17 +514,20 @@ def outcome(data, alpha, how=MAIN, seed=SEED):
     main = scored(data, how).own[:, 0]
     if not len(main):
         return Outcome(0, gone=taken_away(data, how))
-    more = again(data, how)
-    values = {None: main, **{arm: s.own[:, 0] for arm, (s, _) in more.items()}}
+    more, ways = again(data, how), {arm: further(data, how, arm) for arm in (data.a, data.b)}
+    values = {None: main, **{arm: s.own[:, 0] for arm, (s, _) in more.items()}, **{way: s.own[:, 0] for found in ways.values() for way, s in found.items()}}
     both = lru_cache(None)(lambda arm, null: p_values(values[arm], null, seed, how.stat))
 
     def test(side, null, favours):
         """side: 0 above null, 1 below it."""
         own = {favours: both(favours, null)[side]} if favours in more else {}
-        return Test(both(None, null)[side], alpha, own, {arm: more[arm][1] for arm in own})
+        return Test(both(None, null)[side], alpha, own, {arm: more[arm][1] for arm in own}, more={way: both(way, null)[side] for way in ways[favours]})
 
     estimate, own = float(over_pairs(main, how.stat)), {arm: float(over_pairs(values[arm], how.stat)) for arm in more}
-    o = Outcome(len(main), estimate, (estimate, own.get(data.a, estimate)), own_estimates=own, up=test(0, 0.0, data.a), down=test(1, 0.0, data.b),
+    tries = {way: (len(values[way]), float(over_pairs(values[way], how.stat)), ends(values[way], alpha, seed) if how.stat == "mean" else None)
+             for found in ways.values() for way in found}
+    o = Outcome(len(main), estimate, (estimate, own.get(data.a, estimate), *(tries[way][1] for way in ways[data.a])), own_estimates=own, tries=tries,
+                up=test(0, 0.0, data.a), down=test(1, 0.0, data.b),
                 able=could_reject(len(main), alpha, how.stat), drawn=max(map(len, values.values())) > EXACT)
     if not how.profit:
         o.below, o.above = test(1, DELTA, data.b), test(0, -DELTA, data.a)
@@ -461,6 +597,14 @@ class Change:
     pairs: tuple = ()   # its number of pairs and the main analysis's, if its own denominator leaves some out (S5)
 
 
+def lost_by(data, way, arm):
+    """10.4's words for the episodes of one arm that go into a further test together: "`<n>` episodes of ppo whose files had been removed or changed (`<decision>`)"."""
+    ok = scored(data, MAIN, *way).ok
+    gone, own = data.removed[arm][ok] & any(x[0] == arm for x in way.files), data.own[arm][ok] & (arm in way.own)
+    n, by = int(gone.sum()), ", ".join(sorted({*data.decided[arm][ok][gone]})) if gone.any() else ""
+    return f"{episodes(n)} of {arm} whose files had been removed or changed ({by})" + (f" and the {int(own.sum())} that it lost to its own errors" if own.any() else "")
+
+
 def fewer_pairs(how, o, main):
     return (o.n, main.n) if how.scale in ("NS_h", "share") and o.n < main.n else ()
 
@@ -506,9 +650,15 @@ class Study:
     main: Outcome
     second: Outcome | None
     reruns: dict
+    under: dict = field(default_factory=dict)  # 10.3: the same under each closing note that counts, if there is more than one (under_each)
+    by: tuple = ()                             # and the decisions on the corrections
 
     def name(self, arm):
         return self.data.names.get(arm) or NAMES.get(arm, arm)
+
+    def classes(self, o):
+        """What 10.3's sentence compares between closing notes: who is ahead, and practical equivalence."""
+        return {"lead": self.says(MAIN, o, equal=False), "equivalence": f"{'' if o.equivalent else 'not '}practically equivalent"} if o.n else {"none": "no pair left"}
 
     @cached_property
     def changes(self):
@@ -533,7 +683,7 @@ class Study:
     def reached(self, how, lead):
         """7.6: whether the rerun gives this lead too when it fills in only what the arm spoken against lost to its own errors."""
         against = self.data.b if lead == "ahead" else self.data.a
-        return outcome(self.data, self.alpha, replace(how, only=against)).lead == lead
+        return all(outcome(x.data, x.alpha, replace(how, only=against)).lead == lead for x in states(self))
 
     def unchecked(self):
         """The yeses of the main analysis that a rerun could not have given (event 2917). The estimate is turned as in the
@@ -560,28 +710,38 @@ class Study:
         return lead + ("" if same else ", and practically equivalent" if o.equivalent else ", and not practically equivalent")
 
     def flags(self, abstract=False):
-        """W9's sentences: the second seed, then one for all reruns."""
+        """10.3's sentence on the closing notes, then W9's: the second seed, and one for all reruns."""
         unstable = self.second is not None and self.differs(self.second)
-        return ([WORDS["unstable"].format(other=self.says(MAIN, self.second))] if unstable else []) + depends(self.changes, abstract)
+        return noted(self, abstract) + ([WORDS["unstable"].format(other=self.says(MAIN, self.second))] if unstable else []) + depends(self.changes, abstract)
 
     def equivalence(self):
-        """7.6's sentence on practical equivalence or, if an arm's own errors take it back, 7.1's in its place."""
+        """7.6's sentence on practical equivalence with 5.4's beside it or, if an arm's own errors take it back, 7.1's in its place."""
         m, other = self.main, self.name(self.data.b)
         if m.equivalent:
-            return [WORDS["equivalent"].format(arm=other, delta=DELTA)]
+            return [WORDS["equivalent"].format(arm=other, delta=DELTA), WORDS["smaller"]]
         if not (m.below and m.below.first and m.above.first):
             return []
-        lost = m.above.lost | m.below.lost
-        arms = [arm for t in (m.above, m.below) for arm in t.fails]
-        n = sum(lost[arm] for arm in arms)
-        return [WORDS["not equivalent"].format(other=other, delta=DELTA, episodes=episodes(n), arms=join(trained(arm, self.name) for arm in arms),
-                                               their="its" if len(arms) == 1 else "their", were="was" if n == 1 else "were")]
+        lost, out = m.above.lost | m.below.lost, []
+        if arms := [arm for t in (m.above, m.below) for arm in t.fails]:
+            n = sum(lost[arm] for arm in arms)
+            out.append(WORDS["not equivalent"].format(other=other, delta=DELTA, episodes=episodes(n), arms=join(trained(arm, self.name) for arm in arms),
+                                                      their="its" if len(arms) == 1 else "their", were="was" if n == 1 else "were"))
+        if ways := [w for t in (m.above, m.below) if (w := blamed(t))]:
+            parts = dict.fromkeys(x for w in ways for x in put_back(self.data, w, self.name, f"its {LOW} and at its {HIGH} result"))
+            out.append(WORDS["not equivalent, files"].format(other=other, delta=DELTA, once=join(parts)))
+        return out
 
     def taken_back(self):
-        """7.1's sentence for a lead that the arm's own errors take back."""
-        m = self.main
-        return [taken_back(arm, t.lost[arm], self.name, f"{num(m.own_estimates[arm])}, {level(self.alpha)} interval {span(m.own_ends[arm])}")
-                for t in (m.up, m.down) if t and t.withdrawn for arm in t.fails]
+        """7.1's sentences for a lead that the arm's own errors take back, and for one that an episode with a removed file does."""
+        m, (a, b), out = self.main, (self.data.a, self.data.b), []
+        for t, front, behind in ((m.up, a, b), (m.down, b, a)):
+            if t and t.withdrawn:
+                out += [taken_back(arm, t.lost[arm], self.name, f"{num(m.own_estimates[arm])}, {level(self.alpha)} interval {span(m.own_ends[arm])}") for arm in t.fails]
+                if way := blamed(t):
+                    _, estimate, found = m.tries[way]
+                    out.append(WORDS["taken back, files"].format(a=self.name(front), b=self.name(behind), once=join(put_back(self.data, way, self.name)),
+                                                                 figures=f"{num(estimate)}, {level(self.alpha)} interval {span(found)}"))
+        return out
 
     def figures(self, turned=False):
         """The difference and its interval. turned: the arm named second first, so the signs and the ends change places (W10)."""
@@ -598,12 +758,21 @@ class Study:
         ns, other, _ = per_seed(self.data)
         return {"T_k": over_pairs(by_seed(ns[:, 0], other[:, 0])), "IQM of NS": seeds_iqm(ns[:, 0])}
 
+    def seed_pairs(self):
+        """7.2: how many pairs each T_k rests on."""
+        return {"T_k": np.count_nonzero(~np.isnan(per_seed(self.data)[0][:, 0]), 0).tolist()}
+
 
 def per_seed(data):
     """The NS of the two arms on the pairs of the main analysis (pairs, levels, training seeds), and the pairs' gaps."""
     ok = scored(data).ok
     low, gap = data.naive[ok][..., None], (data.oracle - data.naive)[ok][..., None]
     return (data.profit[data.a][ok] - low) / gap, (data.profit[data.b][ok] - low) / gap, gap[..., 0]
+
+
+def missing_otherwise(data):
+    """7.1: on how many of the planned pairs a training seed of ppo is missing, at any level, for another reason than its own errors."""
+    return int((np.isnan(data.profit["ppo"]) & ~data.own["ppo"]).any((1, 2)).sum())
 
 
 def seeds_iqm(ns):
@@ -659,6 +828,28 @@ def scored_low(arm, n, name):
     return WORDS["scored low"].format(episodes=episodes(n), arm=trained(arm, name), were="was" if n == 1 else "were")
 
 
+def put_back(data, way, name, at=""):
+    """The same for each group of episodes that a further test puts back in: those whose file somebody removed, each arm with its scores, then those lost to an
+    arm's own errors. at: the words for the scores, where both are meant."""
+    ok, out, last = scored(data, MAIN, *way).ok, [], len(data.x) - 1
+    for arm in dict.fromkeys(arm for arm, *_ in way.files):
+        gone, by = data.removed[arm][ok], {}
+        for _, j, which in (x for x in way.files if x[0] == arm):
+            by.setdefault(which, []).append("without shift" if j == 0 else "at the outermost level" if j == last else f"at level {j}")
+        scores = f"its {next(iter(by))} result" if len(by) == 1 else join(f"its {which} result {join(where)}" for which, where in by.items())
+        n = int(gone.sum())
+        out.append(WORDS["scored, files"].format(episodes=episodes(n), arm=trained(arm, name), decision=", ".join(sorted({*data.decided[arm][ok][gone]})),
+                                                 were="was" if n == 1 else "were", scores=at or scores))
+    return out + [scored_low(arm, n, name) for arm in way.own if (n := int(data.own[arm][ok].sum()))]
+
+
+def blamed(test):
+    """The further test that a sentence names, the one with the fewest groups: the removed files alone or, unless the arm's own errors take the claim back by
+    themselves and have their sentence, both. None too if only a result still on file does it: the protocol has no sentence for that (U6, U7)."""
+    missed = [way for way in test.missed if way.files and not way.known]
+    return next((way for way in missed if not way.own), None if test.fails or not missed else missed[0])
+
+
 def taken_back(arm, n, name, figures):
     return WORDS["taken back"].format(arm=trained(arm, name), once=scored_low(arm, n, name), figures=figures)
 
@@ -688,6 +879,7 @@ class CurveOutcome:
     outer_ends: tuple = ()
     own_estimates: dict = field(default_factory=dict)  # arm: the two slopes and the two outermost differences with its own errors scored
     own_ends: dict = field(default_factory=dict)       # arm: their intervals
+    tries: dict = field(default_factory=dict)          # Way: (pairs, the same four estimates, their intervals) of the further tests
     falls: tuple = ()             # a test for each scale
     rises: tuple = ()
     under: tuple = ()             # condition 3: below delta at the outermost level
@@ -743,7 +935,8 @@ def curve_outcome(data, nominal, how=MAIN, seed=SEED, barred=()):
     if not len(main.own):
         return CurveOutcome(0, nominal=nominal, gone=taken_away(data, how))
     more, scales = again(data, how), ("own",) if how.profit else ("own", "nominal")
-    of = {None: main, **{arm: s for arm, (s, _) in more.items()}}
+    ways = {favours: further(data, how, favours) for favours in (None, data.a, data.b)}
+    of = {None: main, **{arm: s for arm, (s, _) in more.items()}, **{way: s for found in ways.values() for way, s in found.items()}}
 
     def slope(scale):
         return lambda s: slopes(getattr(s, scale), data.x)
@@ -753,7 +946,8 @@ def curve_outcome(data, nominal, how=MAIN, seed=SEED, barred=()):
 
     def test(value, side, null, *favours):
         ps = {arm: p_values(value(of[arm]), null, seed, how.stat)[side] for arm in (None, *(arm for arm in favours if arm in more))}
-        return Test(ps.pop(None), alpha, ps, {arm: more[arm][1] for arm in ps})
+        back = {way: p_values(value(of[way]), null, seed, how.stat)[side] for way in ways[favours[0] if len(favours) == 1 else None]}
+        return Test(ps.pop(None), alpha, ps, {arm: more[arm][1] for arm in ps}, more=back)
 
     def sloping(name, side):  # a slope moves with what was lost at either end, so it counts as favouring each arm in turn (event 2963)
         return tuple(replace(test(slope(s), side, 0.0, data.a, data.b), barred=(name, k) in barred) for k, s in enumerate(scales))
@@ -768,6 +962,7 @@ def curve_outcome(data, nominal, how=MAIN, seed=SEED, barred=()):
     if how.stat == "mean":
         found = {arm: tuple(ends(v(s), alpha, seed) for v in values) for arm, s in of.items()}
         o.ends, o.outer_ends, o.own_ends = found[None][:k], found[None][k:], {arm: found[arm] for arm in more}
+    o.tries = {way: (len(of[way].own), estimates[way], found[way] if how.stat == "mean" else None) for w in ways.values() for way in w}
     if not how.profit:
         o.under = tuple(test(last(s), 1, DELTA, data.b) for s in scales)
         o.above, o.below = test(last("own"), 0, 0.0, data.a), test(last("own"), 1, 0.0, data.b)
@@ -775,6 +970,7 @@ def curve_outcome(data, nominal, how=MAIN, seed=SEED, barred=()):
 
 
 MOVED = {"declined": "a decline", "rose": "a rise", "none": "no change", "neither": "neither a decline nor a rise"}
+LAST = {k: f"{who} at the outermost level" for k, who in (("above", "the trained policy ahead"), ("below", "the tuned heuristic ahead"), (None, "neither arm ahead"))}
 YES = {"declined": "the decline", "rose": "the rise"}
 VERBS = {"declined": "declined", "rose": "rose", "none": "did not change by an amount the design could establish"}
 AGAINST = ("against each level's own reference gap", "against the gap without shift")
@@ -809,6 +1005,8 @@ class Curve:
     main: CurveOutcome
     second: CurveOutcome | None
     reruns: dict
+    under: dict = field(default_factory=dict)  # as in Study
+    by: tuple = ()
 
     key = property(lambda s: f"{s.family} {s.direction}")
     left_out = property(lambda s: left_out(s.data))
@@ -816,6 +1014,13 @@ class Curve:
 
     def name(self, arm):
         return self.data.names.get(arm) or NAMES.get(arm, arm)
+
+    def classes(self, o):
+        """What 10.3's sentence compares between closing notes: H4a, condition 1's size, H4b, 8.5's category and its tests at the outermost level."""
+        if not o.n:
+            return {"none": "no pair left"}
+        return {"slope": moved(o.changes), "size": f"a nominal advantage {'of at least' if o.big else 'below'} {DELTA} by an estimate that counts",
+                "H4b": f"H4b {'' if o.supported else 'not '}supported", "category": f"category {o.category} ({CATEGORIES[o.category]})", "last": LAST[o.last]}
 
     def changed(self, o):
         """The conditions of H4b that a rerun turns round, those left out that fail for want of pairs alone (event 2917)."""
@@ -837,8 +1042,7 @@ class Curve:
             out.append(Part("H4b", f"H4b {'' if o.supported else 'not '}supported (section 1, condition {join(map(str, self.changed(o)))})",
                             o.supported, ("H4b",) if m.supported else ()))
         if o.able and o.last != m.last:
-            who = {"above": "the trained policy ahead", "below": "the tuned heuristic ahead", None: "neither arm ahead"}[o.last]
-            out.append(Part("last", f"{who} at the outermost level", o.last is not None, ()))
+            out.append(Part("last", LAST[o.last], o.last is not None, ()))
         return out
 
     @cached_property
@@ -862,8 +1066,9 @@ class Curve:
 
     def alone(self, how, arm):
         """A rerun that fills in episodes, with those alone that one arm lost to its own errors."""
-        how, base = replace(how, only=arm), self.nominal
-        return curve_outcome(self.data, outcome(base.data, base.alpha, how) if how.name in base.reruns else base.main, how)
+        how = replace(how, only=arm)
+        return together([curve_outcome(x.data, outcome(x.nominal.data, x.nominal.alpha, how) if how.name in x.nominal.reruns else x.nominal.main, how)
+                         for x in reversed(states(self))])
 
     def filled(self, how, parts):
         """The episodes that a rerun fills in, by cause. For H4b those of the nominal comparison count too, each once."""
@@ -893,7 +1098,7 @@ class Curve:
 
     def flags(self, abstract=False):
         unstable = [p.words for p in (self.parts(MAIN, self.second) if self.second else []) if not (abstract and p.what == "last")]
-        return ([WORDS["unstable"].format(other=join(unstable))] if unstable else []) + depends(self.changes, abstract)
+        return noted(self, abstract) + ([WORDS["unstable"].format(other=join(unstable))] if unstable else []) + depends(self.changes, abstract)
 
     def seed_values(self):
         """7.2's ten values for H4's comparisons: each training seed's slope and difference at the outermost level, on the two scales,
@@ -903,6 +1108,12 @@ class Curve:
         scales = {"own": own, "nominal": own * (gap / gap[:, :1])[:, None]}
         return {**{f"T_k slope_{k}": over_pairs(slopes(v, self.data.x)) for k, v in scales.items()},
                 **{f"T_k outermost_{k}": over_pairs(v[..., -1]) for k, v in scales.items()}, "IQM of NS outermost": seeds_iqm(ns[:, -1])}
+
+    def seed_pairs(self):
+        """7.2: how many pairs each T_k rests on: for a slope those with the seed's episode at every level, else those with one at the outermost."""
+        there = ~np.isnan(per_seed(self.data)[0])
+        slope, last = np.count_nonzero(there.all(1), 0).tolist(), np.count_nonzero(there[:, -1], 0).tolist()
+        return {f"T_k {what}_{k}": n for what, n in (("slope", slope), ("outermost", last)) for k in ("own", "nominal")}
 
     def ratio(self):
         """The mean over the pairs of D at the outermost level over D without shift."""
@@ -920,16 +1131,17 @@ class Curve:
                                        nominal="slope " + nominal.replace("|", ", "), verdict=WORDS[m.joint], ratio=num(self.ratio()))
 
     def taken_back(self, abstract=False):
-        """7.1's sentences for what an arm's own errors take back: a slope, for each direction and once for both scales if the same arms do it
-        there (event 2981); then the outermost level, one sentence for each arm. 8.5's two tests there never stand in the abstract."""
+        """7.1's sentences for what an arm's own errors or a removed file take back: a slope, for each direction and once for both scales if the same episodes
+        do it there (event 2981); then the outermost level, one sentence for each arm. 8.5's two tests there never stand in the abstract."""
         m, out = self.main, []
         for change, tests in (("decline", m.falls), ("rise", m.rises)):
             by = {}
             for k, t in enumerate(tests):
-                if t.withdrawn:
-                    by.setdefault(t.fails, []).append(k)
-            for arms, scales in by.items():
-                once = ", nor, taken separately, once ".join(scored_low(arm, tests[scales[0]].lost[arm], self.name) for arm in arms)
+                if t.first and (t.fails or blamed(t)):
+                    by.setdefault((t.fails, blamed(t)), []).append(k)
+            for (arms, way), scales in by.items():
+                groups = [scored_low(arm, tests[scales[0]].lost[arm], self.name) for arm in arms] + ([join(put_back(self.data, way, self.name))] if way else [])
+                once = ", nor, taken separately, once ".join(groups)
                 out.append(WORDS["slope taken back"].format(change=change, family=FAMILIES[self.family], direction=self.direction, once=once,
                                                             scales=SAME_PAIRS[scales[0]] if len(scales) == 1 else "both " + " and ".join(SAME_PAIRS)))
         last = [*enumerate(m.under), *([] if abstract else [(0, m.above), (0, m.below)])]
@@ -939,6 +1151,13 @@ class Curve:
                 figures = "; ".join(f"{num(m.own_estimates[arm][2 + k])} {OUTER[k]}, {level(ALPHA['H4'])} interval {span(m.own_ends[arm][2 + k])}"
                                     for k in sorted(found))
                 out.append(taken_back(arm, next(iter(found.values())).lost[arm], self.name, figures))
+        by = {}
+        for (k, t), front in zip(last, (*[self.data.b] * len(m.under), self.data.a, self.data.b), strict=False):
+            if t.first and (way := blamed(t)):
+                by.setdefault((front, way), set()).add(k)
+        for (front, way), scales in by.items():
+            figures = "; ".join(f"{num(m.tries[way][1][2 + k])} {OUTER[k]}, {level(ALPHA['H4'])} interval {span(m.tries[way][2][2 + k])}" for k in sorted(scales))
+            out.append(WORDS["taken back"].format(arm=trained(front, self.name), once=join(put_back(self.data, way, self.name)), figures=figures))
         return out
 
     def sentences(self, abstract=False):
@@ -952,9 +1171,15 @@ class Curve:
             return [secondary(WORDS["no pair"].format(**words), other)]
         out = []
         if m.nominal.lead == "ahead" and min(m.nominal.size) < DELTA - TIE:
-            as_is, scored_too = m.nominal.size
-            out.append(WORDS["small"].format(delta=DELTA) if as_is < DELTA - TIE else WORDS["small with own errors"].format(
-                estimate=num(as_is), delta=DELTA, episodes=episodes(m.nominal.up.lost[self.data.a]), second=num(scored_too)))
+            as_is, scored_too, *_ = m.nominal.size
+            if as_is < DELTA - TIE:
+                out.append(WORDS["small"].format(delta=DELTA))
+            elif scored_too < DELTA - TIE:
+                out.append(WORDS["small with own errors"].format(estimate=num(as_is), delta=DELTA, second=num(scored_too), lost=(
+                    f"{episodes(m.nominal.up.lost[self.data.a])} that it lost to its own errors")))
+            elif way := next((w for w in m.nominal.up.more if w.files and not w.known and m.nominal.tries[w][1] < DELTA - TIE), None):
+                out.append(WORDS["small with own errors"].format(estimate=num(as_is), delta=DELTA, second=num(m.nominal.tries[way][1]),
+                                                                 lost=lost_by(self.nominal.data, way, self.data.a)))
         if not (abstract and m.category in ("R", "U")):  # 13.2: in the results, and not in the abstract
             boot = bootstrap(self.data) if m.category == "B" else None
             first, *more = category_sentences(m.level, m.x, self.family, self.direction, m.nominal.lead == "ahead", m.last, m.supported, boot=boot,
@@ -1063,6 +1288,8 @@ def first_zero(points, x):
 GAP = "the gap between a naive rule and a reference planner that knows the true demand and cost parameters"
 STORE = "on held-out store-windows of a simulated grocery store"
 BOTH_GAPS = "against each level's own reference gap and against the gap without shift"
+LARGER = "A larger gap between the naive rule and the reference planner makes every difference in score smaller"
+NEITHER = "Neither a stronger reference planner nor a weaker naive rule is conservative everywhere."
 WORDS = {
     # 13.2, H2
     "H2 holds": "Under equal, logged tuning budgets, these trained policies closed more of " + GAP + " than both a tuned base-stock "
@@ -1078,6 +1305,9 @@ WORDS = {
     "too few": "With {pairs} left, this test could not have rejected, whatever the differences were.",
     "equivalent": "The difference from {arm} was established to be smaller than {delta}, the smallest difference of interest, in either "
                   "direction.",
+    # 5.4 gives what these two say and where they stand, and no words: these are learning_curves.py's where they fit
+    "smaller": LARGER + f", and so makes it easier to establish that a difference is smaller than {DELTA}. " + NEITHER,
+    "of H4": LARGER + f". That makes it harder for the lead without shift to reach {DELTA}, and easier for the lead at the outermost level to fall below it. " + NEITHER,
     # 13.2, H1
     "H1 holds": "These policies also closed more of the gap than each prompted language model tested ({models}).",
     "H1 behind": "{model} ({date}) closed more of the gap than these policies ({figures}).",
@@ -1087,6 +1317,14 @@ WORDS = {
     "fewer than six": "with {pairs} left, this test could not have rejected, whatever the differences were",
     "six": "with six pairs, the test could establish a lead only if all six differences went the same way (7.8)",
     "H1 none": "There is no result against {model}, because {reasons}.",
+    # 9.6 and 13.2, after a raise of the cap that came with test results known
+    "H1 unconfirmed": "There is no confirmatory result against {model}, because {reasons}.",
+    "H1 untested": "There is no confirmatory result against {model}: by the plan's cost rule, six pairs no longer fitted into the budget as it stood before it was raised with "
+                   "test results known, after what had been spent by then on the arms that this budget had kept ({decision}).",
+    "H1 all pairs": "In a secondary comparison on the pairs that were played, {model} closed more of the gap than these policies ({figures}; secondary, unadjusted, one of {N} "
+                    "secondary intervals).",  # N is T7.2's count: until then the letter stands there, as in describe.py
+    "H1 kept": "{model} stayed in this comparison only because the budget was raised with test results known ({decision}). That can only make H1 harder to support. A finding "
+               "that {model} is ahead of these policies was made possible by that decision, and should be read with that in mind.",
     # 7.6 (W9 and event 2917) and 7.1 (W20)
     "unstable": "This result is Monte Carlo-unstable: a second set of sign vectors gives {other}.",
     "depends": "This depends on {what}: {results}.",
@@ -1097,18 +1335,30 @@ WORDS = {
     "depends, short": "This depends on how missing episodes are scored: with {rerun}, which {fills} in {episodes}, {yes} {are} no longer established. "
                       "The results say what {those} instead.",
     "scored low": "the {episodes} that {arm} lost to its own errors {were} scored at its lowest result",
+    "scored, files": "the {episodes} of {arm} whose files had been removed or changed ({decision}) {were} scored at {scores}",
+    "taken back, files": "On the episodes completed, the test put {a} ahead of {b}. It no longer did once {once} ({figures}), so we do not make the claim.",
     "taken back": "On the episodes it completed, the test favoured {arm}. It no longer did once {once} ({figures}), so we do not make the claim.",
     "slope taken back": "On the episodes completed, the advantage was established to {change} as {family} moved {direction}, measured {scales}. This was "
                         "no longer established once {once}, so we do not make the claim.",
     "not equivalent": "On the episodes completed, the difference from {other} was smaller than {delta}. This was no longer established "
                       "once the {episodes} that {arms} lost to {their} own errors {were} scored at the lowest result, so we do not claim it.",
+    "not equivalent, files": "On the episodes completed, the difference from {other} was smaller than {delta}. This was no longer established once {once}, so "
+                             "we do not claim it.",
+    # 10.3, for a block with more than one closing note
+    "corrected": "The record of missing episodes was corrected after a score or a profit had been read ({decisions}). {outcomes}. We claim only what holds "
+                 "under every note.",
+    # 7.1, for runs that started before a repair was reviewed
+    "early": "Some episodes were played again before the decision on the repair and its review were on file, and a score or a profit of theirs had been seen "
+             "({decisions}). With those runs the result is {early}, and with the later ones it is {later}. We claim only what holds with both.",
+    # 13.4 (7.1, 10.4)
+    "no lead for the title": "With the {episodes}, {model} would be ahead of these policies, so the title claims no lead.",
     # 8.3 (D-0271) and 8.6
     "d_L up": "visible at day 0 to the heuristic and to the trained arm's order formula, which both count the stock on order; to the "
               "trained policies' network only through its consequences",
     "small": "The nominal advantage was itself below {delta}, the smallest difference of interest, so H4's question of when it "
              "disappears does not arise. The curves below are descriptive.",
     "small with own errors": "On the episodes it completed, the trained policy's nominal advantage was {estimate}, at least {delta}. With "
-                             "the {episodes} that it lost to its own errors scored at its lowest result, it was {second}, below {delta}. We "
+                             "the {lost} scored at its lowest result, it was {second}, below {delta}. We "
                              "therefore do not count the advantage as one of practical size, and H4's question of when it disappears does "
                              "not arise. The curves below are descriptive.",
     "B": "Under {family} moved {direction}, the trained policy's advantage over the tuned heuristic reached zero at an estimated {s} (95% "
@@ -1249,7 +1499,13 @@ def summary(curves, held, cut=None, abstract=False):
         out = [s[:s.index(" By category")] for s in out]
     if cut:
         out.append(WORDS["not run"].format(cut=", ".join(f"{name} ({cut[k]})" for k, name in zip(cut, shifts(cut), strict=True))))
-    return [secondary(s, curves[0].data.b) for s in out]
+    return [secondary(s, curves[0].data.b) for s in out] + ([WORDS["of H4"]] if curves[0].data.b == "heuristic" else [])
+
+
+def once(texts, before=()):
+    """5.4's sentence beside practical equivalence stands once in a text, after the first that it is about. before: what the text has already."""
+    said = [*before, *texts]
+    return [s for i, s in enumerate(texts, len(before)) if s != WORDS["smaller"] or s not in said[:i]]
 
 
 def figures_of_7_8(log, families, sens):
@@ -1265,6 +1521,10 @@ def figures_of_7_8(log, families, sens):
                 raise R.Refused(f"7.8's figures for {family} stand in no run that is an input, and the configuration's `sensitivity` names no decision "
                                 "that records them (7.8, 13.2)")
             out |= {name: sens.get(name, recorded) for name in names}
+    if log.config.get("late_raise"):
+        for m in log.config["h1"]:
+            if isinstance(out.get(m), dict) and out[m]["n"] != tested_step(log.config):
+                raise R.Refused(f"7.8's figure for {m} was worked out for {out[m]['n']} pairs, and H1 is tested on {tested_step(log.config)} (7.8, 9.6)")
     return out
 
 
@@ -1310,13 +1570,21 @@ def h2_sentences(heuristic, pto, sens, markdowns=True, abstract=False):
                 power = f"the value recorded in {r}" if isinstance(r, str) else f"{r['power']:.3f}, both worked out on development worlds"
                 size = [WORDS["sensitivity"].format(arm=NAMES[arm], delta=DELTA, mde=detectable(r, s), power=power)]
         out += [*size, *s.taken_back(), *s.flags(abstract)]
-    return out + could_not_check([i for s, _ in arms.values() for i in s.unchecked()], among=2)
+    return once(out) + could_not_check([i for s, _ in arms.values() for i in s.unchecked()], among=2)
 
 
-def h1_sentences(studies, models, sens, why, gap_named, abstract=False):
+def h1_sentences(studies, models, sens, why, gap_named, abstract=False, wide=None, untested=None):
     """13.2's sentences for H1 (W12), after those for H2. studies: {model: Study}, in the list's order; why: the reasons of a model
     without a pair; gap_named: whether the sentence before names the gap. If H1 is not supported, a model that the policies lead has no
-    sentence, and what follows its result stands in the results alone."""
+    sentence, and what follows its result stands in the results alone. wide: {model: the comparison on all pairs played}, if a late raise of the cap brought
+    pairs that are not tested; untested: the decision by whose step H1 is not tested (9.6)."""
+    def nothing(m):
+        """The sentence on a model without a tested pair."""
+        if not (wide and wide[m].main.n):
+            return WORDS["H1 none"].format(model=models[m]["name"], reasons=join(why[m]))
+        if untested:
+            return WORDS["H1 untested"].format(model=models[m]["name"], decision=untested)
+        return WORDS["H1 unconfirmed"].format(model=models[m]["name"], reasons=join(why[m]))
     out = []
     empty = {m for m, s in studies.items() if s is None or not s.main.n}
     by = {kind: [m for m in studies if m not in empty and studies[m].main.lead == kind] for kind in ("ahead", "behind", "neither")}
@@ -1331,19 +1599,23 @@ def h1_sentences(studies, models, sens, why, gap_named, abstract=False):
             out += remarks(studies[m], abstract)
         for m in by["neither"]:
             out.append(WORDS["H1 unclear"].format(model=models[m]["name"], clause=unclear(studies[m], sens, m)))
-            out += remarks(studies[m], abstract)
+            out += remarks(studies[m], abstract) + ([] if abstract else for_the_title(studies[m]))
         named = by["behind"] + by["neither"]
         if not abstract:
             for m in by["ahead"]:
                 out += remarks(studies[m])
             named = [m for m in studies if m not in empty]
-        out += [WORDS["H1 none"].format(model=models[m]["name"], reasons=join(why[m])) for m in studies if m in empty]
+        out += [nothing(m) for m in studies if m in empty]
+    for m, s in (wide or {}).items():
+        theirs = next((x for x in states(s) if x.main.n and x.main.ends[1] is not None and x.main.ends[1] < 0), None)  # 7.2's interval, wholly on the model's side
+        if theirs and m not in by["behind"]:
+            out.append(WORDS["H1 all pairs"].format(model=models[m]["name"], figures=theirs.figures(turned=True), N="N"))
     out += could_not_check([i for m in studies if m in named for i in studies[m].unchecked()], among=len(named))
     if not gap_named:
         i = next((i for i, s in enumerate(out) if "more of the gap" in s), None)
         if i is not None:
             out[i] = out[i].replace("more of the gap", "more of " + GAP, 1)
-    return out
+    return once(out)
 
 
 def unclear(study, sens, model):
@@ -1368,43 +1640,88 @@ def remarks(study, abstract=False):
 SERVED = ("its episodes could not be made again", "it was no longer served")  # W2: only a decision can say either
 
 
+TWICE = "its episodes twice lost days to technical failures"
+
+
 def reasons(data, causes, said):
     """W2's reasons why a comparison has no pair, every one that holds for at least one pair (point 6). causes: {pair: (cause,
     decision or None)} of the second arm's missing episodes; said: {decision: its own reason, if it is one of SERVED}."""
-    found, decisions = set(), {}
+    found, decisions, removed = set(), {}, {}
     for i, pair in enumerate(data.pairs):
         if pair in causes:
             cause, d = causes[pair]
-            if d in said:
+            if cause == REMOVED:
+                removed[d] = None
+            elif d in said:
                 found.add(said[d])
             elif d:
                 decisions[d] = None
             if cause in ("not-run", "budget-stop"):
                 found.add("the budget ran out")
-            elif cause == "programming-error":
+            elif cause == OWN:
                 found.add("its episodes were lost to a programming error")
             elif not d:
-                found.add("its episodes failed twice")
+                found.add(TWICE)
         if np.isnan(data.profit[data.a][i]).all() or np.isnan(data.naive[i]).any() or np.isnan(data.oracle[i]).any():
             found.add("episodes of the trained policies or of the reference arms were missing on its pairs")
         elif (data.oracle[i] - data.naive[i] <= 0).any():
             found.add("the reference gap was not above zero on its pairs")
-    order = [*SERVED, "the budget ran out", "its episodes failed twice", "its episodes were lost to a programming error", "a decision",
+    order = [*SERVED, "the budget ran out", TWICE, "its episodes were lost to a programming error", *(
+        f"files of its episodes had been removed or changed ({', '.join(x)})" for x in [removed] if x), "a decision",
              "episodes of the trained policies or of the reference arms were missing on its pairs",
              "the reference gap was not above zero on its pairs"]
+    if removed:
+        found.add(f"files of its episodes had been removed or changed ({', '.join(removed)})")
     if decisions:
         found.add("a decision")
     return [f"a decision left its episodes out ({', '.join(decisions)})" if r == "a decision" else r for r in order if r in found]
 
 
+def ahead_for_the_title(study):
+    """7.1, 10.4 and 13.4: the first way in which the test that favours the model rejects, or None. The model's own errors stay out in each. Its removed files
+    are out or at its highest NS, ppo's own errors out or at ppo's lowest, ppo's removed files too, and a result that is still on file out or back."""
+    data, model = study.data, study.data.b
+    if study.main.down is None:
+        return None
+    if study.main.down.first:
+        return Way()
+    gone = {arm: [(arm, int(j), which) for j in np.flatnonzero(data.removed[arm].any((0, 2)))] for arm, which in ((model, HIGH), (data.a, LOW))}
+    for known, theirs, ours, own in product((False, True) if data.known else (False,), ((), tuple(gone[model])), ((), tuple(gone[data.a])),
+                                            ((), (data.a,)) if data.own[data.a].any() else ((),)):
+        way = Way(own, theirs + ours, known)
+        if way != Way() and p_values(scored(data, MAIN, *way).own[:, 0])[1] <= study.alpha:
+            return way
+    return None
+
+
+def for_the_title(study):
+    """7.1's and 10.4's sentence where a model counts as ahead for the title only with episodes scored that are missing, for the results. A result that is still
+    on file has none in the protocol (U6). If it does so under an earlier closing note alone, the sentence says under which."""
+    if study.under:
+        *earlier, last = study.under.items()
+        said = for_the_title(last[1]) or [f"{label[0].upper()}{label[1:]}, {s[0].lower()}{s[1:]}" for label, x in earlier for s in for_the_title(x)]
+        return said[:1]
+    way, data = ahead_for_the_title(study), study.data
+    if not way or way == Way() or way.known:
+        return []
+    ok, arms = scored(data, MAIN, *way).ok, (data.b, data.a)
+    said = [f"{episodes(int(data.removed[arm][ok].sum()))} of {arm if arm == data.a else study.name(arm)} whose files had been removed or changed "
+            f"({', '.join(sorted({*data.decided[arm][ok][data.removed[arm][ok]]}))}) scored at its {which} result"
+            for arm, which in dict.fromkeys((arm, which) for arm, _, which in way.files)]
+    if way.own:
+        n = int(data.own[data.a][ok].sum())
+        said.append(f"the {n} that {data.a} lost to its own errors at its lowest" if said else
+                    f"{episodes(n)} that {data.a} lost to its own errors scored at its lowest result")
+    return [WORDS["no lead for the title"].format(episodes=" and ".join([said[0], *(x if x.startswith("the ") else f"the {x}" for x in said[1:])]),
+                                                  model=study.name(arms[0]))]
+
+
 def title(c21, c22, models, needs_h1=TITLE_NEEDS_H1):
-    """13.4: whether a title may say that training beats tuning, and that it beats prompting (W23)."""
+    """13.4: whether a title may say that training beats tuning, and that it beats prompting (W23). H1 has to be tested against every model on the list, with six
+    pairs at least, and no model may count as ahead, under any closing note that counts (10.3)."""
     h2 = c21.main.lead == c22.main.lead == "ahead"
-    none_ahead = all(s is None or s.main.lead != "behind" for s in models.values())
-    if needs_h1:
-        prompting = all(s is not None and s.main.lead == "ahead" for s in models.values())
-    else:
-        prompting = all(s is not None and s.main.able for s in models.values())
+    none_ahead = bool(models) and all(s is not None and all(x.main.able and ahead_for_the_title(x) is None for x in states(s)) for s in models.values())
+    prompting = not needs_h1 or all(s is not None and s.main.lead == "ahead" for s in models.values())
     return {"tuning": h2 and none_ahead, "prompting": h2 and none_ahead and prompting}
 
 
@@ -1476,6 +1793,7 @@ def dev_differences(rows, other):
 @dataclass
 class Results:
     studies: dict = field(default_factory=dict)    # comparison: Study
+    wide: dict = field(default_factory=dict)       # the same on all pairs played, secondary, where a late raise of the cap brought pairs that are not tested (9.6)
     curves: dict = field(default_factory=dict)     # other arm: {family and direction: Curve}
     verdicts: dict = field(default_factory=dict)   # family: supported, or not and why
     sentences: list = field(default_factory=list)  # {place, where, text}; where: results, or abstract for the wording it has there
@@ -1489,6 +1807,7 @@ class Results:
     closed: dict = field(default_factory=dict)     # what may not be public (D-0307), for blobs/closed.json
     first: bool = False                            # whether this is the state under a block's first closing note (10.3; event 3514)
     above: set = field(default_factory=set)        # the episodes above their pair's hindsight bound that a decision lets through
+    stopped: list = field(default_factory=list)    # 10.3: the closing notes that count and under which the analysis stops, with the reason
 
 
 def above(profit, bound):
@@ -1610,16 +1929,53 @@ def gather(c, a, b, pairs, worlds, used, names):
         what, seeds = "hindsight_bound" if arm == "hindsight" else "profit", R.PPO_SEEDS if arm == "ppo" else (None,)
         keys = [[[(arm, *place, k) for k in seeds] for place in row] for row in where]
         used.update(c.records[k]["run_id"] for row in keys for cell in row for k in cell if k in c.records)
-        cause = np.array([[["" if k in c.records else str(c.missing.get(k, ("not on the list",))[0]) for k in cell] for cell in row] for row in keys], object)
+        said = [[[("", "") if k in c.records else c.missing.get(k, ("not on the list", "")) for k in cell] for cell in row] for row in keys]
+        cause, by = (np.array([[[str(k[i] or "") for k in cell] for cell in row] for row in said], object) for i in (0, 1))
         found = np.array([[[c.records[k][what] if k in c.records else np.nan for k in cell] for cell in row] for row in keys], float)
-        return found.reshape(len(pairs), len(worlds), -1), cause.reshape(len(pairs), len(worlds), -1)
+        known = [((i, j, s), x[what]) for i, row in enumerate(keys) for j, cell in enumerate(row) for s, k in enumerate(cell) for x in c.on_file.get(k, ())]
+        return *(x.reshape(len(pairs), len(worlds), len(seeds)) for x in (found, cause, by)), known
 
-    profit, cause = zip(*(values(arm) for arm in (a, b)), strict=True)
+    profit, cause, by, known = zip(*(values(arm) for arm in (a, b)), strict=True)
     naive, oracle, bound = (values(arm)[0][..., 0] for arm in ("naive", "oracle", "hindsight"))
     gone = no_bound(c)
     return Data(a, b, pairs, dict(zip((a, b), profit, strict=True)), dict(zip((a, b), cause, strict=True)), naive, oracle,
                 np.full_like(bound, np.nan) if gone else bound, np.array(list(worlds), float), names, gone,
-                "hindsight" if c.log.config.get("fallback") else "oracle")
+                "hindsight" if c.log.config.get("fallback") else "oracle", dict(zip((a, b), by, strict=True)), dict(zip((a, b), known, strict=True)))
+
+
+def tested_step(config):
+    """The number of pairs on which H1, H3 and H5 are tested: those that are played or, after a late raise of the cap, those of the step without it (9.6)."""
+    return config["late_raise"]["pairs"] if config.get("late_raise") else config.get("p_llm")
+
+
+def before_the_raise(log):
+    """9.6: `late_raise`, held against its decisions, or None."""
+    if not (late := log.config.get("late_raise")):
+        return None
+    n, played, step, by = late["pairs"], log.config.get("p_llm"), log.decision(late["step"]), log.decision(late["raise"])
+    if played is None or n > played:
+        raise R.Refused(f"`late_raise` has more than the {played} pairs that are played (9.6)")
+    for words, where in (("cut 7" if not n else f"{n} pairs", (step,)), (f"{played} pairs", (step, by))):
+        if not any(re.search(rf"\b{words}\b", e["data"]["choice"]) for e in where):
+            raise R.Refused(f"`late_raise`: «{words}» does not stand in {' or '.join(e['data']['id'] for e in where)} (9.6)")
+    if odd := set(late["kept"]) - set(log.config["h1"]):
+        raise R.Refused(f"`late_raise` says that the raise kept {', '.join(sorted(odd))}, which is not on H1's list (9.6)")
+    return late
+
+
+def of_the_step(name, pairs, late, log):
+    """The pairs of a list that are tested: those of the step that the cap before the raise gives, its worlds with the seeds from 0 on (6, 9.6)."""
+    if not late or not late["pairs"]:
+        return [] if late else pairs
+    worlds, n = set(late["worlds"]), late["pairs"]
+    found = [(w, seed) for w, seed in pairs if w in worlds and seed < n / len(worlds)]
+    if len(found) != n:
+        raise R.Refused(f"{name} has {len(found)} of the {n} pairs of `late_raise` on its worlds with the seeds from 0 on (6, 9.6)")
+    if worlds != {w for w, _ in pairs}:
+        said = log.decision(late["subset"])["data"]["choice"] if late.get("subset") else ""
+        if gone := [w for w in sorted(worlds) if w not in said]:
+            raise R.Refused(f"`late_raise`: the decision on the subset of the test worlds does not name {', '.join(gone)} (6)")
+    return found
 
 
 def as_listed(c, families):
@@ -1628,8 +1984,8 @@ def as_listed(c, families):
     for name, needs, what, of, kept in (
             ("h1", {"H1", "H5"}, "the prompted models on the list of block 3", (3,), [a for a in on[3] if a.startswith("llm-") and a != "llm-A-practice"]),
             ("h3", {"H3"}, "the comparisons whose two arms are on the lists of blocks 2 and 3", (2, 3), [n for n, two in H3.items() if {*two} <= on[2] | on[3]])):
-        named = Counter(c.log.config[name])
-        parts = [f"{words}{', '.join(sorted(x))}" for words, x in (("missing ", Counter(kept) - named), ("not there, or named twice, ", named - Counter(kept))) if x]
+        named = Counter(c.log.config[name]) + Counter((c.log.config.get("late_raise") or {}).get("h3", ()) if name == "h3" else ())  # 9.6: played, and secondary
+        parts =[f"{words}{', '.join(sorted(x))}" for words, x in (("missing ", Counter(kept) - named), ("not there, or named twice, ", named - Counter(kept))) if x]
         if parts and needs & {*families}:
             raise R.Refused(f"the configuration's {name} differs from {what} (sha256 {' and '.join(c.log.hashes[b][:12] for b in of)}): {'; '.join(parts)} (7.5)")
 
@@ -1664,18 +2020,62 @@ def results(c, families, sens=None):
     for b in blocks(families):
         if c.closed.get(b, "it was not checked"):
             raise R.Refused(f"block {b} is not closed: {c.closed.get(b, 'it was not checked')} (10.3)")
+    if unnamed := [d for d in dict.fromkeys(c.log.config["stale"].values()) if d not in c.log.config.get("reviewed", {})]:
+        raise R.Refused(f"the configuration's `reviewed` does not name the review of {', '.join(unnamed)}, so nothing shows whether a new run started before it (7.1, 10.6). "
+                        f"Add {', '.join(unnamed)} with the number of the ledger event that is the last of its reviews")
     as_listed(c, families)
-    config, sens = c.log.config, figures_of_7_8(c.log, families, sens or {})
+    config, late, sens = c.log.config, before_the_raise(c.log), figures_of_7_8(c.log, families, sens or {})
     res = Results(sens=sens)
     hold_to_bound(res, c, set(held_to_the_bound(c)["above"]))
-    c = fallback(c)
+    notes = {b: R.binding(c, b) for b in blocks(families)}
+    ends = {b: R.closing_notes(c.log, (b,))[b][-1].event for b in notes}
+    dates = dated([*ends.values(), *(n.event for found in notes.values() for n, *_ in found)])
+    res.stopped = [{"block": b, "closing_note": dates[n.event["seq"]], "why": why} for b, found in notes.items() for n, why, _ in found if why]
+
+    @lru_cache(None)
+    def earlier(family):
+        """[(how a sentence names it, the checked records)] of every combination of notes that counts for the blocks of this family, the last notes left out, how
+        it names those, and the decisions on the corrections. Runs that started before a repair was reviewed and had been seen double them (7.1)."""
+        found, early = R.under_notes(whole, {b: notes[b] for b in READS[family]}), {}
+        for k, record, run in whole.early:
+            if run.early["seen"] and whole.log.listed[k][0] in READS[family]:
+                early.setdefault(k, (record, run))
+        moved_on = [b for b in READS[family] if any(b in u.notes for u in found)]
+        named = [(named_notes([(b, dates[n.event["seq"]], bool(why)) for b in moved_on for n, why in [u.notes.get(b) or (R.closing_notes(whole.log, (b,))[b][-1], None)]]),
+                  u.checked) for u in found]
+        now, by = named_notes([(b, dates[ends[b]["seq"]], False) for b in moved_on]) if found else "", [d for u in found for d in u.by]
+        if early:  # 7.1: the early scores in the place of the later ones, under every closing note that counts
+            res.used.update(run.id for _, run in early.values())
+            by += [run.early["decision"] for _, run in early.values()]
+            named += [(f"{label} and with {TOO_EARLY}" if found else EARLY, replace(x, records=x.records | {k: r for k, (r, _) in early.items()}, missing={
+                k: why for k, why in x.missing.items() if k not in early})) for label, x in [*named, (now, whole)]]
+            now = now or LATER
+        for _, x in named:
+            hold_to_bound(res, x, set(held_to_the_bound(x)["above"]))
+        return [(label, fallback(x)) for label, x in named], now, list(dict.fromkeys(by))
+
+    def under_all(family, make):
+        """What make gives for the checked records, held to every closing note that counts for this family."""
+        last, (found, now, by) = make(c, res.used), earlier(family)
+        return under_each(last, {**{label: make(x, set()) for label, x in found}, now: last}, by) if found else last
+
+    whole, c = c, fallback(c)
     models = config["models"]
     names = {arm: m["name"] for arm, m in models.items()}
 
+    def compared_on(name, a, b, pairs, alpha):
+        return under_all(f"H{name[1]}", lambda c, used: compare(gather(c, a, b, pairs, {0.0: {w: w for w, _ in pairs}}, used, names), alpha))
+
     def study(name, a, b, pairs, alpha):
-        as_designed(name, pairs, TEST_WORLDS * TEST_SEEDS if name.startswith("C2.") else config.get("p_llm"))
-        data = gather(c, a, b, pairs, {0.0: {w: w for w, _ in pairs}}, res.used, names)
-        res.studies[name] = compare(data, alpha)
+        if name.startswith("C2."):
+            as_designed(name, pairs, TEST_WORLDS * TEST_SEEDS)
+        else:
+            as_designed(name, pairs, config.get("p_llm"))
+            tested = of_the_step(name, pairs, late, c.log)
+            if tested != pairs:
+                res.wide[name] = compared_on(name, a, b, pairs, POINTS)
+            pairs = tested
+        res.studies[name] = compared_on(name, a, b, pairs, alpha)
         return res.studies[name]
 
     def say(place, texts, abstract=()):
@@ -1695,16 +2095,26 @@ def results(c, families, sens=None):
                                                   for s in (c21, c22) if not s.main.n})
     if "H1" in families:
         found = {m: study(f"C1 {m}", "ppo", m, base_pairs(c, 3, (m,)), ALPHA["H1"]) for m in config["h1"]}
-        why = {m: reasons(s.data, causes(c, m, s.data.pairs), told(config)) for m, s in found.items() if not s.main.n}
+        wide = {m: res.wide[f"C1 {m}"] for m in found if f"C1 {m}" in res.wide}
+        without = {m: (wide.get(m, s) if late and not late["pairs"] else s).data for m, s in found.items() if not s.main.n}  # after cut 7 no pair is tested
+        why = {m: reasons(d, causes(c, m, d.pairs), told(config)) for m, d in without.items()}
         first = res.sentences[0]["text"] if res.sentences else ""
-        say("H1", *(h1_sentences(found, models, sens, why, GAP in first, abstract) for abstract in (False, True)))
-        res.verdicts["H1"] = verdict(found.values())
+        so_far = [x["text"] for x in res.sentences if x["where"] == "abstract"]  # the abstract is one text
+        untested = late["step"] if late and not late["pairs"] else None
+        texts, abstract = (h1_sentences(found, models, sens, why, GAP in first, x, wide, untested) for x in (False, True))
+        say("H1", texts + [WORDS["H1 kept"].format(model=names[m], decision=late["raise"]) for m in (late["kept"] if late else ())], once(abstract, so_far))
+        res.verdicts["H1"] = (f"not supported: not tested, since six pairs no longer fitted into the budget as it stood before its raise (9.6, {untested})" if untested
+                              else verdict(found.values()))
         if "H2" in families:
             res.title = title(c21, c22, found)
     if "H3" in families:
         if config["h3_descriptive"]:
             c.log.decision(config["h3_descriptive"])  # 10.9: each cut is a decision
         rest("H3", {n: study(n, *H3[n], base_pairs(c, 3, (H3[n][1],)), alpha_h3(config["h3"])) for n in H3 if n in config["h3"]}, config["h3_descriptive"])
+        for n in late["h3"] if late else ():  # 9.6: what only the raise kept is played, and is secondary
+            pairs = base_pairs(c, 3, (H3[n][1],))
+            as_designed(n, pairs, config["p_llm"])
+            res.wide[n] = compared_on(n, *H3[n], pairs, POINTS)
     if "H4" in families:
         ran = {(f, d): found for f, d in DIRECTIONS if (found := shift_worlds(c, f, d))}
         cut = {f"{f} {d}": config.get("cut", {}).get(f"{f} {d}") for f, d in DIRECTIONS if (f, d) not in ran}
@@ -1714,9 +2124,17 @@ def results(c, families, sens=None):
         for name in cut.values():
             c.log.decision(name)
         for other, nominal in (("heuristic", c21), ("pto", c22)):
-            res.curves[other] = {}
+            res.curves[other], kept = {}, {id(c): states(nominal)[-1]}
+
+            def without_shift(c, base=nominal, kept=kept):
+                """C2.1 or C2.2 in the state of these records, worked out once for all its curves."""
+                if id(c) not in kept:
+                    data = base.data
+                    kept[id(c)] = compare(gather(c, data.a, data.b, data.pairs, {0.0: {w: w for w, _ in data.pairs}}, set(), names), base.alpha)
+                return kept[id(c)]
             for (family, direction), (pairs, worlds) in ran.items():
-                x = curve(gather(c, "ppo", other, pairs, worlds, res.used, names), nominal, family, direction)
+                x = under_all("H4", lambda c, used, a=(other, pairs, worlds, family, direction), of=without_shift: curve(
+                    gather(c, "ppo", *a[:3], used, names), of(c), *a[3:]))
                 res.curves[other][x.key] = x
                 say(f"H4 {other} {x.key}", x.sentences(), x.sentences(abstract=True))
             say(f"H4 {other} summary", *(summary(list(res.curves[other].values()), config["held"], cut, abstract) for abstract in (False, True)))
@@ -1809,6 +2227,8 @@ def study_row(family, name, s, o, how=MAIN, sens=None, judged=True):
            "result": "descriptive" if o.n and not judged else {
                "ahead": f"{s.data.a} ahead", "behind": f"{s.data.b} ahead", "neither": "not distinguished", "none": "no result"}[o.lead],
            "mark": mark(o)}
+    if "ppo" in s.data.profit:
+        row["pairs_with_a_seed_missing_otherwise"] = missing_otherwise(s.data)
     digits = 1 if how.scale == "raw" else 3
     if o.n:
         row |= {"difference": num(o.estimate, digits), "interval": span(o.ends, digits) if o.ends else "", "practically_equivalent": o.equivalent if judged else ""}
@@ -1827,7 +2247,7 @@ def study_row(family, name, s, o, how=MAIN, sens=None, judged=True):
 def curve_row(x, o, how=MAIN):
     nominal = mark(o.nominal) and f"without shift: {mark(o.nominal)}"
     row = {"family": "H4", "against": x.data.b, "curve": x.key, "how": how.name, "alpha": f"{ALPHA['H4']:.7f}", "pairs": o.n,
-           "mark": "; ".join(filter(None, (mark(o), "" if how.profit or o.gone else nominal)))}
+           "mark": "; ".join(filter(None, (mark(o), "" if how.profit or o.gone else nominal))), "pairs_with_a_seed_missing_otherwise": missing_otherwise(x.data)}
     if o.n:
         row |= {"H4a": o.joint, "H4b": "" if not o.under else "supported" if o.supported else "not supported", "category": "" if not o.under else o.category}
         for scale, slope, f, r in zip(("own", "nominal"), o.slope, o.falls, o.rises, strict=False):
@@ -1846,6 +2266,29 @@ def curve_row(x, o, how=MAIN):
                 " (not established)" if o.category == "U" and o.crossings else "")  # 8.5
             row["category_on_the_nominal_scale"] = o.category0
     return row
+
+
+def further_rows(name, o, how=MAIN):
+    """Every further test that a removed file or a result still on file asks for, with its p-value, its estimate and its interval (7.1, 10.4)."""
+    if isinstance(o, Outcome):
+        tests = (("ahead", o.up, 0), ("behind", o.down, 0), ("below_delta", o.below, 0), ("above_minus_delta", o.above, 0))
+    else:
+        scales = ("own", "nominal")
+        tests = (*((f"falls_{k}", t, i) for i, (k, t) in enumerate(zip(scales, o.falls, strict=False))),
+                 *((f"rises_{k}", t, i) for i, (k, t) in enumerate(zip(scales, o.rises, strict=False))),
+                 *((f"under_delta_{k}", t, 2 + i) for i, (k, t) in enumerate(zip(scales, o.under, strict=False))), ("above_zero", o.above, 2), ("below_zero", o.below, 2))
+    out = []
+    for test, t, i in tests:
+        for way, p in t.more.items() if t else ():
+            n, estimate, found = o.tries[way]
+            if isinstance(o, CurveOutcome):
+                estimate, found = estimate[i], found and found[i]
+            with_ = [f"{arm}: removed files at its {which}{f' at level {j}' if isinstance(o, CurveOutcome) else ''}" for arm, j, which in way.files]
+            with_ += [f"{arm}: own errors at its {LOW}" for arm in way.own] + (["results still on file"] if way.known else [])
+            digits = 1 if how.scale == "raw" else 4 if test.startswith(("falls", "rises")) else 3
+            out.append({"comparison": name, "how": how.name, "test": test, "with": "; ".join(with_), "pairs": n, "p": share(p), "alpha": f"{t.alpha:.7f}",
+                        "rejects": p <= t.alpha, "estimate": num(estimate, digits), "interval": span(found, digits) if found else ""})
+    return out
 
 
 def point_rows(x):
@@ -1938,24 +2381,34 @@ def tables_of(res, c):
     def waits(*arms):
         return {"not_yet": words} if (words := not_yet(c, *arms)) else {}
 
-    def noted(rows):
+    def noted_rows(rows):
         return [r | waits(r.get("first", ""), r.get("second", "")) for r in rows]
     curves = [x for found in res.curves.values() for x in found.values()]
     both = [(n, s) for n, s in res.studies.items()] + [(f"H4 {x.data.b} {x.key}", x) for x in curves]
     return dict(
-        confirmatory=noted(outcome_rows(res)),
-        detectable_h1=h1_table(c.log.config["p_llm"]) if "H1" in res.verdicts else [],
-        reruns=noted(study_row(family, name, s, o, how, judged=is_judged(words)) for family, words in res.verdicts.items() for name, s in res.studies.items()
+        confirmatory=noted_rows(outcome_rows(res)),
+        detectable_h1=h1_table(n) if "H1" in res.verdicts and (n := tested_step(c.log.config)) else [],
+        late_raise=[{"raise": late["raise"], "step": late["step"], "pairs_played": c.log.config["p_llm"], "pairs_tested": late["pairs"], "kept_by_the_raise": ", ".join(
+            [*late["kept"], *late["h3"]])}] if (late := c.log.config.get("late_raise")) else [],
+        reruns=noted_rows(study_row(family, name, s, o, how, judged=is_judged(words)) for family, words in res.verdicts.items() for name, s in res.studies.items()
                      if home(res, name) == family for how, o in hows(s)) + [curve_row(x, o, how) for x in curves for how, o in hows(x)],
         curves=[curve_row(x, x.main) for x in curves],
         curve_points=[r for x in curves for r in point_rows(x)],
         curve_counts=[r for other, found in res.curves.items() for r in count_rows(other, found, c.log.config["held"])],
+        further_tests=[r for n, x in both for how, o in ((MAIN, x.main), *hows(x)) for r in further_rows(n, o, how)],
+        closing_notes=noted_rows([{"notes": label} | study_row(home(res, n), n, s, s.main, judged=is_judged(res.verdicts[home(res, n)]))
+                                  for n, x in res.studies.items() for label, s in x.under.items()])
+        + [{"notes": label, "comparison": f"H4 {s.data.b} {s.key}"} | curve_row(s, s.main) for x in curves for label, s in x.under.items()],
+        closing_notes_without_outcome=res.stopped,
+        early_runs=[{"episode": R.show(k), "run": run.id, "decision": run.early["decision"], "seen": run.early["seen"], "early_profit": num(r["profit"], 2),
+                     "later_profit": num(c.records[k]["profit"], 2) if k in c.records else ""} | waits(k[0]) for k, r, run in c.early],
         pairs_left_out=[{"comparison": n, "analysis": h.name} | r for n, s in both for h in (MAIN, *RERUNS)
                         if h is MAIN or h.scale in ("NS_h", "share") for r in left_out(s.data, h)],
         pairs_with_fewer_seeds=[{"comparison": n} | r for n, s in both for r in s.fewer_seeds],
         training_seeds=[
             {"comparison": n, "what": what, **{str(k): num(t, 4 if "slope" in what else 3) for k, t in zip(R.PPO_SEEDS, v, strict=True)},
-             "above_zero": int((v > 0).sum()) if what.startswith("T_k") else "", **waits(s.data.b)}
+             "above_zero": int((v > 0).sum()) if what.startswith("T_k") else "",
+             **({f"pairs_{k}": n for k, n in zip(R.PPO_SEEDS, s.seed_pairs()[what], strict=True)} if what.startswith("T_k") else {}), **waits(s.data.b)}
             for n, s in both if s.data.a == "ppo" and s.main.n for what, v in s.seed_values().items()],
         records_not_used=[r | waits(r["episode"]) for r in unused_records(fallback(of_closed_blocks(c)))], **res.tables)
 
@@ -2155,14 +2608,15 @@ def sensitivity_records(rows, families, config):
     if "H1" in families:
         for m in config["h1"]:
             d, gone = dev_differences([r for r in rows if r["arm"] in ("naive", "oracle", "ppo", m)], m)
-            out[m] = sensitivity(d, "H1", config["p_llm"]) | {"left_out": gone}
+            out[m] = sensitivity(d, "H1", tested_step(config)) | {"left_out": gone}
     return out
 
 
 if __name__ == "__main__":
     # confirm is the module that the others import, and not this copy of it
-    from analysis import confirm, describe, products  # noqa: PLW0406
+    from analysis import confirm, describe, elasticity, products  # noqa: PLW0406
     try:
-        confirm.main(more=(describe.add, products.add))  # in this order: S10's split of S8 reads describe.py's table
+        # in this order: S10's split of S8 reads describe.py's table, and elasticity.py repeats that split by source
+        confirm.main(more=(describe.add, products.add, elasticity.add))
     except R.Refused as e:
         sys.exit(f"refused: {e}")

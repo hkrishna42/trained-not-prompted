@@ -35,10 +35,11 @@ def results(lab, families=("H2", "H1")):
 
 
 def twice(arm, at, tseed=None):
-    """The arm's run on the first world fails twice in its episode `at`, and the others are played (10.4)."""
+    """The arm's run on the first world fails twice in its episode `at`, a decision leaves that episode out, and the others are played (10.4)."""
     def play(lab):
         lab.retry(lab.run(arm, fails_in=at, tseed=tseed))
-        lab.retry(lab.run(arm, fails_in=at, tseed=tseed), plays=f"all-but:{W1}/{at}/{tseed or '-'}")
+        run, name = lab.run(arm, fails_in=at, tseed=tseed), f"{W1}/{at}/{tseed or '-'}"
+        lab.retry(run, plays=f"all-but:{name}", decision=lab.leave_out(f"{arm}/{name}"))
         lab.run(arm, seeds=tuple(s for s in C.SEEDS if s != at), tseed=tseed)
     return play
 
@@ -434,7 +435,7 @@ def test_the_outcomes_under_the_first_closing_note_stand_beside_the_result(tmp_p
     lab = C.base(tmp_path / "stale")
     old = runs_of(lab)
     d = lab.decision("A fault in the simulator; both runs of the heuristic are stale (10.6).")
-    lab.config["stale"] = dict.fromkeys(old, d)
+    lab.config["stale"] = dict.fromkeys(old, lab.reviewed(d))
     for w in C.WORLDS:
         lab.run("heuristic", w, change=richer, freezes={"arm:heuristic": "tree-heuristic", "test-worlds": C.TREE, "sim": "tree-new"})
     lab.close(1, after=d)
@@ -477,7 +478,8 @@ def test_a_curve_is_read_from_shift_v1_with_level_0_from_tier1_v1(tmp_path):
     assert places["results"] - places["abstract"] == {"H4 pto s_D up", "H4 pto summary"}, "S4 never stands in the abstract"
     cut = lab.config["cut"]
     last = [x["text"] for x in res.sentences if x["place"] == "H4 heuristic summary"]
-    assert len(last) == 4 and last[1] == last[3] and last[1].startswith(f"Not run, of the nine planned: elasticity moved down ({cut['s_b down']}), ")
+    assert len(last) == 6 and last[2] == last[5] == A.WORDS["of H4"], "5.4: in the results and in the abstract"
+    assert last[1] == last[4] and last[1].startswith(f"Not run, of the nine planned: elasticity moved down ({cut['s_b down']}), ")
 
 
 def test_every_family_direction_ran_or_is_named_with_the_decision_that_cut_it(tmp_path):

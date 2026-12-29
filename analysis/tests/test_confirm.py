@@ -268,13 +268,13 @@ def test_a_model_that_the_policies_lead_has_its_sentences_in_the_results_alone()
 
 
 @pytest.mark.parametrize("lacks, expected", [
-    ([("not-run", None)] * 2, "the budget ran out"), ([("machine-lost", None)] * 2, "its episodes failed twice"),
+    ([("not-run", None)] * 2, "the budget ran out"), ([("machine-lost", None)] * 2, "its episodes twice lost days to technical failures"),
     ([("programming-error", None)] * 2, "its episodes were lost to a programming error"),
     ([("machine-lost", "D-0001")] * 2, "a decision left its episodes out (D-0001)"),
     ([("other", "D-0002")] * 2, "it was no longer served"),
     (["oracle"] * 2, "episodes of the trained policies or of the reference arms were missing on its pairs"),
     (["gap"] * 2, "the reference gap was not above zero on its pairs"),
-    ([("machine-lost", None), ("budget-stop", None)], "the budget ran out and its episodes failed twice")])
+    ([("machine-lost", None), ("budget-stop", None)], "the budget ran out and its episodes twice lost days to technical failures")])
 def test_the_reasons_why_a_model_has_no_result(lacks, expected):
     """In 2876's order, every reason that holds for at least one pair."""
     d = data([0.7, 0.7], [NAN if isinstance(x, tuple) else 0.5 for x in lacks], b="llm-A",
@@ -292,7 +292,7 @@ def test_the_title():
     assert A.title(yes, yes, {"llm-A": trail}) == A.title(yes, no, {"llm-A": lead}) == {"tuning": False, "prompting": False}
     assert A.title(yes, yes, {"llm-A": tie}, needs_h1=False) == {"tuning": True, "prompting": True}
     few = A.compare(simple(cents(1, 2, 3), b="llm-A"), 0.025)
-    assert A.title(yes, yes, {"llm-A": few}, needs_h1=False) == {"tuning": True, "prompting": False}
+    assert A.title(yes, yes, {"llm-A": few}, needs_h1=False) == {"tuning": False, "prompting": False}, "13.4 of v1.11.0: six pairs for each model"
 
 
 # ----------------------------------------------------------------------------------------------- 4. an arm's own errors
@@ -581,7 +581,8 @@ def test_the_summary():
     empty = data(np.full((4, 4, 1), NAN), np.full((4, 4, 1), 0.5), x=X)
     c = [curve(4), A.curve(empty, NOMINAL, "d_L", "up")]
     assert c[1].sentences() == ["No pair of the lead time moved up was left, so there is no result and no category."]
-    first, second = A.summary(c, held=["d_L up"])
+    first, second, gap = A.summary(c, held=["d_L up"])
+    assert gap == A.WORDS["of H4"], "5.4: the last sentence, whatever the result"
     assert first.startswith("Of the 2 family-directions that ran, of nine planned, the advantage was established to decline in 1 and to "
                             "rise in 0 (H4a). In 0 one scale alone established a change, and in 0 the two established opposite "
                             "changes. H4b was supported for 1. By category, 0 showed a break-even within the range, 1 none within the "
@@ -590,10 +591,10 @@ def test_the_summary():
     assert second.startswith("Leaving out the lead time moved up, whose change may partly be built into the design (section 4.3), the "
                              "advantage was established to decline in 1 and to rise in 0 of 1,") and "no pair left" not in second
     assert "on the curve's own pairs" not in first
-    short = A.summary(c, held=["d_L up"], abstract=True)
-    assert len(short) == 2 and all(s.endswith("H4b was supported for 1.") for s in short) and short[0] == first[:len(short[0])]
+    *short, gap = A.summary(c, held=["d_L up"], abstract=True)
+    assert gap == A.WORDS["of H4"] and len(short) == 2 and all(s.endswith("H4b was supported for 1.") for s in short) and short[0] == first[:len(short[0])]
     ran = A.summary(c, held=[], cut={"d_L down": "D-0007", "s_c up": "D-0008"})
-    assert ran[-1] == "Not run, of the nine planned: the lead time moved down (D-0007), books that misstate the unit cost moved up (D-0008)."
+    assert ran[-2] == "Not run, of the nine planned: the lead time moved down (D-0007), books that misstate the unit cost moved up (D-0008)."
     minus = [A.curve(curve_data([-0.1, 0.4, 0.4, 0.4], [1] * 4), NOMINAL, "s_D", "up")]
     assert minus[0].main.category == "Z" and "1 an estimated advantage at or below zero without shift on the curve's own pairs" in A.summary(minus, held=[])[0]
 
@@ -1026,10 +1027,11 @@ def test_the_dev_pairs_give_the_estimate():
 def test_every_quoted_sentence_is_in_the_protocol():
     """Each template, cut at its fields, stands in 7.1, 7.2, 7.6, 8.3, 8.6 or 13.2. The one exception is «not run»: 8.6 has the
     family-directions that did not run named beside the summary, and gives no words for it. The rulings of D-0306 are not in the
-    document yet."""
+    document yet. 5.4 gives the last words of its two sentences and no more."""
     text = " ".join((Path(A.__file__).resolve().parents[1] / "docs" / "RESEARCH_PROTOCOL.md").read_text().replace("`", "").split())
     if "the smallest difference of interest, in either direction" not in text:
         pytest.skip("docs/RESEARCH_PROTOCOL.md does not hold the words of D-0306 yet")
+    assert A.NEITHER[1:].strip(".") in text and all(A.WORDS[name].endswith(A.NEITHER) for name in ("smaller", "of H4"))
     for name, template in A.WORDS.items():
-        for part in re.split(r"\{\w+\}", template) if name != "not run" else ():
+        for part in re.split(r"\{\w+\}", template) if name not in ("not run", "smaller", "of H4") else ():
             assert part.strip(" .;,()") in text, name
