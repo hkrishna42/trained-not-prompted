@@ -1,0 +1,84 @@
+the unchanged copy passes all 17 selections
+caught | if usd <= limit), 7) -> if usd < limit), 7) | test_the_second_decision_at_each_limit_and_one_cent_beside_it[0-arms0-2275.20-0-2047.68]
+caught | for s in (1, 3, 6) if s > -> for s in (1, 2, 3, 6) if s | test_only_cuts_1_3_and_6_are_open_and_no_step_leads_back[0-reachable0]
+caught | for s in (1, 3, 6) if s > -> for s in (1, 3, 4, 5, 6) if | test_only_cuts_1_3_and_6_are_open_and_no_step_leads_back[0-reachable0]
+caught | return [step, *(s for s in (1, 3, 6) -> return [0, 1, 3, 6] | test_the_second_decision_at_each_limit_and_one_cent_beside_it[2-arms10-1267.20-2-1140.48]
+caught | given["step"] < 5 else 1 -> step < 5 else 1 | test_before_round_1_at_each_limit_and_one_cent_beside_it[1152.69-6-804.15]
+caught | return 24 if step < 3 else -> return 24 if step < 4 else | test_the_second_decision_at_each_limit_and_one_cent_beside_it[0-arms3-1267.19-3-570.24]
+caught | if step < 1 and arm.startswith -> if step < 2 and arm.startswith | test_the_second_decision_at_each_limit_and_one_cent_beside_it[0-arms1-2275.19-1-1140.48]
+caught | add("reflection", arm, 0, PRACTICE) -> add("reflection", arm, 0, 0) | test_before_round_1_at_each_limit_and_one_cent_beside_it[2535.10-0-2281.59]
+caught | if before != "llm-v1": add -> if True: add | test_the_second_decision_at_each_limit_and_one_cent_beside_it[0-arms0-2275.20-0-2047.68]
+caught | if rounds or before == "guards" and not over -> if (rounds or before == "guards") and not over | test_before_round_3_the_warning_says_when_the_step_changes_and_when_to_stop[959.29-3-None-6-8-True-True]
+caught | if rounds or before == "guards" and not over -> if rounds or before == "guards" | test_a_model_without_a_kept_attempt_has_no_guard_to_come
+caught | if not over: -> if True: | test_before_round_3_the_warning_says_when_the_step_changes_and_when_to_stop[959.30-3-None-3-8-False-True]
+caught | rounds, pairs = attempts + 1 - before -> rounds, pairs = attempts + 2 - before | test_before_round_1_at_each_limit_and_one_cent_beside_it[2535.10-0-2281.59]
+caught | if total(6, n) <= limit -> if total(given["step"], n) <= limit | test_before_round_1_at_each_limit_and_one_cent_beside_it[893.49-7-None]
+caught | before - 1, -1) if total -> before, -1) if total | test_at_cut_7_the_largest_number_of_attempts_that_fits_with_6_pairs[591.09-1]
+caught | <= limit), before - 1) -> <= limit), 0) | test_before_round_3_the_warning_says_when_the_step_changes_and_when_to_stop[520.09-3-None-7-2-True-False]
+caught | or attempts < given["declined_at"]) -> or False) | test_before_round_3_the_warning_says_when_the_step_changes_and_when_to_stop[592.10-7-6-7-5-True-False]
+caught | a_round and not asks and before <= attempts -> a_round and not asks | test_before_round_3_the_warning_says_when_the_step_changes_and_when_to_stop[520.09-7-2-7-2-False-False]
+caught | "go_on": step < 7 or a_round -> "go_on": True or a_round | test_the_second_decision_at_each_limit_and_one_cent_beside_it[0-arms7-316.79-7-None]
+caught | given.get("last_step", given["step"]) != step -> given.get("last_step", given["step"]) < step | test_before_round_3_the_warning_says_when_the_step_changes_and_when_to_stop[700.10-7-5-6-8-True-True]
+caught | Fraction(9, 10) / (1 + Fraction(given["fee"])) -> Fraction(9, 10) | test_the_fee_lowers_the_limit_and_raises_the_money_needed
+caught | sum(u for e, u in booked.values() if e not -> Fraction(float(sum(u for e, u in booked.values() if e not | test_the_mean_is_what_was_booked_over_the_number_of_days
+caught | "usd": calls * Fraction(costs[arm] -> "usd": calls * Fraction(round(Fraction(costs[arm]) + Fraction(1, 10**29), 28) | test_a_mean_that_no_decimal_holds_does_not_tip_the_limit
+caught | episode, paid(own) -> episode, paid(c) | test_a_day_from_file_costs_what_the_run_that_asked_booked_for_it
+caught | booked[by, c["call"], c["attempt"]] -> booked[by, c["call"]] | test_a_day_with_a_second_try_is_one_day_and_both_tries_count
+caught | booked[by, c["call"], c["attempt"]] -> booked[run, by, c["call"], c["attempt"]] | test_a_paid_call_that_stands_in_two_named_logs_counts_once
+caught | raise ValueError(f"two calls stand -> ValueError(f"two calls stand | test_two_calls_for_one_day_are_refused
+caught | .get("purpose") == "daily" -> .get("world_id") is not None | test_a_reflection_is_no_day_of_the_practice_arm
+caught | raise ValueError(f"{episode} lacks -> ValueError(f"{episode} lacks | test_a_log_that_does_not_give_the_cost_of_whole_episodes_of_one_version_is_refused[lines0-w2/1030 lacks a day]
+caught | raise ValueError(f"day {at['day']} of {episode} was served -> ValueError(f"day {at['day']} of {episode} was served | test_an_episode_that_is_left_out_is_checked_like_the_others[wrong0-another name]
+caught | if len(sources) > 1 or len(models) > 1 or -> if len(sources) > 1 or len(models) > 1: | test_an_episode_that_is_left_out_is_checked_like_the_others[wrong1-two settings]
+caught | if len(sources) > 1 or len(models) > 1 or -> if len(models) > 1 or len(settings) > 1: | test_a_log_that_does_not_give_the_cost_of_whole_episodes_of_one_version_is_refused[lines7-evaluator.*guard]
+caught | ("prompt_sha256", "reply_sha256") -> ("reply_sha256",) | test_a_line_from_file_that_the_run_it_names_does_not_have_is_refused[asker3-R-1 has no such call]
+caught | ("prompt_sha256", "reply_sha256") -> ("prompt_sha256",) | test_a_line_from_file_that_the_run_it_names_does_not_have_is_refused[asker2-R-1 has no such call]
+caught | if run not in inputs: -> if False: | test_a_line_from_file_that_the_run_it_names_does_not_have_is_refused[None-R-1 is not among]
+caught | if os.environ.get("HARNESS_MOCK") != "1" and any -> if False and any | test_a_log_that_does_not_give_the_cost_of_whole_episodes_of_one_version_is_refused[lines10-mock]
+caught | if not isinstance(c["charged_usd"], int | Decimal) or c["charged_usd"] < -> if c["charged_usd"] is None: | test_a_log_that_does_not_give_the_cost_of_whole_episodes_of_one_version_is_refused[lines12-booked]
+caught | if given["before"] == "llm-v1" else {kind( -> if given["before"] == "x" else {kind( | test_t4_3s_cost_is_open_to_the_warning_and_closed_to_the_second_decision
+caught | if c["from"] not in named: -> if False: | test_at_the_second_decision_a_cost_from_another_source_than_9_6_names_is_refused[llm-A-lines0-practice]
+caught | a.get("left_out", ()) -> () | test_what_left_out_cannot_say_is_refused[left_out10-w3/1030 is in no log]
+caught | ["llm-C"] if step < 4 else -> ["llm-C"] if step < 5 else | test_an_arm_that_the_step_has_cut_or_that_states_something_else_is_refused[llm-v1-4-arms0-llm-C]
+caught | ["pac-B"] if step < 2 else -> ["pac-B"] if step < 3 else | test_the_second_decision_at_each_limit_and_one_cent_beside_it[2-arms10-1267.20-2-1140.48]
+caught | else set()), arm) -> else set()) | set(a), arm) | test_an_arm_that_the_step_has_cut_or_that_states_something_else_is_refused[1-3-arms6-exactly]
+caught | lines = [json.loads(x, parse_float=Decimal) -> (folder / run / "result.json").read_text() lines = [json.loads(x, parse_float=Decimal) | test_the_mean_is_what_was_booked_over_the_number_of_days
+caught | unspent * Decimal("0.9") / (1 + fee), [ -> unspent * Decimal("0.90") / (1 + fee), [ | test_the_first_mode_writes_and_prints_the_same_bytes_as_before_t4_4a[config0-False-5e8381ab29e31f0ff064bef42d3b1cc83290c9b7c6d4ac01ae9030e2e0dbf872-aed14aca98ec77053023a6a66fc71606519978e11cbc570364e19487eae95411]
+caught | and arm not in absent]: -> and arm not in absent and False]: | test_an_arm_that_is_open_and_not_in_the_input_needs_a_reason
+caught | or arm in given["arms"]]: -> ]: | test_a_statement_that_cannot_be_one_is_refused[wrong12-llm-B]
+caught | if arm not in opened or arm in given -> if arm in given | test_the_arms_that_need_a_reason_are_those_open_at_t4_3s_step[0-3-llm-A llm-A-practice llm-B llm-C pac-A pac-B]
+caught | or not all(map(said, absent.values())) -> | test_a_statement_that_cannot_be_one_is_refused[wrong10-absent]
+caught | if "ABC".index(arm[4]) < len(models)] -> ] | test_the_arms_that_need_a_reason_are_those_open_at_t4_3s_step[0-2-llm-A llm-A-practice llm-B pac-A pac-B]
+caught | or len(set(models)) < len(models) -> | test_a_statement_that_cannot_be_one_is_refused[wrong3-models]
+caught | if not decided(given["t4_3"]): -> if False: | test_a_statement_that_cannot_be_one_is_refused[wrong7-t4_3]
+caught | if run in named: -> if False: | test_a_run_gives_the_cost_of_one_arm_and_once[arms0-R-1 is named twice]
+caught | not isinstance(a["runs"], list) or -> | test_a_run_gives_the_cost_of_one_arm_and_once[arms3-list]
+caught | if c["model"] != (model := -> if False and c["model"] != (model := | test_a_log_of_another_model_than_the_arms_is_refused[llm-A-R-1-lines0]
+caught | if len(sources) > 1 or len(models) > 1 or -> if len(sources) > 1 or len(settings) > 1: | test_a_log_that_does_not_give_the_cost_of_whole_episodes_of_one_version_is_refused[lines6-two models]
+caught | raise ValueError(f"left_out: {episode} is in no log of {', -> return {} | test_what_left_out_cannot_say_is_refused[left_out10-w3/1030 is in no log]
+caught | not in ("guard", "practice") -> not in ("guard", "practice", "evaluator") | test_only_a_pair_of_the_guard_or_a_practice_episode_can_be_left_out[1000-180]
+caught | not in ("guard", "practice") -> not in ("guard", "practice", "30-day episode") | test_only_a_pair_of_the_guard_or_a_practice_episode_can_be_left_out[7-30]
+caught | and set(x) == {"episode", "decision"} -> | test_what_left_out_cannot_say_is_refused[left_out4-left_out]
+caught | and decided(x["decision"]) for x in out) -> for x in out) | test_what_left_out_cannot_say_is_refused[left_out5-left_out]
+caught | and len({x["episode"] for x in out}) == len(out) -> | test_what_left_out_cannot_say_is_refused[left_out9-left_out]
+caught | booked.values() if e not in out) / days -> booked.values()) / days | test_an_episode_that_10_4_leaves_out_is_out_of_the_mean_and_named_with_its_cost[40-5.0-200]
+caught | if k not in booked) -> if False) | test_what_was_booked_for_calls_that_were_asked_again_stands_beside_the_mean
+caught | max(x["reserve_usd"] or 0 -> min(x["reserve_usd"] or 0 | test_the_largest_reserve_of_the_arms_calls_is_the_one_that_counts
+caught | p["limit_usd"] / 9 // -> p["limit_usd"] / 10 // | test_an_outage_is_seen_beside_the_mean_with_the_number_that_the_free_tenth_holds
+caught | (*c.get("runs", ()), *c.get("booked_by", ())) -> c.get("runs", ()) | test_an_outage_is_seen_beside_the_mean_with_the_number_that_the_free_tenth_holds
+caught | if run not in used: -> if False: | test_everything_that_the_input_states_is_printed_and_in_the_result
+caught | if (folder / run / "llm_calls.jsonl").exists() else None -> if True else None | test_everything_that_the_input_states_is_printed_and_in_the_result
+caught | {"input": given, -> { | test_everything_that_the_input_states_is_printed_and_in_the_result
+caught | ({given['t4_3']}), -> , | test_everything_that_the_input_states_is_printed_and_in_the_result
+caught | {float(given['unspent_usd']):,.2f} USD unspent, -> | test_everything_that_the_input_states_is_printed_and_in_the_result
+caught | USD unspent, fee {given['fee']} -> USD unspent | test_everything_that_the_input_states_is_printed_and_in_the_result
+caught | models, A first: {', '.join(given['models'])} -> models | test_everything_that_the_input_states_is_printed_and_in_the_result
+caught | if "last_step" in given else "") -> if False else "") | test_everything_that_the_input_states_is_printed_and_in_the_result
+caught | if "declined_at" in given else "") -> if False else "") | test_everything_that_the_input_states_is_printed_and_in_the_result
+caught | if "iterations" in a: -> if False: | test_everything_that_the_input_states_is_printed_and_in_the_result
+caught | if "passed_over" in a: -> if False: | test_everything_that_the_input_states_is_printed_and_in_the_result
+caught | for x in found.get(arm, {}).get("left_out", ()): -> for x in (): | test_everything_that_the_input_states_is_printed_and_in_the_result
+caught | for arm, why in given["absent"].items(): -> for arm, why in (): | test_everything_that_the_input_states_is_printed_and_in_the_result
+caught | for run, x in rest.items(): -> for run, x in (): | test_everything_that_the_input_states_is_printed_and_in_the_result
+caught | given.get("last_step", given["step"]) != step -> given.get("last_step", step) != step | test_at_the_second_decision_hari_is_told_when_the_step_falls[1-1180.79-3-True]
+caught | if p["tell_hari"]: -> if False: | test_at_the_second_decision_hari_is_told_when_the_step_falls[1-1180.79-3-True]

@@ -1,0 +1,762 @@
+{
+ "metrics": {
+  "breaks": 83,
+  "caught": 83,
+  "survived": 0,
+  "error": 0,
+  "selections_passed_unchanged": 17
+ },
+ "sha256": {
+  "experiments/llm_cost_rule.py": "36b8617c0ecae4613d4b7ed615267019d575122d8125efad3e998ff8049f451c",
+  "experiments/tests/test_llm_cost_rule.py": "0f95c364cb9bf5b1b0ded430afb2a5d169cc4dcbcb36a7bd83caa58d6e9e2936"
+ },
+ "breaks": [
+  {
+   "old": "if usd <= limit), 7)",
+   "new": "if usd < limit), 7)",
+   "exit": 1,
+   "failed": [
+    "test_the_second_decision_at_each_limit_and_one_cent_beside_it[0-arms0-2275.20-0-2047.68]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "for s in (1, 3, 6) if s > step",
+   "new": "for s in (1, 2, 3, 6) if s > step",
+   "exit": 1,
+   "failed": [
+    "test_only_cuts_1_3_and_6_are_open_and_no_step_leads_back[0-reachable0]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "for s in (1, 3, 6) if s > step",
+   "new": "for s in (1, 3, 4, 5, 6) if s > step",
+   "exit": 1,
+   "failed": [
+    "test_only_cuts_1_3_and_6_are_open_and_no_step_leads_back[0-reachable0]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "return [step, *(s for s in (1, 3, 6) if s > step)]",
+   "new": "return [0, 1, 3, 6]",
+   "exit": 1,
+   "failed": [
+    "test_the_second_decision_at_each_limit_and_one_cent_beside_it[2-arms10-1267.20-2-1140.48]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "given[\"step\"] < 5 else 1",
+   "new": "step < 5 else 1",
+   "exit": 1,
+   "failed": [
+    "test_before_round_1_at_each_limit_and_one_cent_beside_it[1152.69-6-804.15]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "return 24 if step < 3 else",
+   "new": "return 24 if step < 4 else",
+   "exit": 1,
+   "failed": [
+    "test_the_second_decision_at_each_limit_and_one_cent_beside_it[0-arms3-1267.19-3-570.24]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if step < 1 and arm.startswith",
+   "new": "if step < 2 and arm.startswith",
+   "exit": 1,
+   "failed": [
+    "test_the_second_decision_at_each_limit_and_one_cent_beside_it[0-arms1-2275.19-1-1140.48]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "add(\"reflection\", arm, 0, PRACTICE)",
+   "new": "add(\"reflection\", arm, 0, 0)",
+   "exit": 1,
+   "failed": [
+    "test_before_round_1_at_each_limit_and_one_cent_beside_it[2535.10-0-2281.59]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if before != \"llm-v1\":\n                add",
+   "new": "if True:\n                add",
+   "exit": 1,
+   "failed": [
+    "test_the_second_decision_at_each_limit_and_one_cent_beside_it[0-arms0-2275.20-0-2047.68]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if rounds or before == \"guards\" and not over",
+   "new": "if (rounds or before == \"guards\") and not over",
+   "exit": 1,
+   "failed": [
+    "test_before_round_3_the_warning_says_when_the_step_changes_and_when_to_stop[959.29-3-None-6-8-True-True]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if rounds or before == \"guards\" and not over",
+   "new": "if rounds or before == \"guards\"",
+   "exit": 1,
+   "failed": [
+    "test_a_model_without_a_kept_attempt_has_no_guard_to_come"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if not over:  ",
+   "new": "if True:  ",
+   "exit": 1,
+   "failed": [
+    "test_before_round_3_the_warning_says_when_the_step_changes_and_when_to_stop[959.30-3-None-3-8-False-True]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "rounds, pairs = attempts + 1 - before",
+   "new": "rounds, pairs = attempts + 2 - before",
+   "exit": 1,
+   "failed": [
+    "test_before_round_1_at_each_limit_and_one_cent_beside_it[2535.10-0-2281.59]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if total(6, n) <= limit",
+   "new": "if total(given[\"step\"], n) <= limit",
+   "exit": 1,
+   "failed": [
+    "test_before_round_1_at_each_limit_and_one_cent_beside_it[893.49-7-None]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "before - 1, -1) if total",
+   "new": "before, -1) if total",
+   "exit": 1,
+   "failed": [
+    "test_at_cut_7_the_largest_number_of_attempts_that_fits_with_6_pairs[591.09-1]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "<= limit), before - 1)",
+   "new": "<= limit), 0)",
+   "exit": 1,
+   "failed": [
+    "test_before_round_3_the_warning_says_when_the_step_changes_and_when_to_stop[520.09-3-None-7-2-True-False]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "or attempts < given[\"declined_at\"])",
+   "new": "or False)",
+   "exit": 1,
+   "failed": [
+    "test_before_round_3_the_warning_says_when_the_step_changes_and_when_to_stop[592.10-7-6-7-5-True-False]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "a_round and not asks and before <= attempts",
+   "new": "a_round and not asks",
+   "exit": 1,
+   "failed": [
+    "test_before_round_3_the_warning_says_when_the_step_changes_and_when_to_stop[520.09-7-2-7-2-False-False]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "\"go_on\": step < 7 or a_round",
+   "new": "\"go_on\": True or a_round",
+   "exit": 1,
+   "failed": [
+    "test_the_second_decision_at_each_limit_and_one_cent_beside_it[0-arms7-316.79-7-None]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "given.get(\"last_step\", given[\"step\"]) != step",
+   "new": "given.get(\"last_step\", given[\"step\"]) < step",
+   "exit": 1,
+   "failed": [
+    "test_before_round_3_the_warning_says_when_the_step_changes_and_when_to_stop[700.10-7-5-6-8-True-True]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "Fraction(9, 10) / (1 + Fraction(given[\"fee\"]))",
+   "new": "Fraction(9, 10)",
+   "exit": 1,
+   "failed": [
+    "test_the_fee_lowers_the_limit_and_raises_the_money_needed"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "sum(u for e, u in booked.values() if e not in out) / days",
+   "new": "Fraction(float(sum(u for e, u in booked.values() if e not in out) / days))",
+   "exit": 1,
+   "failed": [
+    "test_the_mean_is_what_was_booked_over_the_number_of_days"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "\"usd\": calls * Fraction(costs[arm]",
+   "new": "\"usd\": calls * Fraction(round(Fraction(costs[arm]) + Fraction(1, 10**29), 28)",
+   "exit": 1,
+   "failed": [
+    "test_a_mean_that_no_decimal_holds_does_not_tip_the_limit"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "episode, paid(own)",
+   "new": "episode, paid(c)",
+   "exit": 1,
+   "failed": [
+    "test_a_day_from_file_costs_what_the_run_that_asked_booked_for_it"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "booked[by, c[\"call\"], c[\"attempt\"]]",
+   "new": "booked[by, c[\"call\"]]",
+   "exit": 1,
+   "failed": [
+    "test_a_day_with_a_second_try_is_one_day_and_both_tries_count"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "booked[by, c[\"call\"], c[\"attempt\"]]",
+   "new": "booked[run, by, c[\"call\"], c[\"attempt\"]]",
+   "exit": 1,
+   "failed": [
+    "test_a_paid_call_that_stands_in_two_named_logs_counts_once"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "raise ValueError(f\"two calls stand",
+   "new": "ValueError(f\"two calls stand",
+   "exit": 1,
+   "failed": [
+    "test_two_calls_for_one_day_are_refused"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": ".get(\"purpose\") == \"daily\"\n",
+   "new": ".get(\"world_id\") is not None\n",
+   "exit": 1,
+   "failed": [
+    "test_a_reflection_is_no_day_of_the_practice_arm"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "raise ValueError(f\"{episode} lacks",
+   "new": "ValueError(f\"{episode} lacks",
+   "exit": 1,
+   "failed": [
+    "test_a_log_that_does_not_give_the_cost_of_whole_episodes_of_one_version_is_refused[lines0-w2/1030 lacks a day]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "raise ValueError(f\"day {at['day']} of {episode} was served",
+   "new": "ValueError(f\"day {at['day']} of {episode} was served",
+   "exit": 1,
+   "failed": [
+    "test_an_episode_that_is_left_out_is_checked_like_the_others[wrong0-another name]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if len(sources) > 1 or len(models) > 1 or len(settings) > 1:",
+   "new": "if len(sources) > 1 or len(models) > 1:",
+   "exit": 1,
+   "failed": [
+    "test_an_episode_that_is_left_out_is_checked_like_the_others[wrong1-two settings]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if len(sources) > 1 or len(models) > 1 or len(settings) > 1:",
+   "new": "if len(models) > 1 or len(settings) > 1:",
+   "exit": 1,
+   "failed": [
+    "test_a_log_that_does_not_give_the_cost_of_whole_episodes_of_one_version_is_refused[lines7-evaluator.*guard]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "(\"prompt_sha256\", \"reply_sha256\")",
+   "new": "(\"reply_sha256\",)",
+   "exit": 1,
+   "failed": [
+    "test_a_line_from_file_that_the_run_it_names_does_not_have_is_refused[asker3-R-1 has no such call]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "(\"prompt_sha256\", \"reply_sha256\")",
+   "new": "(\"prompt_sha256\",)",
+   "exit": 1,
+   "failed": [
+    "test_a_line_from_file_that_the_run_it_names_does_not_have_is_refused[asker2-R-1 has no such call]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if run not in inputs:",
+   "new": "if False:",
+   "exit": 1,
+   "failed": [
+    "test_a_line_from_file_that_the_run_it_names_does_not_have_is_refused[None-R-1 is not among]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if os.environ.get(\"HARNESS_MOCK\") != \"1\" and any",
+   "new": "if False and any",
+   "exit": 1,
+   "failed": [
+    "test_a_log_that_does_not_give_the_cost_of_whole_episodes_of_one_version_is_refused[lines10-mock]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if not isinstance(c[\"charged_usd\"], int | Decimal) or c[\"charged_usd\"] < 0:",
+   "new": "if c[\"charged_usd\"] is None:",
+   "exit": 1,
+   "failed": [
+    "test_a_log_that_does_not_give_the_cost_of_whole_episodes_of_one_version_is_refused[lines12-booked]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if given[\"before\"] == \"llm-v1\" else {kind(",
+   "new": "if given[\"before\"] == \"x\" else {kind(",
+   "exit": 1,
+   "failed": [
+    "test_t4_3s_cost_is_open_to_the_warning_and_closed_to_the_second_decision"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if c[\"from\"] not in named:",
+   "new": "if False:",
+   "exit": 1,
+   "failed": [
+    "test_at_the_second_decision_a_cost_from_another_source_than_9_6_names_is_refused[llm-A-lines0-practice]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "a.get(\"left_out\", ())",
+   "new": "()",
+   "exit": 1,
+   "failed": [
+    "test_what_left_out_cannot_say_is_refused[left_out10-w3/1030 is in no log]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "[\"llm-C\"] if step < 4 else",
+   "new": "[\"llm-C\"] if step < 5 else",
+   "exit": 1,
+   "failed": [
+    "test_an_arm_that_the_step_has_cut_or_that_states_something_else_is_refused[llm-v1-4-arms0-llm-C]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "[\"pac-B\"] if step < 2 else",
+   "new": "[\"pac-B\"] if step < 3 else",
+   "exit": 1,
+   "failed": [
+    "test_the_second_decision_at_each_limit_and_one_cent_beside_it[2-arms10-1267.20-2-1140.48]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "else set()), arm)",
+   "new": "else set()) | set(a), arm)",
+   "exit": 1,
+   "failed": [
+    "test_an_arm_that_the_step_has_cut_or_that_states_something_else_is_refused[1-3-arms6-exactly]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "        lines = [json.loads(x, parse_float=Decimal)",
+   "new": "        (folder / run / \"result.json\").read_text()\n        lines = [json.loads(x, parse_float=Decimal)",
+   "exit": 1,
+   "failed": [
+    "test_the_mean_is_what_was_booked_over_the_number_of_days"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "unspent * Decimal(\"0.9\") / (1 + fee), [",
+   "new": "unspent * Decimal(\"0.90\") / (1 + fee), [",
+   "exit": 1,
+   "failed": [
+    "test_the_first_mode_writes_and_prints_the_same_bytes_as_before_t4_4a[config0-False-5e8381ab29e31f0ff064bef42d3b1cc83290c9b7c6d4ac01ae9030e2e0dbf872-aed14aca98ec77053023a6a66fc71606519978e11cbc570364e19487eae95411]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "and arm not in absent]:",
+   "new": "and arm not in absent and False]:",
+   "exit": 1,
+   "failed": [
+    "test_an_arm_that_is_open_and_not_in_the_input_needs_a_reason"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "or arm in given[\"arms\"]]:",
+   "new": "]:",
+   "exit": 1,
+   "failed": [
+    "test_a_statement_that_cannot_be_one_is_refused[wrong12-llm-B]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if arm not in opened or arm in given",
+   "new": "if arm in given",
+   "exit": 1,
+   "failed": [
+    "test_the_arms_that_need_a_reason_are_those_open_at_t4_3s_step[0-3-llm-A llm-A-practice llm-B llm-C pac-A pac-B]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "or not all(map(said, absent.values()))",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_a_statement_that_cannot_be_one_is_refused[wrong10-absent]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if \"ABC\".index(arm[4]) < len(models)]",
+   "new": "]",
+   "exit": 1,
+   "failed": [
+    "test_the_arms_that_need_a_reason_are_those_open_at_t4_3s_step[0-2-llm-A llm-A-practice llm-B pac-A pac-B]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "or len(set(models)) < len(models)",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_a_statement_that_cannot_be_one_is_refused[wrong3-models]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if not decided(given[\"t4_3\"]):",
+   "new": "if False:",
+   "exit": 1,
+   "failed": [
+    "test_a_statement_that_cannot_be_one_is_refused[wrong7-t4_3]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if run in named:",
+   "new": "if False:",
+   "exit": 1,
+   "failed": [
+    "test_a_run_gives_the_cost_of_one_arm_and_once[arms0-R-1 is named twice]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "not isinstance(a[\"runs\"], list) or ",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_a_run_gives_the_cost_of_one_arm_and_once[arms3-list]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if c[\"model\"] != (model :=",
+   "new": "if False and c[\"model\"] != (model :=",
+   "exit": 1,
+   "failed": [
+    "test_a_log_of_another_model_than_the_arms_is_refused[llm-A-R-1-lines0]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if len(sources) > 1 or len(models) > 1 or len(settings) > 1:",
+   "new": "if len(sources) > 1 or len(settings) > 1:",
+   "exit": 1,
+   "failed": [
+    "test_a_log_that_does_not_give_the_cost_of_whole_episodes_of_one_version_is_refused[lines6-two models]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "            raise ValueError(f\"left_out: {episode} is in no log of {', '.join(runs)}\")\n",
+   "new": "            return {}\n",
+   "exit": 1,
+   "failed": [
+    "test_what_left_out_cannot_say_is_refused[left_out10-w3/1030 is in no log]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "not in (\"guard\", \"practice\")",
+   "new": "not in (\"guard\", \"practice\", \"evaluator\")",
+   "exit": 1,
+   "failed": [
+    "test_only_a_pair_of_the_guard_or_a_practice_episode_can_be_left_out[1000-180]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "not in (\"guard\", \"practice\")",
+   "new": "not in (\"guard\", \"practice\", \"30-day episode\")",
+   "exit": 1,
+   "failed": [
+    "test_only_a_pair_of_the_guard_or_a_practice_episode_can_be_left_out[7-30]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "and set(x) == {\"episode\", \"decision\"} ",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_what_left_out_cannot_say_is_refused[left_out4-left_out]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "and decided(x[\"decision\"]) for x in out)",
+   "new": "for x in out)",
+   "exit": 1,
+   "failed": [
+    "test_what_left_out_cannot_say_is_refused[left_out5-left_out]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": " and len({x[\"episode\"] for x in out}) == len(out)",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_what_left_out_cannot_say_is_refused[left_out9-left_out]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "booked.values() if e not in out) / days",
+   "new": "booked.values()) / days",
+   "exit": 1,
+   "failed": [
+    "test_an_episode_that_10_4_leaves_out_is_out_of_the_mean_and_named_with_its_cost[40-5.0-200]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if k not in booked)",
+   "new": "if False)",
+   "exit": 1,
+   "failed": [
+    "test_what_was_booked_for_calls_that_were_asked_again_stands_beside_the_mean"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "max(x[\"reserve_usd\"] or 0",
+   "new": "min(x[\"reserve_usd\"] or 0",
+   "exit": 1,
+   "failed": [
+    "test_the_largest_reserve_of_the_arms_calls_is_the_one_that_counts"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "p[\"limit_usd\"] / 9 //",
+   "new": "p[\"limit_usd\"] / 10 //",
+   "exit": 1,
+   "failed": [
+    "test_an_outage_is_seen_beside_the_mean_with_the_number_that_the_free_tenth_holds"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "(*c.get(\"runs\", ()), *c.get(\"booked_by\", ()))",
+   "new": "c.get(\"runs\", ())",
+   "exit": 1,
+   "failed": [
+    "test_an_outage_is_seen_beside_the_mean_with_the_number_that_the_free_tenth_holds"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "        if run not in used:\n",
+   "new": "        if False:\n",
+   "exit": 1,
+   "failed": [
+    "test_everything_that_the_input_states_is_printed_and_in_the_result"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if (folder / run / \"llm_calls.jsonl\").exists() else None",
+   "new": "if True else None",
+   "exit": 1,
+   "failed": [
+    "test_everything_that_the_input_states_is_printed_and_in_the_result"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "{\"input\": given, ",
+   "new": "{",
+   "exit": 1,
+   "failed": [
+    "test_everything_that_the_input_states_is_printed_and_in_the_result"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "({given['t4_3']}), ",
+   "new": ", ",
+   "exit": 1,
+   "failed": [
+    "test_everything_that_the_input_states_is_printed_and_in_the_result"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "{float(given['unspent_usd']):,.2f} USD unspent, ",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_everything_that_the_input_states_is_printed_and_in_the_result"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "USD unspent, fee {given['fee']}",
+   "new": "USD unspent",
+   "exit": 1,
+   "failed": [
+    "test_everything_that_the_input_states_is_printed_and_in_the_result"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "models, A first: {', '.join(given['models'])}",
+   "new": "models",
+   "exit": 1,
+   "failed": [
+    "test_everything_that_the_input_states_is_printed_and_in_the_result"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if \"last_step\" in given else \"\")\n",
+   "new": "if False else \"\")\n",
+   "exit": 1,
+   "failed": [
+    "test_everything_that_the_input_states_is_printed_and_in_the_result"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if \"declined_at\" in given else \"\")\n",
+   "new": "if False else \"\")\n",
+   "exit": 1,
+   "failed": [
+    "test_everything_that_the_input_states_is_printed_and_in_the_result"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "        if \"iterations\" in a:\n",
+   "new": "        if False:\n",
+   "exit": 1,
+   "failed": [
+    "test_everything_that_the_input_states_is_printed_and_in_the_result"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "        if \"passed_over\" in a:\n",
+   "new": "        if False:\n",
+   "exit": 1,
+   "failed": [
+    "test_everything_that_the_input_states_is_printed_and_in_the_result"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "for x in found.get(arm, {}).get(\"left_out\", ()):",
+   "new": "for x in ():",
+   "exit": 1,
+   "failed": [
+    "test_everything_that_the_input_states_is_printed_and_in_the_result"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "for arm, why in given[\"absent\"].items():",
+   "new": "for arm, why in ():",
+   "exit": 1,
+   "failed": [
+    "test_everything_that_the_input_states_is_printed_and_in_the_result"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "    for run, x in rest.items():\n",
+   "new": "    for run, x in ():\n",
+   "exit": 1,
+   "failed": [
+    "test_everything_that_the_input_states_is_printed_and_in_the_result"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "given.get(\"last_step\", given[\"step\"]) != step",
+   "new": "given.get(\"last_step\", step) != step",
+   "exit": 1,
+   "failed": [
+    "test_at_the_second_decision_hari_is_told_when_the_step_falls[1-1180.79-3-True]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "        if p[\"tell_hari\"]:\n",
+   "new": "        if False:\n",
+   "exit": 1,
+   "failed": [
+    "test_at_the_second_decision_hari_is_told_when_the_step_falls[1-1180.79-3-True]"
+   ],
+   "verdict": "caught"
+  }
+ ]
+}
