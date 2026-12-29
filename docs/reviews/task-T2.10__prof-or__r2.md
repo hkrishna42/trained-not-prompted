@@ -1,0 +1,27 @@
+<!-- task:T2.10 | reviewer: prof-or | verdict: revise | 2026-12-29T16:48:16Z | S-0445 -->
+## Evidence checked
+- Round 2 of my review. Read in full: the new top of the package, `docs/review_responses/T2.10-round1.md`, `docs/realism_report.md` at 778e5e84. Also D-0580, and the ledger's events 5122, 5220, 5226, 5228, 5230 and 5234.
+- `git diff --stat 57d54e36 HEAD` over `analysis`, `src`, the page and the definitions names the page alone. `./h check` shows no line but PASS.
+- The moved means a day and the shares in long runs, held against the rows of R-20261229-143456-038866 that I printed in round 1: the same figures.
+- **The sentence on the quarters, counted again** from `tables/sizes.csv` and `tables/verdicts.csv` of R-20261228-121759-274aa8 with a few lines of my own in my scratch copy (not citable): 18, 17, 7, 0; 15, 7, 4, 0; 16, 9, 10, 0, and 42, 26 and 35 in all. The same counts as on the page.
+- The new figures 164, 191 and 158 of 200 for "too few" in group 4, from the same tables: they agree.
+- Not opened: `blobs/`, worlds, the tracker entry, prof-stats' new report. Its round 1 report I know only through the author's response. Not done: pytest; the source `gruen2007outofstock` itself, which I know through the scout's record (event 5228).
+
+**Round 1's findings.** 1 (direction), 2 (opening and figure), 3 (known design choice), 4 (reach of the check, long runs left out), 6 (level), 7, 8 and 9 are answered on the page, and I accept the answers. The auditor's weaker wording in 1.1 is better than mine. 5 is answered in part (below). Questions 1 to 4 are answered; T2.4d stays (event 5220) and the limitations are on record for T7.1 (event 5230).
+
+**What the package asks of me.**
+- *The quarters.* The sentence is right and claims no more than its counts. The passes gather where the fit's own error goes against the fault, and there are none in the last quarter of any kind. "Follow" is fair: `edges` is not in order in the middle, and the page prints all twelve counts. The other half of the evidence points the same way: with the set's true values the same fault passes in only 6, 2 and 10 of 200.
+- *My arithmetic on the links* is quoted rightly and marked as no run.
+- *The lean of H1 and H2 taken back after the result was known.* The reason is enough. It is arithmetic that anybody can repeat, it was raised by a reviewer and not by the author, the page still says that the first part alone would favour an arm that earns by cutting prices, and D-0580 leaves the abstract's "may favour" as it is.
+
+## Findings
+- [blocking] **1. Section 1.3 gives a wrong reason for setting the out-of-stock rate aside, and so leaves out what the rate does show.** The page says that 8 percent "is a share of items at one moment, and the table above gives a share of days in long runs, so the two are not to be compared as they stand". They can be compared. The rate at one moment, averaged over the moments of a period, is the share of item-days on which an item is missing. That is the unit of the table. It needs no figure on how long outages last. If all the long runs were empty shelves, these items would have been missing on at least 27.2 to 31.6 percent of days, short outages not counted. That is more than three times the audits' rate. What limits the comparison is something else: the audits cover other chains, other years and other items, perhaps faster ones, and the figure is second-hand. So the rate cannot tell how many of the runs were empty shelves, as the page says. It does make it unlikely that all of them were, unless these stores were far worse than the audited ones. That matters because "the shelf was empty" is the one reading under which the simulator is right, and the page now leaves it standing level with the other two. Replace the sentence on units with this bound and its limits. No new run and no new figure of ours is needed. `T2.10-round1.md` gives the same wrong reason in its row on finding 5 and should be corrected with it.
+- [minor] 2. Section 1.1 could tell a reader how to use its two parts: a lead that comes from cutting prices on these 39 items has to be read with the first part in mind. The protocol already prints the mean price relative to list and the share of days above list at each elasticity level (8.6), which shows which way an arm priced.
+- [minor] 3. Section 4 quotes "prof-or's arithmetic in its review" without a link. Name `docs/reviews/task-T2.10__prof-or__r1.md` and the rule, a margin widened by the root of (1+r)/(1-r), so that it can be repeated.
+- [minor] 4. A line in the opening and one in section 4 are broken in mid-sentence ("in the same four", "group 4. No"). It does not show when the page is rendered.
+
+## Questions
+1. Does the scout's source say which items the audits covered? If they were mostly fast sellers, say so beside the bound, since volume groups 2 to 5 are not the fastest.
+
+## Verdict
+revise, for one passage. Everything that I called blocking in round 1 is repaired, and repaired well: the page now opens with its largest gap, signs only what can be signed, and says where the protocol's own check stops short. What is left is one sentence in 1.3 that is wrong as arithmetic and that sets aside the only outside evidence on that gap, in the simulator's favour. With that sentence corrected as finding 1 describes, I would pass the page without a wider reading. The three minors are at the author's discretion. G2 still need not wait for T2.10b.
