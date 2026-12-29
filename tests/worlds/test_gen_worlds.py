@@ -1,5 +1,6 @@
 """What the world files hold: env_spec 5.1, 5.2, 10, 12.1 and 13, protocol 3.2 to 3.5, 7.5 (S8, S9) and 8.1, and 2.5's table.
 Every expected value is worked out here from the kit's tables, one field at a time, and none with the generator's code."""
+import json
 import math
 from fractions import Fraction
 
@@ -134,6 +135,27 @@ def test_the_elasticities_are_the_estimates_times_the_worlds_own_draw(run):
         assert w["skus"]["elasticity"] == close([-K.b_hat(sku) * x for sku, x in zip(run.shape.skus, r, strict=True)])
         for sku, x in zip(run.shape.skus, w["skus"]["draw_r"], strict=True):
             assert x == 1.0 if sku.source not in ("data", "weak") else 3 ** (-1 / 3) < x < 3 ** (1 / 3)
+
+
+@pytest.mark.parametrize("shape", [K.FULL, K.TINY], ids=lambda x: x.name)
+def test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others(shape, tmp_path):
+    """env_spec 16 item 19 (T2.6a). Asked of base_worlds alone. Through the command, the split test, check_world or the
+    checks of the inputs refuse most faults of this draw first, and then no test ever sees what was drawn."""
+    from analysis.calibration import m5
+    t = K.tables(shape)
+    K.write(tmp_path, t)
+    params, test_params = (json.loads((tmp_path / K.NAMES[k]).read_text()) for k in ("params", "test_params"))
+    calendar = m5.read_calendar(tmp_path / K.NAMES["calendar"], simulated=True)
+    roles = m5.split_stores(params["fitted"]["stores"])
+    made = K.gen().base_worlds(params, test_params, calendar, roles, t.secret)
+    worlds = [b.world for bases in made.values() for b in bases]
+    assert worlds
+    for w in worlds:
+        for sku, r, beta in zip(shape.skus, w["skus"]["draw_r"], w["skus"]["elasticity"], strict=True):
+            if sku.source in ("data", "weak"):
+                assert r != 1.0 and 3 ** (-1 / 3) < r < 3 ** (1 / 3) and beta == close(-K.b_hat(sku) * r)
+            else:
+                assert r == 1.0 and beta == close(-K.b_hat(sku))
 
 
 def test_the_two_draws_of_a_test_store_window_differ_in_the_draw_alone(run):
