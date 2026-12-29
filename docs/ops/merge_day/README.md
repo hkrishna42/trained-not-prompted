@@ -4,6 +4,8 @@ Written by the lead on 28 December 2026 (UTC). **Nothing below is done before Ha
 folder only read and write files that they are given, but for `filedec.sh`, which files decisions, and `addtasks.sh`, which adds tasks. They were in the lead's
 temporary folder before, which a restart can empty.
 
+amendment-v1.12-words.txt is the text put before Hari for a signature. protocol-author wrote it. It is no approval until the ledger holds Hari's signature on it.
+
 `OUT` is an empty folder outside the repository. `V` and `W` are the event numbers of Hari's two notes.
 
 ## 1. The approval
