@@ -2024,6 +2024,20 @@
     "test-engineer"
    ],
    "gate": "G3"
+  },
+  {
+   "id": "T2.10b",
+   "phase": "2",
+   "title": "The later count on simulated sales whose weeks hang together",
+   "owner": "stats-analyst",
+   "deps": [
+    "T2.10"
+   ],
+   "accept": "D-0374's later set is counted, as T2.10a-definitions.md sections 1.5 and 4 foresee it: simulated sales with a link between weeks whose strength is fixed on a page before the count, by a rule and from the realism run's printed numbers only, with no further read of the recorded sales. The registered run gives, for each row of the realism report, how often a right simulator and one wrong by the limit and by twice the limit get each verdict. The first rates stay beside it, it is labelled as added after the look, and docs/realism_report.md says what it changes in how sure each row is. No verdict, limit or definition of the frozen program changes.",
+   "review": [
+    "prof-stats"
+   ],
+   "gate": "G3"
   }
  ]
 }
