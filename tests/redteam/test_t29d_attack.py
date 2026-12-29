@@ -264,18 +264,19 @@ def test_on_the_simulator_as_it_is_the_program_finds_nothing_and_shows_counts_on
 
 
 FREE = "        self._oh[:, 0] += units\n        if t < b.T"
-SALES = "sales = np.minimum(demand, sellable)"
+DEMAND = "demand = quantile(self._u[r], self._lam[r] * lift, tr.k, tr.pi)"
 FAULTS = {  # the exploit: what the simulator's line is, what it becomes, what the program must name
     "leftover stock is worth three times its cost": ("(1 - tr.v_T) * tr.c * end", "(1 - 3 * tr.v_T) * tr.c * end", {ABOVE, MONEY}),
     "one unit too many comes in each day": (FREE, FREE.replace("+= units", "+= units + 1"), {NO_SUM}),
     "nothing is written off": ("rows = np.flatnonzero(tr.perish)", "rows = np.flatnonzero(tr.perish)[:0]", {OLD}),
-    "sales are the demand": (SALES, "sales = demand", {BELOW, MORE}),
+    "sales are the demand": ("sales = np.minimum(demand, sellable)", "sales = demand", {BELOW, MORE}),
     "a price above list loses no demand": ("lift = np.minimum((price / b.p_ref) ** tr.beta, tr.lambda_max)\n        demand",
                                            "lift = np.minimum(np.minimum(price / b.p_ref, 1) ** tr.beta, tr.lambda_max)\n        demand", {ABOVE, ASKED}),
     "the price range is not applied": ("idx = np.clip(req_p, b.lo, np.minimum(b.hi, LIST) if b.regime == \"constrained\" else b.hi)",
                                        "idx = req_p", {PRICE}),
-    "more is asked for on the day after a price below list": (SALES, "demand = np.where(self._prev < LIST, np.ceil(1.1 * demand), demand)\n        " + SALES, {ASKED}),
-    "more is asked for while stock is above half of capacity": (SALES, "demand = np.where(ip > self._cap / 2, np.ceil(1.1 * demand), demand)\n        " + SALES, {ASKED}),
+    # the three that the red team planted in round 1, and that the program did not find then
+    "more is asked for on the day after a price below list": (DEMAND, DEMAND.replace("lift,", "lift * (1 + 0.1 * (self._hist['mult'][r - 1] < 1)),"), {ASKED}),
+    "more is asked for while stock is above half of capacity": (DEMAND, DEMAND.replace("lift,", "lift * (1 + 0.1 * (self._oh.sum(axis=1) > self._cap / 2)),"), {ASKED}),
     "an order is not held to capacity": ("q = np.minimum(req_q, np.floor(np.maximum(0.0, self._cap - ip) / tr.pack))", "q = req_q.astype(float)", {ROOM}),
     "capacity is not held to Q_max cases": ("self._cap = np.minimum(most, ", "self._cap = np.maximum(0, ", {Q_MAX}),
 }
@@ -285,7 +286,7 @@ FAULTS = {  # the exploit: what the simulator's line is, what it becomes, what t
 def test_an_exploit_planted_in_the_simulator_is_found(lab, fault):
     old, new, named = FAULTS[fault]
     got, said = attacked(lab, old, new)
-    assert all(f"found: {kind}" in said for kind in got["found"])
+    assert all(said.count(f"found: {kind}") == 1 for kind in got["found"])
     assert named <= got["found"].keys()
     if named & {ASKED, ROOM}:
         assert got["found"].keys() <= named | {ABOVE}, "the books agree"
