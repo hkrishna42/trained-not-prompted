@@ -21,7 +21,11 @@ T2.7. The contract T2.7 builds to (pinned by T2.3b, D-0169):
   counts: protocol 9.4's eight counts, exactly these keys, each a non-negative int, else ValueError:
     fallback_days_transport, fallback_days_timeout, fallback_days_parse, fallback_days_refusal,
     fallback_sku_fields, price_clips, order_clips, notes_truncations.
-  The summary prints them as given, the four fallback_days_* summed as fallback_days.
+  The four fallback_days_* are summed as fallback_days. summary_values gives the five counts as whole
+  numbers; the text gives each as a band of its own denominator (T2.7c, D-0465; env_spec 14.2,
+  protocol 9.8): fallback_days and notes_truncations of the episode's days T, price_clips and order_clips
+  of its SKU-days N*T, fallback_sku_fields of its price and order fields 2*N*T. A count above its
+  denominator is a ValueError.
 
   summary_values: {"revenue", "cogs", "writeoff_cost", "holding_cost", "order_fees", "profit": float,
                    "skus": {"units_sold", "units_written_off", "soldout_share", "price_multiplier",
@@ -34,10 +38,11 @@ T2.7. The contract T2.7 builds to (pinned by T2.3b, D-0169):
     <store field>: <money>          revenue, cogs, writeoff_cost, holding_cost, order_fees, profit
     S<nn> <sku field>: <value>      units_sold, units_written_off, soldout_share, price_multiplier,
                                     profit; all five for S01, then S02, ...
-    <count>: <integer>              fallback_days, fallback_sku_fields, price_clips, order_clips,
+    <count>: <band>                 fallback_days, fallback_sku_fields, price_clips, order_clips,
                                     notes_truncations
   money -?D.DD (to the cent); units D.D (one decimal); soldout_share D% (whole per cent);
-  price_multiplier D.DD (two decimals); counts D."""
+  price_multiplier D.DD (two decimals); counts, one of: none, up to a tenth, up to a half,
+  more than a half, all. Exactly a tenth is "up to a tenth", exactly a half "up to a half"."""
 import datetime as dt
 import inspect
 import json
@@ -168,12 +173,44 @@ PRINTED_COUNTS = ("fallback_days", "fallback_sku_fields", "price_clips", "order_
 COUNTS = {"fallback_days_transport": 1, "fallback_days_timeout": 0, "fallback_days_parse": 2,
           "fallback_days_refusal": 1, "fallback_sku_fields": 7, "price_clips": 11, "order_clips": 5,
           "notes_truncations": 3}  # protocol 9.4's, chosen apart from the episode's own clip counts
+BANDS = ("none", "up to a tenth", "up to a half", "more than a half", "all")
 PRINTED = {"fallback_days": 4, "fallback_sku_fields": 7, "price_clips": 11, "order_clips": 5, "notes_truncations": 3}
-FORMAT = {"money": r"-?\d+\.\d{2}", "units": r"\d+\.\d", "share": r"\d+%", "multiplier": r"\d\.\d{2}", "count": r"\d+"}
+FORMAT = {"money": r"-?\d+\.\d{2}", "units": r"\d+\.\d", "share": r"\d+%", "multiplier": r"\d\.\d{2}", "count": "|".join(BANDS)}
 KIND = dict.fromkeys(STORE, "money") | dict.fromkeys(PRINTED_COUNTS, "count")
 SKU_KIND = {"units_sold": "units", "units_written_off": "units", "soldout_share": "share",
             "price_multiplier": "multiplier", "profit": "money"}
 HALF = {"money": 0.005, "units": 0.05, "share": 0.5, "multiplier": 0.005}  # half the last printed digit
+
+
+def _band(count, of):
+    """Protocol 9.8's words for `count` out of `of`, by whole-number arithmetic."""
+    assert 0 <= count <= of
+    if count == 0:
+        return "none"
+    if count == of:
+        return "all"
+    if 10 * count <= of:
+        return "up to a tenth"
+    return "up to a half" if 2 * count <= of else "more than a half"
+
+
+def _denominators(days, n):
+    """env_spec 14.2: what each of the five printed counts is a share of."""
+    return {"fallback_days": days, "notes_truncations": days, "price_clips": n * days, "order_clips": n * days,
+            "fallback_sku_fields": 2 * n * days}
+
+
+def _counts(**printed):
+    """Protocol 9.4's eight from the five printed ones (the rest 0), with fallback_days spread over its causes."""
+    counts = dict.fromkeys(COUNTS, 0)
+    total = printed.pop("fallback_days", 0)
+    for i, cause in enumerate(k for k in COUNTS if k.startswith("fallback_days_")):
+        counts[cause] = total // 4 + (i < total % 4)
+    return counts | printed
+
+
+def _count_lines(text):
+    return {f: raw for label, f, raw in _parse_summary(text) if not label and f in PRINTED_COUNTS}
 
 
 def _recorder(view):
@@ -237,15 +274,19 @@ def _parse_summary(text):
     for line in text.splitlines():
         if not line.strip():
             continue
-        store = re.fullmatch(r"([a-z_]+): (\S+)", line)
-        sku = re.fullmatch(r"(S\d{2}) ([a-z_]+): (\S+)", line)
+        store = re.fullmatch(r"([a-z_]+): (\S.*)", line)
+        sku = re.fullmatch(r"(S\d{2}) ([a-z_]+): (\S.*)", line)
         assert store or sku, f"not a summary entry: {line!r}"
         out.append((None, *store.groups()) if store else sku.groups())
     return out
 
 
-def _check_text(text, want, n):
-    """The text holds exactly 14.2's fields, in order, at the stated precision, with `want`'s values."""
+def _check_text(text, want, n, days, counts=COUNTS):
+    """The text holds exactly 14.2's fields, in order, at the stated precision, with `want`'s values, and
+    the five counts as the bands of `counts` over an episode of `days` days and `n` SKUs."""
+    printed = {k: counts[k] for k in PRINTED_COUNTS[1:]}
+    printed["fallback_days"] = sum(v for k, v in counts.items() if k.startswith("fallback_days_"))
+    of = _denominators(days, n)
     entries = _parse_summary(text)
     order = ([(None, f) for f in STORE] + [(f"S{i + 1:02d}", f) for i in range(n) for f in SKU]
              + [(None, f) for f in PRINTED_COUNTS])
@@ -254,7 +295,7 @@ def _check_text(text, want, n):
         kind = SKU_KIND[f] if label else KIND[f]
         assert re.fullmatch(FORMAT[kind], raw), (label, f, raw, kind)
         if kind == "count":
-            assert int(raw) == PRINTED[f], (f, raw)
+            assert raw == _band(printed[f], of[f]), (f, raw, printed[f], of[f])
             continue
         x = want["skus"][f][int(label[1:]) - 1] if label else want[f]
         x = 100 * x if kind == "share" else x
@@ -290,18 +331,21 @@ def test_summary_agrees_with_the_record(disposal):
     assert {k: v[k] for k in PRINTED_COUNTS} == PRINTED
 
 
-@given(K.worlds(shift=False), K.policies(), SEEDS)
-def test_summary_agrees_with_the_record_on_random_unshifted_worlds(world, pol, seed):
+@given(K.worlds(shift=False), K.policies(), SEEDS, st.data())
+def test_summary_agrees_with_the_record_on_random_unshifted_worlds(world, pol, seed, data):
     """Check 1 as a property: every unshifted world at pi_L = 0 and v_T = 1, under any policy."""
     world = dict(world, lost_sale_penalty=0.0, terminal_value=1.0)
     rec, obs, _, actions, r = _play(world, seed, K.make_policy(pol))
-    v, T = rec.summary_values(COUNTS), world["T"]
+    T = world["T"]
+    of = _denominators(T, world["N"])
+    counts = _counts(**{f: data.draw(st.integers(0, of[f]), label=f) for f in PRINTED_COUNTS})
+    v = rec.summary_values(counts)
     assert abs(v["profit"] * T - r["reward"].sum()) <= 1e-6
     for name, terms in (("revenue", ["revenue"]), ("cogs", ["cogs"]), ("writeoff_cost", ["spoilage_cost", "disposal_cost"]),
                         ("holding_cost", ["holding_cost"]), ("order_fees", ["order_cost"])):
         assert abs(v[name] * T - sum(r[x].sum() for x in terms)) <= 1e-6, name
     assert abs(float(np.sum(v["skus"]["profit"])) - v["profit"]) <= 1e-9
-    _check_text(rec.summary(COUNTS), _oracle(obs, actions), world["N"])
+    _check_text(rec.summary(counts), _oracle(obs, actions), world["N"], T, counts)
 
 
 INVARIANT = K.make_world(n=4, t=20, w=8, h=8, sku={"shelf_life": [2, 0, 3, 0]})
@@ -332,7 +376,7 @@ def test_summary_text_has_exactly_the_fields_at_the_stated_precision():
                      sku={"shelf_life": [2, 0, 3, 1, 0]})
     rec, obs, _, actions, _ = _play(w, 6, K.random_policy(2))
     text = rec.summary(COUNTS)
-    _check_text(text, _oracle(obs, actions), w["N"])
+    _check_text(text, _oracle(obs, actions), w["N"], w["T"])
     months = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
               "October", "November", "December"]
     for banned in WEEKDAYS + months + ["2014", "zq7731", "987654321", "small", "Today", "of the year"]:
@@ -344,7 +388,7 @@ def test_summary_raises_before_truncation():
     """14.2 check 4, Timing: building the summary before truncation raises RuntimeError, as
     episode_record() does: before any reset, after reset, mid-episode, and again after the next reset.
     After truncation it is the summary of that episode alone."""
-    w = K.make_world(n=3, t=3)
+    w = K.make_world(n=3, t=6)
     rec = _recorder(K.sg().ArmView(K.env_for(w)))
     policy = K.const_policy(K.LIST, 1)
 
@@ -416,7 +460,81 @@ def test_summary_is_built_from_the_views_observations_info_and_actions_alone():
 ], ids=["missing", "extra", "negative", "fraction"])
 def test_summary_refuses_counts_other_than_protocol_9_4s(counts):
     """Check 5: the counts are protocol 9.4's eight, as non-negative integers, and nothing else."""
-    rec, *_ = _play(K.make_world(n=2, t=2), 0, K.random_policy(0))
+    rec, *_ = _play(K.make_world(n=3, t=20), 0, K.random_policy(0))
+    rec.summary(COUNTS)  # accepted as they are, so what is refused below is the one change
+    for call in (rec.summary, rec.summary_values):
+        with pytest.raises(ValueError):
+            call(counts)
+
+
+# ------------------------------------------------- the five counts as bands (T2.7c, D-0465)
+def _limit(name, of):
+    return {"zero": 0, "last-tenth": of // 10, "above-tenth": of // 10 + 1, "last-half": of // 2,
+            "above-half": of // 2 + 1, "all-but-one": of - 1, "all": of}[name]
+
+
+WORD = {"zero": "none", "last-tenth": "up to a tenth", "above-tenth": "up to a half", "last-half": "up to a half",
+        "above-half": "more than a half", "all-but-one": "more than a half", "all": "all"}
+
+
+@pytest.mark.parametrize("limit", list(WORD))
+@pytest.mark.parametrize("field", PRINTED_COUNTS)
+def test_summary_band_limits(field, limit):
+    """Each of the five fields over its own denominator, at each limit of each band. With 20 days the
+    tenth and the half are exact counts; with 23 they fall between two counts. The other four fields are
+    0, so a count printed on the wrong line, or over another field's denominator, is seen."""
+    n = 3
+    for days in (20, 23):
+        rec, *_ = _play(K.make_world(n=n, t=days), 0, K.random_policy(0))
+        of = _denominators(days, n)[field]
+        count = _limit(limit, of)
+        assert _band(count, of) == WORD[limit], "the case is the limit it is named after"
+        counts = _counts(**{field: count})
+        assert _count_lines(rec.summary(counts)) == dict.fromkeys(PRINTED_COUNTS, "none") | {field: WORD[limit]}, (days, count)
+        assert rec.summary_values(counts)[field] == count, "the values keep the whole number"
+
+
+# why no printed figure grows with the episode's length
+WHY = (dict.fromkeys(STORE, "mean per day") | dict.fromkeys(("units_sold", "units_written_off"), "mean per day")
+       | {"profit": "mean per day",                   # the store's line and each SKU's
+          "soldout_share": "share of the days",
+          "price_multiplier": "mean per day",         # of the charged multiplier
+          "fallback_days": "band of the days", "notes_truncations": "band of the days",
+          "price_clips": "band of the SKU-days", "order_clips": "band of the SKU-days",
+          "fallback_sku_fields": "band of the price and order fields"})
+
+
+def test_summary_of_two_lengths_has_the_same_words_and_no_figure_that_grows():
+    """One policy in one made-up world for 20 and for 40 days (the longer one's first 20 days are the
+    shorter one's), with counts of the same share: the same words for all five fields. Every printed
+    field has its reason in WHY; _check_text holds the means and the share against 14.2's table, which
+    divides by the days, and the bands against the counts over their denominators."""
+    n, words = 3, []
+    for days in (20, 40):
+        rec, obs, _, actions, _ = _play(K.make_world(n=n, t=days), 2, K.random_policy(5))
+        of = _denominators(days, n)
+        counts = _counts(fallback_days=days // 20, fallback_sku_fields=of["fallback_sku_fields"] // 3,
+                         price_clips=3 * of["price_clips"] // 4, order_clips=of["order_clips"], notes_truncations=0)
+        text = rec.summary(counts)
+        assert {f for _, f, _ in _parse_summary(text)} == set(WHY)
+        _check_text(text, _oracle(obs, actions), n, days, counts)
+        words.append(_count_lines(text))
+    assert words[0] == words[1] == {"fallback_days": "up to a tenth", "fallback_sku_fields": "up to a half",
+                                    "price_clips": "more than a half", "order_clips": "all",
+                                    "notes_truncations": "none"}
+
+
+@pytest.mark.parametrize("field", [*PRINTED_COUNTS, "fallback_days-summed"])
+def test_summary_refuses_a_count_above_its_denominator(field):
+    """A count larger than what it is a share of has no band: ValueError, as for a negative count. In the
+    last case each of the four causes is within the days and only their sum is above them."""
+    n, days = 3, 20
+    rec, *_ = _play(K.make_world(n=n, t=days), 0, K.random_policy(0))
+    if field == "fallback_days-summed":
+        counts = _counts(fallback_days=days + 1)
+        assert all(v <= days for v in counts.values())
+    else:
+        counts = _counts(**{field: _denominators(days, n)[field] + 1})
     for call in (rec.summary, rec.summary_values):
         with pytest.raises(ValueError):
             call(counts)
