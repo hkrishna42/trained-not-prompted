@@ -605,8 +605,9 @@ def test_a_training_run_is_no_set_of_dev_records(lab):
     campaign(lab)
     ledger = lab.root / "events.jsonl"
     ledger.write_text("".join(json.dumps(e) + "\n" for e in lab.events))
-    with pytest.raises(R.Refused, match="second look at 10 episodes"):
-        R.dev_records(ledger, lab.runs, [lab.made[105]], constructed=True)
+    rows = R.dev_records(ledger, lab.runs, [lab.made[105]], constructed=True)
+    with pytest.raises(R.Refused, match="was played twice in the runs given"):
+        A.sensitivity_records(rows, ["H2"], {})
     log = R.Log(lab.events, {}, {"lost_remote": [], "stale": {}}, {}, {}, {}, {}, ())
     R.read_runs(log, lab.runs, True)
     assert {k[1:]: r["checkpoint"] for k, r in log.runs[lab.made[105]].records.items()} == {(*p, 105): 20 for p in PAIRS}
