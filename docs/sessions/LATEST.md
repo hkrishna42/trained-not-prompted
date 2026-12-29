@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T05:20:08Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 73/139 done. Ledger: 5074 events.
+== LAB BRIEF 2026-12-29T05:20:35Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 73/139 done. Ledger: 5075 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
@@ -20,9 +20,9 @@ Ready to start (dependencies met):
   T4.4a llm-engineer       The cost rule's second use: before each prompt attempt as a warning, and once more after the last model arm is frozen
   T4.2e llm-engineer       A reply under another model's name: the client and the runner follow protocol v1.11.0
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it
-Last handover (2026-12-29T05:13:03Z by lead):
-  T3.7e: stats-analyst held its programs against protocol v1.11.0; one sentence changed (D-0549, S10: comes from the data, not calibrated), merged at 81a017e55cd1e362fa88d3f3dbf6f26b124b191e; R-20261229-045828-79dae1 from main 1555 passed, as noted before the run. D-0550 gives T3.7f two texts that had no owner. Round 2 of its review is requested and both reviewers are at work. T2.8 is ready to run (docs/review_responses/T2.8-expected.md) and waits for Hari's signature. Main is pushed at ae1f9f5e.
-  NEXT: (1) prof-stats (af701a1bbd307dd25) and integrity-auditor (affff3555a477e554) report on T3.7e, round 2; no verdict in a note or commit title before both have filed. If both pass: stats-analyst answers in docs/review_responses/T3.7e-round2.md and closes the task (a sonnet agent can do it, as for T3.5b). (2) Look for a new event signed by hari on T2.6e. When it is there: check its text, ./h question 
+Last handover (2026-12-29T05:20:32Z by lead):
+  T3.7e, round 2 has both reports: prof-stats passes (event 5072), the integrity-auditor asks for changes (event 5073). Two ways to a closed figure of a small group from open files, shown on constructed stores only; no arm has a score, so nothing of the study is out. The auditor's trials are kept in docs/review_packages/T3.7e-r2-trials.py.txt. The repair is planned for after the usage reset on 2 January 2027; it is not on the way to the first experiment. T2.8 is ready to run (docs/review_responses/T2.8-expected.md) and waits for Hari's signature. No agent is at work.
+  NEXT: (1) Look for a new event signed by hari on T2.6e. When it is there: check its text, ./h question answer Q-044 with --signed, lift the hold by a note, then run-operator (a5895b9336367dbd1) makes T2.8's runs 1 to 3 and run 4 from main (page T2.8-expected.md, section 2; environment run-env-t28-main filled from uv.lock at that commit), request T2.6b's review (fresh prof-or), D-0535's open record by ca
   RISKS: D-0538 waits for Hari: no run on the study's worlds until then. No official run of an arm that calls a model before T4.2e is closed, and none played on from file before the integrity-auditor's check of its note is filed; code enforces neither, the task list holds the first through T4.3 and T5.5. Nev
 Reviews not yet passed:
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r2.md)
