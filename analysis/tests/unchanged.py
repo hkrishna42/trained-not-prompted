@@ -22,7 +22,8 @@ from campaigns import checked, one_shift_level, small_models, tier2, whole
 from analysis import confirm as A
 
 ADDED = {"pairs_with_a_seed_missing_otherwise", *(f"pairs_{k}" for k in range(100, 110))}  # 7.1 and 7.2: the counts beside the figures
-REWORDED = {"its episodes failed twice": "its episodes twice lost days to technical failures"}  # 13.2 of v1.11.0
+NEW_TABLES = {"further_tests", "closing_notes", "closing_notes_without_outcome"}  # they have to be empty here
+REWORDED ={"its episodes failed twice": "its episodes twice lost days to technical failures"}  # 13.2 of v1.11.0
 FAMILIES = ("H2", "H1", "H3", "H4", "H5")
 
 
@@ -97,7 +98,7 @@ def dump(file, n):
 def same(old, new, at=""):
     """(every difference, how many added fields)."""
     if isinstance(old, dict) and isinstance(new, dict):
-        extra = {k for k in new.keys() - old.keys() if k in ADDED or k == "further_tests" and not new[k]}
+        extra = {k for k in new.keys() - old.keys() if k in ADDED or k in NEW_TABLES and not new[k]}
         out, count = [f"{at}/{k}: only in {'today' if k in new else 'the older'}" for k in sorted(old.keys() ^ new.keys() - extra)], len(extra)
         for k in old.keys() & new.keys():
             found, n = same(old[k], new[k], f"{at}/{k}")

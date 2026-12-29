@@ -145,7 +145,10 @@ class Lab:
             self.event("answer", "hari", {"id": f"Q-{n:03d}", "text": "yes"})
         return f"Q-{n:03d}"
 
-    def close(self, block, excused="none", actor="integrity-auditor", listed=None, after=None):
+    def close(self, block, excused="none", actor="integrity-auditor", listed=None, after=None, read=False):
+        """read: whether the decision in `after` says that a score or a profit of the block had been read."""
+        if after:
+            self.config.setdefault("corrected", {})[after] = read
         listed = listed or sha(Path(self.config["lists"][str(block)][-1]).read_bytes())
         return self.note(f"CLOSED {block} | list={listed} | excused={excused}{f' | after={after}' if after else ''}\nIn words: constructed.", actor)
 

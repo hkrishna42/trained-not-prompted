@@ -27,6 +27,8 @@ The configuration is one JSON object:
   lost_remote    [{run_id, arm, campaign, worlds, cmd, decision}], remote runs that left no manifest
   cost_decision  T4.3's decision, which stands before the lists of tier1-v1; null only while `release` is given
   release        the decision by which Hari released tier1-v1 before T4.3's, if he did (10.1)
+  corrected      {decision that a later closing note names in `after=`: whether it says that a score or a profit of the block had been read (10.3)}
+  contradicted   {episode: the number of the integrity-auditor's note by which its runs show another cause than an earlier closing note gave it (10.3)}
   declined       {block: the number of Hari's signed note that he does not raise the cap (10.3)}
   family_reports {run that loaded worlds it did not declare: the number of the integrity-auditor's note on it (7.1)}
   test_worlds    {path: sha256} of every file under the test-worlds freeze, needed for such a run only
@@ -59,6 +61,7 @@ import json
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
+from itertools import pairwise, product
 from pathlib import Path
 
 import numpy as np
@@ -71,7 +74,8 @@ LOADS = {"test": {"test"}, "shift": {"shift", "variant"}}  # env_spec 14.7; any 
 OPEN = {"train", "dev", "small"}
 NOTES = {"RETRY 10.4": ("machine-lost", "out-of-memory", "disk", "provider-outage", "served-mismatch"),
          "REPLAY 10.5": ("budget-stop",), "REPLAY 9.4": ("programming-error",)}  # the causes that each kind can have
-CAUSES = {c for causes in NOTES.values() for c in causes} | {"not-run", "other"}  # of a closing note (W6)
+OWN, REMOVED = "programming-error", "file-removed"  # the two causes in 10.3's closing note that 7.1 has a condition for
+CAUSES = {c for causes in NOTES.values() for c in causes} | {"not-run", "other", REMOVED}  # of a closing note (W6)
 COUNTS, UNUSED, MISSING = "the record counts", "the record is not used", "the episode is missing"  # W3, C3
 FAILURES = {"provider outage": "an outage", "served-model mismatch": "a served-model mismatch"}  # what the runner calls them (9.4, 10.4)
 NO_HASH = "code hash not on file"
@@ -453,7 +457,7 @@ def read_closing(event, blocks):
         name, _, cause = item.rpartition(":")
         cause, _, decision = cause.partition("+")
         k = parse_episode(name)
-        if not k or cause not in CAUSES or decision and not re.fullmatch(r"D-\d+", decision) or cause == "other" and not decision:
+        if not k or cause not in CAUSES or decision and not re.fullmatch(r"D-\d+", decision) or cause in ("other", REMOVED) and not decision:
             return None
         said[k] = (cause, decision or None)
     return int(m[1]), Closing(event, m[2], said, m[4])
@@ -491,12 +495,15 @@ def recount(log, what, entry, after, groups):
 
 
 def at_first_closing(log, blocks):
-    """10.3: the ledger as it stood at the first closing note of each of these blocks that has more than one, or None if none has. For such a
-    block its later runs, notes and decisions are left out. A list that was extended since is not put back: the note's hash is then not the
-    list's, and the block counts as not closed."""
-    ends = {b: notes[0].event["seq"] for b, notes in closing_notes(log, blocks).items() if len(notes) > 1}
-    if not ends:
-        return None
+    """10.3: the ledger as it stood at the first closing note of each of these blocks that has more than one, or None if none has."""
+    first = {b: notes[0] for b, notes in closing_notes(log, blocks).items() if len(notes) > 1}
+    return at_closing(log, blocks, first) if first else None
+
+
+def at_closing(log, blocks, chosen):
+    """The ledger as it stood at one closing note of each block in chosen, {block: that note}. For such a block its later runs, notes and decisions are left
+    out. A list that was extended since is not put back: the note's hash is then not the list's, and the block counts as not closed."""
+    ends = {b: note.event["seq"] for b, note in chosen.items()}
 
     def late(event, b):
         return b in ends and event["seq"] > ends[b]
@@ -510,6 +517,87 @@ def at_first_closing(log, blocks):
             for name, r in log.runs.items() if r.home not in first or not r.follows(first[r.home])}
     told = [d for d in log.config["decisions"] if not late(log.decision(d["id"]), log.listed.get(parse_episode(d["episode"]), (None,))[0])]
     return replace(log, events=[e for e in log.events if e["type"] != "note" or not late(e, of(e))], runs=runs, config=log.config | {"decisions": told}, first=True)
+
+
+def had_been_read(log, b, later):
+    """10.3: whether a score or a profit of the block had been read before this closing note: by the decision that it names, as `corrected` has it, or by the
+    ledger, if an analysis run that gives them had begun before it and did not refuse (U2, U10)."""
+    if log.config.get("corrected", {}).get(later.after, True):
+        return True
+    ends = {e["data"]["run_id"]: e["data"] for e in log.of("run_end")}
+
+    def refused(run):
+        file, end = log.folder / run / "stdout.log", ends.get(run)
+        if not end or not end["exit"] or not file.is_file() or end["files"].get("stdout.log", {}).get("sha") != sha(file):
+            return False
+        return ([x for x in file.read_text(errors="replace").splitlines() if x.strip()] or [""])[-1].startswith("refused: ")
+
+    def reads(d):
+        return (d["kind"] == "analysis" and any(i in log.runs and log.runs[i].home == b for i in d["inputs"])
+                and ("analysis.confirm", "checks") not in pairwise(d["cmd"]) and not refused(d["run_id"]))
+    return any(e["seq"] < later.event["seq"] and reads(e["data"]) for e in log.of("run_start"))
+
+
+@dataclass
+class Under:
+    """The checked records under one combination of closing notes that counts (10.3)."""
+    notes: dict                    # block: (the earlier note, why it has no outcome of its own, so that only its entries bind; or None)
+    checked: object
+    by: list                       # the decisions that say what was corrected
+
+
+def binding(c, b):
+    """[(an earlier closing note of the block that binds, why it has no outcome of its own or None, the decision on its correction)]. One that was corrected
+    before anything of the block had been read binds nothing. Of one before the last reopening by 10.6 only entries bind."""
+    log, out = c.log, []
+    notes = closing_notes(log, (b,))[b]
+    reopened = max((log.decision(d)["seq"] for name, d in log.config["stale"].items()
+                    if (r := log.runs[name]).home == b or any(log.listed.get(k, (None,))[0] == b for k in r.keys)), default=0)
+    for note, later in pairwise(notes):
+        if had_been_read(log, b, later):
+            why = "a repair under 10.6 reopened the block after it" if note.event["seq"] < reopened else None
+            if not why:
+                then = check(at_closing(log, tuple(c.closed), {b: note}), (b,))
+                why = then.closed[b] or then.open and f"stop {then.open[0]['stop']} at {', '.join(then.open[0]['episodes'])}: {then.open[0]['what']}" or None
+            out.append((note, why, later.after))
+    return out
+
+
+def entries(c, b, note):
+    """10.3: the entries of a closing note without an outcome that still bind: those that differ from the last note's, unless the runs of the episode show another
+    cause, by the integrity-auditor's note in `contradicted`, or a completed episode that counts, or 10.6 made a run of it stale. Nothing of this contradicts
+    a removed file."""
+    last, contradicted = closing_notes(c.log, (b,))[b][-1].said, c.log.config.get("contradicted", {})
+    stale, out = {k for r in c.stale if c.log.decision(r.stale)["seq"] > note.event["seq"] for k in r.keys}, {}
+    for k, (cause, decision) in note.said.items():
+        if k not in c.log.listed or cause == last.get(k, (None,))[0] or k in stale:
+            continue
+        if show(k) in contradicted:
+            if cause == REMOVED:
+                raise Refused(f"`contradicted` names {show(k)}, whose cause was file-removed, and only 10.4's search can contradict that (10.3)")
+            if not any(e["seq"] == contradicted[show(k)] for e in c.log.of("note", "integrity-auditor")):
+                raise Refused(f"`contradicted` gives {show(k)} an event that is no note of the integrity-auditor (10.3)")
+        elif k not in c.records or cause == REMOVED:
+            out[k] = (cause, decision)
+    return out
+
+
+def under_notes(c, found):
+    """10.3: [Under for every combination of one closing note from each of these blocks], that of the last notes left out. found: {block: its earlier notes that
+    bind, as binding() has them}."""
+    options = {b: [(n, why, by) for n, why, by in some if not why or entries(c, b, n)] for b, some in found.items()}
+    out = []
+    for pick in product(*([*some, None] for some in options.values())):
+        chosen = {b: x for b, x in zip(options, pick, strict=True) if x}
+        if chosen:
+            whole = {b: n for b, (n, why, _) in chosen.items() if not why}
+            then = check(at_closing(c.log, tuple(c.closed), whole), tuple(c.closed)) if whole else c
+            put = {k: x for b, (n, why, _) in chosen.items() if why for k, x in entries(c, b, n).items()}
+            on_file = {k: results_on_file(then, then.attempts.get(k, [])) for k, (cause, _) in put.items() if cause == REMOVED}
+            out.append(Under({b: (n, why) for b, (n, why, _) in chosen.items()}, replace(
+                then, records={k: r for k, r in then.records.items() if k not in put}, missing=then.missing | put,
+                on_file={k: r for k, r in then.on_file.items() if k not in put} | on_file), list(dict.fromkeys(by for *_, by in chosen.values()))))
+    return out
 
 
 # ----------------------------------------------------------------------------------------------- 7.1's checks
@@ -722,6 +810,14 @@ def files_differ(run, notes):
     return f"{len(bad)} files differ from their recorded hashes or are absent: {', '.join(bad[:5])}" if bad else None
 
 
+def results_on_file(c, tried):
+    """The finished records among these attempts whose file has the hash that the ledger or, for a run without an end, the last note on it gives."""
+    def filed(run):
+        said = [n.files.get("episodes.jsonl") for n in c.notes if n.failed == run.id][-1:]
+        return run.end["files"].get("episodes.jsonl", {}).get("sha") if run.end else said and said[0]
+    return [t["record"] for t in tried if t["record"] and filed(t["run"]) == sha(t["run"].folder / "episodes.jsonl")]
+
+
 def differences(first, later, k):
     """Stop 8: (what differs between two finished records of one episode, or None; the SKUs that 10.4 excepts and that differ)."""
     reports = [(run.skus.get(k) or {}).get("reference_report") or {} for run in (first, later)] if k[0] == "hindsight" else []
@@ -795,11 +891,12 @@ def without_record(k, b, tried, closings, on_run, log, stop, found, c, read):
     episode that was never tried (F2)."""
     last = tried[-1]["run"] if tried else None
     note = next((n for n in on_run[last.id]), None) if last else None
-    known = "not-run" if not last else "budget-stop" if last.budget_stop and k not in last.records else note and (
+    own = any(n.broke == k for t in tried for n in on_run[t["run"].id])  # 10.3: it stays the cause, whatever came after it
+    known = OWN if own else "not-run" if not last else "budget-stop" if last.budget_stop and k not in last.records else note and (
         note.cause if note.broke in (None, k) else None)
     said = closings[-1].said.get(k, (None, None)) if closings else (None, None)
     failed = [t for t in tried if t["record"] is None and not t["run"].budget_stop and not t["refused"]]
-    broke = any(n.broke == k for t in tried for n in on_run[t["run"].id]) or said[0] == "programming-error" and bool(failed)
+    broke = own or said[0] == OWN and bool(failed)
     ruled = [x["decision"] for x in found if x["episodes"] == [show(k)] and x["decision"] and x["outcome"] == MISSING]
     left_out = [d["id"] for d in log.config["decisions"] if d["stop"] == "10.4" and d["episode"] == show(k) and failed]
     if known in ("not-run", "budget-stop"):
@@ -811,7 +908,9 @@ def without_record(k, b, tried, closings, on_run, log, stop, found, c, read):
     ruled += left_out
     if read:
         c.missing[k] = (said[0] or known or None, ruled[0] if ruled else None)
-        if known and said[0] and said[0] != known or said[0] == "not-run" and tried:
+        if said[0] == REMOVED:  # 7.1: any result of the episode that is on file counts for its arm's lowest and highest NS
+            c.on_file[k] = results_on_file(c, tried)
+        if known and said[0] and said[0] != known and (said[0] != REMOVED or own) or said[0] == "not-run" and tried:
             c.closed[b] = f"the closing note gives {show(k)} the cause {said[0]}, and the runs show {known or 'an attempt'}"
 
 
@@ -859,6 +958,8 @@ def why_open(b, closings, c, log):
     for n in closings[1:]:
         if not any(e["data"]["id"] == n.after and e["seq"] < n.event["seq"] for e in log.of("decision")):
             return f"the closing note {n.event['seq']} is not the block's first, and names no decision filed before it"
+        if not isinstance(log.config.get("corrected", {}).get(n.after), bool):
+            return f"the configuration's `corrected` does not say whether {n.after} has a score or a profit read (10.3)"
     n = closings[-1]
     missing = {k: v for k, v in c.missing.items() if log.listed[k][0] == b}
     late = [r.id for r in log.runs.values() if r.home == b and max(r.seq, r.end_seq or 0) > n.event["seq"]
