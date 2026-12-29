@@ -246,3 +246,11 @@ def test_no_group_has_a_count_of_cases_or_days_by_any_name(skus):
     """D-0601: these keys and no others, in every class and in the total."""
     got = capacity_groups(rows("medium", range(5)) + rows("short", skus))
     assert {key for group in got.values() for key in group} == {"items_at_least", "share_bound", "lost_units", "lost_share"}
+
+
+def test_the_36_worlds_with_four_seeds_get_no_verdict(tmp_path):
+    """The full set is 36 worlds and 180 pairs, not the worlds alone."""
+    out, res = ladder(tmp_path, three({(f"w{i}", s): (1, 2, 3) for i in range(36) for s in range(4)}))
+    assert out.returncode == 0, out.stderr
+    m = res["metrics"]
+    assert (m["worlds"], m["pairs"], m["full_set"], m["ladder_holds"]) == (36, 144, False, None)
