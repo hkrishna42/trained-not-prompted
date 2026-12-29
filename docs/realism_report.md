@@ -7,7 +7,8 @@ do not settle it, and in 10 the difference is within the limit.** The four come 
 **Two more differences have no verdict, and the first is this report's largest in shares of days.** In four of the five volume groups
 27.2 to 31.6 percent of the recorded days stand in long runs without a sale, and 1.0 to 2.9 percent of the simulated days (1.3; the
 fifth group's numbers are withheld). It has no verdict because the data cannot say whether those were empty shelves, days without
-demand or an item that was off sale. And the level of demand is off: over all days the simulator's mean lies above the recorded sales in the same four
+demand or an item that was off sale. And the level of demand is off: over all days the simulator's mean lies above the recorded sales
+in the same four
 groups. With the long runs left out it lies above them in groups 1, 4 and 5, about even in group 3 and below in group 2 (1.2). No limit
 was set for the level beforehand, so it has no verdict either.
 
@@ -218,7 +219,8 @@ separate confirmations.
   (0.467). Their intervals are probably too short, so "within the limit" is less sure there than it looks, and the count's rates do
   not describe them. **The first to doubt, of those whose link is printed, is zero days in group 5.** It has the strongest link of
   those printed: with an interval widened for it by a rough rule, it would stand at its limit. Zero days in group 1 cannot be placed,
-  because the number for its link is withheld. The words "a difference is there" would go for that row and for high days in group 4. No
+  because the number for its link is withheld. The words "a difference is there" would go for zero days in group 5 and for high days in
+  group 4. No
   "unlike" in daily sales would go. That is prof-or's arithmetic in its review and no run; T2.10b is to count it.
 - **Zero days, groups 3 and 5: the way of fitting can hide a fault.** In the count a right simulator had too few zero days once it was
   fitted, by 0.38, 0.63 and 0.38 limits in group 5 (`nb`, `zinb`, `edges`) and by 0.25 in group 3 of `zinb`. A simulator with too many
