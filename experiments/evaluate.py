@@ -103,8 +103,9 @@ any arm's after a run that ended ok and has no episodes.jsonl on record.
   files=lost:<day> the later days come from the latest run before it that has them, and if the two files differ on a day that both
   have, the run is refused. Attempts count
   that are not stale (as C4 of ./h check has it) and, outside the test and shift worlds, only those of the same campaign and version of the arm.
-- The run is refused if a file has not the sha256 on record, if one is gone and the note does not say files=lost (it was there if the
-  ledger or a note has its sha256, or if api_calls or a trajectory shows that a day was played), and if one has a line
+- The run is refused if a file has not the sha256 on record, if one is gone and the last note on its own run does not say files=lost (it was
+  there if the ledger or that note has its sha256, or if a trajectory or, for a call log, a record in episodes.jsonl or api_calls shows
+  that a day was played; for an arm that calls no model, files=lost in the note that serves the new run is enough), and if one has a line
   that cannot be read or lacks a day before one that it has. With files=lost:<day> the file is read up to that day only, so nothing behind
   it matters. On record is the ledger's or, if the harness recorded no end of that run, the one in the last note that cites it.
 - An episode of a run that is set aside, by the decision that this run or the one that it repeats was started with, is played from that run's
@@ -898,22 +899,26 @@ class Past:
         return data if data is not None and sha256(data) == sha else None
 
     def read(self, run, name):
-        """The bytes of a file of the run, which must be the one on record. None if the run ended before it had such a file, or if the file is
-        gone and the note that serves this run says `files=lost`."""
+        """The bytes of a file of the run, which must be the one on record. None if the run ended before it had such a file. kept() does not ask
+        for one that the last note on that run calls lost. An arm that calls no model repeats its answers, so there `files=lost` in the note
+        that serves this run covers the earlier runs' files too: 10.4 has it play from day 0 if no run still has one."""
         data, folder = self.intact(run, name), self.results / run.id
         if data is None and (folder / name).exists():
             raise Refused(f"{name} of {run.id} has not the sha256 on record")
         n, on_record = self.told(run), name in run.files or not folder.is_dir() or self.shows(run, name)
-        if data is None and self.note.lost != 0 and (on_record or n and name in n.hashes):
-            raise Refused(f"{name} of {run.id} is gone, and note {self.note.seq} does not say files=lost")
+        if data is None and (self.note.lost != 0 or self.arm in MODEL_ARMS) and (on_record or n and name in n.hashes):
+            raise Refused(f"{name} of {run.id} is gone, and {f'note {n.seq} does not say' if n else 'no note on that run says'} files=lost")
         return data
 
     def shows(self, run, name):
-        """Whether another file of the run shows that a day was played whose answer stood in this one (D-0539): result.json's api_calls or the
-        episode's trajectory. A result.json that cannot be read rules nothing out."""
+        """Whether another file of the run shows that a day was played whose answer stood in this one (D-0539): the episode's trajectory or,
+        for a call log, which is the whole run's, any trajectory, a record in episodes.jsonl or result.json's api_calls. A result.json that
+        cannot be read rules nothing out."""
         folder = self.results / run.id
         if name != LOG:
             return name.startswith("blobs/") and (folder / "trajectories" / Path(name).with_suffix(".npz").name).exists()
+        if any(folder.glob("trajectories/*.npz")) or (folder / "episodes.jsonl").is_file() and b"\n" in (folder / "episodes.jsonl").read_bytes():
+            return True
         try:
             return (folder / "result.json").is_file() and json.loads((folder / "result.json").read_bytes()).get("api_calls", 0) > 0
         except ValueError:
