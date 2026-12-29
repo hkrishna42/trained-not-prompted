@@ -263,6 +263,7 @@ DAY = {"llm-A": D("0.09"), "llm-A-practice": D("0.12"), "llm-B": D("0.036"), "ll
 FOUR, NO_C = list(DAY), ["llm-A", "llm-A-practice", "llm-B"]
 PAC = {"pac-A": {"iterations": 31, "usd_per_iteration": D("0.45")}, "pac-B": {"iterations": 31, "usd_per_iteration": D("0.18")}}
 OVER = {"llm-B": {"runs": ["R-2"], "passed_over": True}}
+ENDED = OVER | {"pac-A": PAC["pac-A"]}  # step 3 has no pac-B
 
 
 def decision(unspent, step, arms=FOUR, fee=0, more=None):
@@ -355,23 +356,23 @@ def test_at_cut_7_the_largest_number_of_attempts_that_fits_with_6_pairs(unspent,
 
 
 @pytest.mark.parametrize("unspent, last_step, declined_at, step, attempts, tell, go_on", [
-    ("965.50", 3, None, 3, 8, False, True), ("965.49", 3, None, 6, 8, True, True), ("706.30", 3, None, 6, 8, True, True),
-    ("706.29", 3, None, 7, 7, True, False), ("670.30", 3, None, 7, 7, True, False), ("670.29", 3, None, 7, 6, True, False),
-    ("598.30", 3, None, 7, 5, True, False), ("562.30", 3, None, 7, 4, True, False), ("526.30", 3, None, 7, 3, True, False),
-    ("526.29", 3, None, 7, 2, True, False), ("0", 3, None, 7, 2, True, False),
-    ("598.30", 7, 5, 7, 5, False, True), ("598.30", 7, 4, 7, 5, False, True), ("598.30", 7, 6, 7, 5, True, False),
-    ("598.30", 7, None, 7, 5, True, False),                      # he has not decided yet, so the stop stands
-    ("526.29", 7, 2, 7, 2, False, False), ("526.30", 7, 3, 7, 3, False, True),
-    ("706.30", 7, 5, 6, 8, True, True), ("965.50", 6, None, 3, 8, True, True)])
+    ("959.30", 3, None, 3, 8, False, True), ("959.29", 3, None, 6, 8, True, True), ("700.10", 3, None, 6, 8, True, True),
+    ("700.09", 3, None, 7, 7, True, False), ("664.10", 3, None, 7, 7, True, False), ("664.09", 3, None, 7, 6, True, False),
+    ("592.10", 3, None, 7, 5, True, False), ("556.10", 3, None, 7, 4, True, False), ("520.10", 3, None, 7, 3, True, False),
+    ("520.09", 3, None, 7, 2, True, False), ("0", 3, None, 7, 2, True, False),
+    ("592.10", 7, 5, 7, 5, False, True), ("592.10", 7, 4, 7, 5, False, True), ("592.10", 7, 6, 7, 5, True, False),
+    ("592.10", 7, None, 7, 5, True, False),                      # he has not decided yet, so the stop stands
+    ("520.09", 7, 2, 7, 2, False, False), ("520.10", 7, 3, 7, 3, False, True),
+    ("700.10", 7, 5, 6, 8, True, True), ("959.30", 6, None, 3, 8, True, True)])
 def test_before_round_3_the_warning_says_when_the_step_changes_and_when_to_stop(unspent, last_step, declined_at, step, attempts, tell, go_on):
     """B's loop has ended. READING S5: a change against the calculation before this one, in either direction."""
-    p = warning(3, unspent, 3, last_step, more=PAC | OVER, **({} if declined_at is None else {"declined_at": declined_at}))
+    p = warning(3, unspent, 3, last_step, more=ENDED, **({} if declined_at is None else {"declined_at": declined_at}))
     assert (p["step"], p["attempts"], p["tell_hari"], p["go_on"]) == (step, attempts, tell, go_on)
 
 
 def test_a_model_whose_loop_has_ended_keeps_its_guard_in_the_sum():
     """READING S4."""
-    rows = {(r["part"], r["arm"]): r["episodes"] for r in warning(3, "965.50", 3, more=PAC | OVER)["parts"]}
+    rows = {(r["part"], r["arm"]): r["episodes"] for r in warning(3, "959.30", 3, more=ENDED)["parts"]}
     assert ("prompt attempts", "llm-B") not in rows and rows[GUARD, "llm-B"] == 4 and rows["prompt attempts", "llm-A"] == 12
 
 
@@ -391,7 +392,7 @@ def test_an_attempt_has_the_episodes_that_t4_3s_step_left_it_whatever_step_is_re
     """READING S6: one from step 5 on, else two, also where cut 6 is reached."""
     p = warning(1, unspent, 5, more={"pac-A": PAC["pac-A"]})
     assert p["step"] == step and {r["episodes"] for r in p["parts"] if r["part"] == "prompt attempts"} == {8}
-    assert {r["episodes"] for r in warning(1, "893.50", 3, more=PAC)["parts"] if r["part"] == "prompt attempts"} == {16}
+    assert {r["episodes"] for r in warning(1, "887.30", 3, more={"pac-A": PAC["pac-A"]})["parts"] if r["part"] == "prompt attempts"} == {16}
 
 
 def test_a_mean_that_no_decimal_holds_does_not_tip_the_limit():
@@ -422,7 +423,7 @@ def test_an_entry_that_the_second_use_does_not_know_or_that_cannot_be_is_refused
     ("llm-v1", 3, {"llm-A-practice": {}}, "exactly"), ("llm-v1", 3, {"llm-A": {"runs": ["R-1"], "passed_over": True}}, "exactly"),
     ("practice", 3, {"llm-A": {"runs": ["R-1"], "passed_over": True}}, "exactly"), (1, 3, {"llm-A": {"runs": ["R-1"], "passed_over": 1}}, "passed_over"),
     (1, 3, {"pac-A": {"iterations": 32, "usd_per_iteration": D(1)}}, "iterations"), (1, 3, {"pac-A": {"iterations": True, "usd_per_iteration": D(1)}}, "iterations"),
-    (1, 3, {"pac-A": {"iterations": 4, "usd_per_iteration": D("-1")}}, "usd_per_iteration"),
+    (1, 3, {"pac-A": {"iterations": 4, "usd_per_iteration": D(-1)}}, "usd_per_iteration"),
     (1, 3, {"pac-A": {"iterations": 4, "usd_per_iteration": D("NaN")}}, "usd_per_iteration"), (1, 3, {"pac-A": {"iterations": 4}}, "exactly")])
 def test_an_arm_that_the_step_has_cut_or_that_states_something_else_is_refused(before, step, arms, says):
     given = {"before": before, "unspent_usd": D(600), "fee": 0, "step": step, "arms": {"llm-A": {"runs": ["R-1"]}} | arms}
