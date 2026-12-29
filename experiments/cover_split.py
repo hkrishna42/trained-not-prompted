@@ -11,7 +11,6 @@ import hashlib
 import json
 import math
 import os
-from collections import defaultdict
 from fractions import Fraction
 from pathlib import Path
 
@@ -68,11 +67,8 @@ def cases(world: dict, seeds=SEEDS) -> list[dict]:
 
 
 def items(group):
-    """The most items in any one world, as ladder.capacity_groups counts them."""
-    by = defaultdict(set)
-    for r in group:
-        by[r["world"]].add(r["sku"])
-    return max(map(len, by.values()), default=0)
+    """Different items, over all worlds: SKU position i is the same item in every world (protocol 3.4, D-0047)."""
+    return len({r["sku"] for r in group})
 
 
 def stats(group):

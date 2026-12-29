@@ -111,3 +111,14 @@ def test_a_fitted_world_is_read_in_a_registered_run_only(tmp_path, monkeypatch):
     monkeypatch.delenv("HARNESS_RUN_DIR", raising=False)
     with pytest.raises(SystemExit, match="registered run"):
         main(["--worlds", str(tmp_path)])
+
+
+@pytest.mark.parametrize(("positions", "want"), [
+    (((0, 1), (0, 1), (0, 1)), {"items_at_least": 2}),
+    (((0, 1), (2, 3), (4, 5)), {"items_at_least": 6, "cases": 6}),
+])
+def test_items_are_counted_over_all_worlds(positions, want):
+    """Position i is the same item in every world (protocol 3.4), so two in each of three worlds are two or six items."""
+    got = report([r | {"sku": i} for w, pair in zip(("w1", "w2", "w3"), positions, strict=True)
+                  for r, i in zip(rows(2, world=w), pair, strict=True)])["total"]
+    assert {k: got[k] for k in want} == want and ("cases" in got) == ("cases" in want)
