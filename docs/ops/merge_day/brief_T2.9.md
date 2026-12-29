@@ -119,12 +119,13 @@ figure from the world means. It is descriptive and decides nothing. On the train
 is no sign that the pairs are independent.
 
 If a family has only two pairs with `D` above 0, mean and upper end give both pairs' gains away. Then nothing of that row is reported or committed before
-the board has been asked. The count of episodes with a kind of fault can be one above `episodes`, because `naive`'s episode counts in the one figure alone.
+the board has been asked. So step 3's output on the screen goes to `/dev/null`, and red-team first reads the one field `pairs_left` of `result.json`
+with `jq`. Only if every family has three or more is anything else of that folder opened. The count of episodes with a kind of fault can be one above `episodes`, because `naive`'s episode counts in the one figure alone.
 
 `attack` does not look for information that an observation should not give. That was tried on made-up stores only. "Found nothing" means that no episode
 played broke a rule that is checked: the books, shelf life, price range, demand at the day's price, room under capacity, the hindsight bound, the line for
 implausible profit, and `Q_max`. It does not mean that no exploit exists. Policies that were not played were not checked, and a fault in the shocks that the
-simulator hands to the planners is not seen, nor one in the capacity, which `attack` takes from the simulator's first morning (`tests/sim/test_stock.py` works it
+simulator hands to the planners is not seen, nor one in the capacity below `Q_max` cases, which `attack` takes from the simulator's first morning (`tests/sim/test_stock.py` works it
 out by itself).
 
 The probe bounds the end-games that were tried and not the best one possible. The report says so, in 4.7's words.
