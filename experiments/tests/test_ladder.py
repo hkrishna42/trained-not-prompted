@@ -52,10 +52,10 @@ def test_the_ladder_holds_only_if_every_worlds_means_are_in_order(tmp_path):
     out, res = ladder(tmp_path, three(ok))
     assert out.returncode == 0, out.stderr
     m = res["metrics"]
-    assert m["ladder_holds"] is False and m["worlds"] == 2 and m["worlds_in_order"] == 1 and m["pairs"] == 4
+    assert m["ladder_holds"] is None and m["full_set"] is False and m["worlds"] == 2 and m["worlds_in_order"] == 1 and m["pairs"] == 4
     assert m["pairs_random_below_naive"] == 1.0 and m["pairs_naive_below_basestock"] == 0.75
     out, res = ladder(tmp_path / "b", three({("w1", 0): (1, 2, 3), ("w2", 0): (0, 1, 2)}, clipped=6))
-    assert res["metrics"]["ladder_holds"] is True
+    assert res["metrics"]["worlds_in_order"] == 2
     assert res["metrics"]["basestock_capacity_clip_share"] == 0.06 and res["metrics"]["capacity_clip_above_limit"]
     assert res["basestock_capacity_clip_by_class"]["short"] == {"clipped": 12, "sku_days": 100, "share": 0.12}
 
@@ -88,7 +88,7 @@ def rows(cls, skus, world="w1", seed=0, cover=5.0, bound=3, lost=2):
 
 def test_capacity_counts_only_the_covers_under_ten_days():
     got = capacity_groups(rows("short", range(5)) + rows("short", range(5, 10), cover=10.0, bound=10, lost=20))
-    assert got["short"] == {"items_at_least": 5, "sku_days": 50, "share_bound": 0.3, "lost_units": 10, "lost_share": 0.1}
+    assert got["short"] == {"items_at_least": 5, "sku_days": 50, "share_bound": 30, "lost_units": 10, "lost_share": 10.0}
 
 
 def test_a_group_under_five_items_keeps_its_name_and_number_and_no_value():
@@ -101,7 +101,7 @@ def test_a_group_under_five_items_keeps_its_name_and_number_and_no_value():
 
 def test_the_total_is_left_out_where_it_would_give_a_small_group_away():
     assert capacity_groups(rows("medium", range(4)) + rows("short", range(5, 10)))["all"] == {"items_at_least": 9}
-    assert capacity_groups(rows("medium", range(5)) + rows("short", range(5, 10)))["all"]["share_bound"] == 0.3
+    assert capacity_groups(rows("medium", range(5)) + rows("short", range(5, 10)))["all"]["share_bound"] == 30
 
 
 @pytest.fixture(scope="module")
@@ -171,3 +171,71 @@ def test_main_on_three_runs(made):
     res = json.loads((rd / "result.json").read_text())
     assert res["metrics"]["pairs"] == 4 and res["metrics"]["replayed"] == 4
     assert res["short_cover"] == capacity_groups(replay(made[0], own(made)))
+
+
+def test_five_items_of_which_no_world_has_more_than_three_are_five(tmp_path):
+    """D-0585: a group's size is its different items over all worlds."""
+    got = capacity_groups(rows("medium", (0, 1, 2)) + rows("medium", (2, 3, 4), world="w2"))
+    assert got["medium"]["items_at_least"] == 5 and got["medium"]["share_bound"] == 30
+    assert got["all"]["share_bound"] == 30
+
+
+@pytest.mark.parametrize(("closed", "total_opens"), [((), True), ((5, 6, 7), False), ((5, 6, 7, 8), False), ((5, 6, 7, 8, 9), True)])
+def test_the_total_stands_if_what_is_left_of_it_is_five_items_or_none(closed, total_opens):
+    """D-0585. The open class is medium, items 0 to 4; the rest are in two classes of fewer than five."""
+    got = capacity_groups(rows("medium", range(5)) + rows("short", closed[:3], world="w2")
+                          + rows("non_perishable", closed[3:], world="w3"))
+    assert got["all"]["items_at_least"] == 5 + len(closed) and ("sku_days" in got["all"]) is total_opens
+    assert ("share_bound" in got["all"]) is (not closed)  # D-0587: none while any class is closed
+
+
+def full(change=None):
+    """Three arms on 36 worlds and 5 seeds, in order everywhere but where change = {world: (random, naive, basestock)}."""
+    return three({(f"w{i}", s): (change or {}).get(f"w{i}", (1, 2, 3)) for i in range(36) for s in range(5)})
+
+
+@pytest.mark.parametrize(("change", "holds"), [(None, True), ({"w7": (1, 2, 2)}, False), ({"w7": (2, 2, 3)}, False)])
+def test_the_verdict_on_the_full_set_and_a_tie_in_one_world(tmp_path, change, holds):
+    out, res = ladder(tmp_path, full(change))
+    assert out.returncode == 0, out.stderr
+    m = res["metrics"]
+    assert m["full_set"] is True and m["ladder_holds"] is holds and m["worlds_in_order"] == 36 - (not holds)
+
+
+def test_a_world_short_of_the_full_set_gets_no_verdict(tmp_path):
+    out, res = ladder(tmp_path, three({(f"w{i}", s): (1, 2, 3) for i in range(35) for s in range(5)}))
+    assert out.returncode == 0, out.stderr
+    assert res["metrics"]["full_set"] is False and res["metrics"]["ladder_holds"] is None
+
+
+def test_the_order_is_of_means_and_the_clip_share_of_all_episodes(tmp_path):
+    """Means 0, 4, 2: out of order. Medians 0, 1, 2 would be in order."""
+    runs = three({("w1", 0): (0, 1, 2), ("w1", 1): (0, 1, 2), ("w1", 2): (0, 10, 2)})
+    runs["R-basestock"][0] = ep("basestock", "w1", 0, 2, clipped=6)
+    out, res = ladder(tmp_path, runs)
+    assert out.returncode == 0, out.stderr
+    assert res["metrics"]["worlds_in_order"] == 0 and res["metrics"]["basestock_capacity_clip_share"] == 0.02
+
+
+def test_the_ladder_refuses_a_doubled_episode_in_one_run(tmp_path):
+    runs = three({("w1", 0): (1, 2, 3), ("w1", 1): (1, 2, 3)})
+    runs["R-naive"] = runs["R-naive"] + runs["R-naive"][:1]
+    out, _ = ladder(tmp_path, runs)
+    assert out.returncode != 0 and "two episodes of naive" in out.stderr
+
+
+def test_beside_a_closed_class_the_total_has_no_share_bound():
+    """D-0587, by hand: ten rows of 10 days, 3 of them bound, 2 units lost of 20. Medium is open; short, three items, and
+    non_perishable, two, are closed, and five items are left after medium."""
+    got = capacity_groups(rows("medium", range(5)) + rows("short", (5, 6, 7)) + rows("non_perishable", (8, 9)))
+    assert got == {"medium": {"items_at_least": 5, "sku_days": 50, "share_bound": 30, "lost_units": 10, "lost_share": 10.0},
+                   "short": {"items_at_least": 3}, "non_perishable": {"items_at_least": 2},
+                   "all": {"items_at_least": 10, "sku_days": 100, "lost_units": 20, "lost_share": 10.0}}
+
+
+@pytest.mark.parametrize(("bound", "printed"), [(0, "less than 1"), (9, "less than 1"), (10, 1), (14, 1), (16, 2)])
+def test_a_share_below_one_per_cent_is_words_and_the_others_are_rounded(bound, printed):
+    """D-0587: per 1000 days; 0.9 per cent is below 1, none is too. A lost unit in 30 is 3.3 per cent."""
+    group = [r | {"days": 1000, "bound_days": bound, "lost": 1, "demand": 30} for r in rows("short", range(5))]
+    got = capacity_groups(group)["short"]
+    assert got["share_bound"] == printed and got["lost_share"] == 3.3
