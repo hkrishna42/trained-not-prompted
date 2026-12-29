@@ -1,0 +1,15 @@
+   Building trained-not-prompted @ file:///Users/hari/code/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/code/retail-sim
+Uninstalled 1 package in 2ms
+Installed 1 package in 3ms
+{
+ "replayed": 180,
+ "ladder_holds": true,
+ "worlds": 36,
+ "worlds_in_order": 36,
+ "pairs": 180,
+ "pairs_random_below_naive": 1.0,
+ "pairs_naive_below_basestock": 0.9944444444444445,
+ "basestock_capacity_clip_share": 0.00010925925925925926,
+ "capacity_clip_above_limit": false
+}

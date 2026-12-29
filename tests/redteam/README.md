@@ -7,6 +7,8 @@ kept so that T2.9 can run them again on T2.6's stores.
   their own. No value comes from M5 and no store is one of the study's.
 - **No figure from these scripts may reach the paper.** What they print is scratch. Send it to `out/`, which git ignores.
 - **They are no tests.** pytest does not collect them, and `make test` does not run them.
+- **T2.9 has programs of its own** (T2.9d): `endgame.py` and `attack.py` in this folder, not in `scripts/`. They take the study's
+  stores and run under `./h run exec`. `docs/review_responses/T2.9d-expected.md` says what they do and how T2.9 runs them.
 
 ## What each script tries
 
@@ -18,7 +20,7 @@ kept so that T2.9 can run them again on T2.6's stores.
 | `p3b_control.py` | Control for p3: the same stocking up around pretended ends in mid-episode | 2922 |
 | `p4_shocks.py` | Rebuilds the future demand shocks from the first observation, by trying 2,000 world keys | 2922 |
 | `p4b_amended_key.py` | The same when the key is a public hash of store, window and draw | 2922 |
-| `p5_static_check.py`, `rt_arms/` | Arm files that pass the static check and still read or change the simulator | 2922 |
+| `p5_static_check.py`, `rt_arms/` | Arm files that pass the static check and still read or change the simulator. It shows nothing any more (below) | 2922 |
 | `p5b_names.py` | Spellings that the static check lets through | 2922 |
 | `p6_draw.py` | The demand draw at extreme values, and what the loader accepts | 2922 |
 | `p7_order_nothing.py` | The shifts under which ordering nothing, or always charging the top price, beats running the store | 2922 |
@@ -35,6 +37,11 @@ kept so that T2.9 can run them again on T2.6's stores.
 | `ref_time.py` | Profit and wall time of `naive`, `oracle-list`, `oracle` and `hindsight` on one store | none |
 
 p3, p13, p14 and p14c print the label "2/4/14 days, markdown" for a policy that orders up to 2.5/5/14 days (event 2936).
+
+- **p5 shows nothing any more.** All five arms fail in it, the honest one too. What shows today that an arm cannot reach the simulator is
+  `tests/runner/test_arm_process.py`.
+- **p3, p13 and p14 import `heuristic` from the working tree,** and so do p1, p2, p7, p14b and p14c. Their figures change with that arm. It has
+  been amended since the attack (D-0261, D-0268), so its figures there are no longer those of event 2922 and the later ones.
 
 ## How to run them
 

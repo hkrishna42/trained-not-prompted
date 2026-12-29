@@ -36,12 +36,15 @@ REPORT = "calibration_report.md"
 RECOVERIES = {"recovery-nb": "negative binomial, no stockout", "recovery-zinb": "extra zeros and stockouts", "recovery-changes": "as the first, with lasting price changes",
               "recovery-seldom": "as the first, with prices that seldom move"}
 PROGRAMS = {"analysis.calibration.fit": "fit", "analysis.fitted_dispersions": "sizes", "tests.calibration.seldom_t24a": "study", "tests.calibration.sizes_t24": "trust", "analysis.source_counts": "counts",
-            "scripts.worlds": "worlds", "analysis.calibration.worldcheck": "check"}
+            "scripts.worlds": "worlds", "analysis.calibration.worldcheck": "check",
+            "analysis.open_check": "check", "analysis.corner_limits": "limits", "analysis.static_gain": "gain", "analysis.draw_spread": "spread"}
 WHAT = {"fit": "the fit", "sizes": "how large the fitted dispersions are", "worlds": "the writing of the worlds", "check": "the check on the train and dev worlds",
+        "limits": "what other draw limits would give (D-0534)", "gain": "the static gain of a whole store (D-0536)", "spread": "the spread of the draws that step 4 gives (D-0581)",
         "study": "how far the standard errors can be trusted, on 200 simulated sets", "trust": "how far a fitted size and a price response can be trusted, on nine simulated sets",
         "counts": "counts of SKUs by the source of their elasticity", "full-size": "the fit of the simulated set full-size, for its residuals",
         **{name: f"the fit against known values, on the simulated set {name}" for name in RECOVERIES}}
 WORLDS = {"worlds", "check"}
+FIRED = {"limits", "gain", "spread"}  # only beside a check that fired
 VERY_ERRATIC = ("erratic", "erratic-stockouts")  # tests/calibration/erratic_sets_t24.json (D-0445, point 8)
 WITH_GAPS = ("gaps-random", "gaps-low-price")  # tests/calibration/gap_sets_t24.json (D-0477)
 HOW = {"dropped": "suspect days dropped", "kept": "suspect days kept"}
@@ -110,7 +113,7 @@ def read(names: list[str], results: Path, events: list[dict]) -> dict[str, Simpl
 def agree(runs: dict, tree: str) -> None:
     """3.1's reasons to stop: a run that is missing, or that belongs to another fit or to other fitting code; and a fixed sentence whose
     figures have changed. tree: this checkout's fitting code."""
-    missing = sorted(WHAT.keys() - WORLDS - runs.keys())
+    missing = sorted(WHAT.keys() - WORLDS - FIRED - runs.keys())
     need(not missing, f"no run among the inputs for: {'; '.join(f'{name} ({WHAT[name]})' for name in missing)}")
     need(len(WORLDS & runs.keys()) != 1, "the writing of the worlds and the check on them go together: give both runs or neither")
     r, fitted = {name: x.record for name, x in runs.items()}, runs["fit"]
@@ -120,6 +123,10 @@ def agree(runs: dict, tree: str) -> None:
     for what, files in (("sizes", ("parameters", "estimates")), ("counts", ("parameters", "estimates", "skus"))):
         need(all(r[what][f"{name}_sha256"] == fitted.files[f"blobs/{name}.json"] for name in files), f"{WHAT[what]}: read from the files of another fit")
     need("check" not in r or Path(r["check"]["fit"]).name == fitted.run and r["worlds"]["index"]["inputs"]["params"] == table, "the worlds, or the check on them, belong to another fit")
+    if "check" in r:
+        need(runs["check"].program == "analysis.open_check", "the check comes from D-0535's open record, not from the check's own run")
+        need(not r["check"]["too_many_corners"] or FIRED <= r.keys(), "a check that fired needs the runs of D-0534, D-0536 and D-0581")
+    need(all(Path(r[name]["fit"]).name == fitted.run for name in FIRED & r.keys()), "a run of D-0534, D-0536 or D-0581 belongs to another fit")
     need(r["fit"]["inputs"]["sha256"][fit.OPERATING.name] == fit.sha256(fit.OPERATING), f"{fit.OPERATING.name} is not the file that the fit read")
     for name in (*RECOVERIES, "full-size"):
         need(r["trust"]["sets"][name]["run"] == runs[name].run, f"the study of the fitted sizes used another run of {name}")
@@ -275,13 +282,28 @@ def overridden(r: dict) -> tuple[int, str]:
     return n, str(n) if PRECISE in whole else f"at least {n}"
 
 
+def resting(r: dict) -> list[str]:
+    """How many of the `data` SKUs and of the precise ones at the inelastic edge rest on their department, as far as it is open."""
+    f, there, none = r["fit"], r["counts"]["precise_at_the_inelastic_edge"], lambda x: x or "none"
+    data = f["source_counts"]["primary"]["data"]
+    return [*([f"{none(f['not_data_share']['data_skus']['rest_on_the_department'])} of the {data}"] if data >= fit.FEW else []),
+            *([f"{none(there['rest_on_the_department'])} of the {there['items']} precise ones at the inelastic edge"] if "says" not in there and there["items"] else [])]
+
+
+def answer(r: dict) -> str:
+    return f" {REVIEWED}Hari has answered it ({r['answered'][0]}, event {r['answered'][1]})." if r.get("answered") else ""
+
+
 def in_short(r: dict) -> list[str]:
     f, study = r["fit"], r["study"]["estimated"]["department"]["log"]
     (c, other), cover, asked = two_treatments(f).counts, f["holdout_checks"]["coverage_by_pit"], [QUESTIONS[q][0] for q, yes in f["questions_for_hari"].items() if yes]
     held, (against, so_many) = scored(f), overridden(r)
     there = [{True: "is there", False: "is not there", None: "cannot be told from the open record"}[x] for x in signs(f).values()]
     return [bullets(
-        f"**One check failed, and nothing was changed for it.** Where prices seldom move, the standard errors of the price response are too small. On simulated sales made hard on purpose, their 95% intervals held the true value for {pct(study['coverage95'])} of the items whose estimate rests on their department. At least {COVERAGE:.0%} had been asked. That is no lower bound (6.3).",
+        f"**{'A check on the standard errors' if r.get('check', {}).get('too_many_corners') else 'One check'} failed, and nothing was changed for it.** Where prices seldom move, the standard errors of the price response are too small. On simulated sales made hard on purpose, their 95% intervals held the true value for {pct(study['coverage95'])} of the items whose estimate rests on their department. At least {COVERAGE:.0%} had been asked. That is no lower bound (6.3)."
+        + (f" {REVIEWED}it bears on estimates that rest on their department: {listed(resting(r))} do (6.1 to 6.3)."
+           + (f" For the {c['data']} `data` SKUs that does not make their standard errors safe: estimates that rest on their own prices had intervals a little too narrow"
+              + (", and the days are not independent, so 6.3 finds their standard errors probably too small too." if go_together(f) else ".") if c["data"] else "") if resting(r) else ""),
         f"**The model** is {words(f['selected']['spec'])}. A rule fixed beforehand chose it among 24 (section 3). {REVIEWED}its 50% and 80% intervals held {pct(cover['0.5'])} and {pct(cover['0.8'])} of the scored days, which are {pct(held.days / held.whole)} of the held-out days. "
         + ("The others were left out as suspected stockouts, that is, because nothing was sold on them for many days in a row, or because of their price (section 4)." if held.suspect is None else f"The others were left out, at least about {held.suspect}% of them as suspected stockouts, that is, because nothing was sold on them for many days in a row (section 4)."),
         f"**Price response.** For {c['data']} of the {c['items']} SKUs the elasticity comes from the data. For the other {c['items'] - c['data']} it is an assumption (6.1). "
@@ -289,8 +311,8 @@ def in_short(r: dict) -> list[str]:
         + f"{AFTER}with the suspect days kept, {other['data']} SKUs instead of {c['data']} would be `data`, and {other['wrong_sign']} estimates instead of {c['wrong_sign']} would lie above zero (6.1).",
         f"**Two signs that a ruling made before the fit was wrong.** The first {there[0]}, and the second {there[1]} (section 8).",
         f"**Suspected stockout days and how erratic demand is.** The trigger of D-0445 {'fires' if r['sizes']['trigger']['fires'] else 'does not fire'} (section 7). {AFTER}{share(f['days']['suspect'])} of the listed days are flagged (section 5).",
-        f"**Questions for Hari before G2.** {f'{len(asked)} of the five: ' + '; '.join(asked) if asked else 'None of the five arises'} (section 11).",
-        "**The check on the train and dev worlds** is in section 9." if "check" in r else "**Still missing:** the check on the train and dev worlds, which do not exist yet. G2 cannot pass before it (section 9).")]
+        f"**Questions for Hari before G2.** {f'{len(asked)} of the five: ' + '; '.join(asked) if asked else 'None of the five arises'} (section 11).{answer(r)}",
+        (f"{REVIEWED}written on 29 December 2026, with the result of the check known, as is the change of the first point's opening words. **The check on corners fired**, its verdict stands, and the draws were not narrowed (section 9)." if r["check"]["too_many_corners"] else "**The check on the train and dev worlds** is in section 9.") if "check" in r else "**Still missing:** the check on the train and dev worlds, which do not exist yet. G2 cannot pass before it (section 9).")]
 
 
 def data_and_rules(r: dict, operating: dict) -> list[str]:
@@ -348,6 +370,8 @@ def held_out(r: dict) -> list[str]:
                 ("Probability integral transform, share of days in each tenth", ", ".join(map(pct, h["pit_histogram"])), "10% each")]),
             (f"{REVIEWED}these figures have no standard error. One clustered by item needs sums by item, which the fit did not keep. They rest on {n} items at {len(r['fit']['stores']['train_dev'])} stores in one window of {dev['last_day'] - dev['first_day'] + 1} days, "
             f"{'and the residuals of its days are correlated, ' if go_together(r['fit']) else ''}so the number of days overstates how much was seen. The same window chose this specification among the {len(r['fit']['candidates'])} (section 3), so it is no independent test of it."),
+            *([f"{REVIEWED}which way the departures go: on the scored days sales came out on average {'lower' if h['mean_pearson_residual'] < 0 else 'higher'} than predicted and {'more' if h['pearson_dispersion'] > 1 else 'less'} spread out, both measured in each day's own spread (Pearson residuals). That does not show that total units were {'lower' if h['mean_pearson_residual'] < 0 else 'higher'}. Coverage near its nominal value does not show that."]
+              if h["mean_pearson_residual"] and h["pearson_dispersion"] != 1 else []),
             *([f"{REVIEWED}the residuals of days that lie {', '.join(apart[:-1])} and {apart[-1]} days apart go together. The simulator draws each day by itself (env_spec 17, L6), so sales over several days should vary more in the recorded store than in the simulated one."] if go_together(r["fit"]) else [])]
 
 
@@ -360,6 +384,12 @@ BOTH_FITS = ("Runs of days without a sale that are too long to be chance for a P
              "and their simulated demand is less erratic than the truth. Where they are stockouts, leaving them out is right. The sales cannot tell the two apart, so we give the sizes of both fits.")  # D-0445, point 6
 
 
+NO_NET = ("at the same book margin, a price response that is too strong makes price cuts worth more than they are and price rises worth less. "
+          "Which of the two is larger is not known")
+ON_THE_LEAN = (f"{REVIEWED}written on 29 December 2026. The lab's present reading of the words quoted here on which arms gain: {NO_NET}, so no net lean follows from them. "
+               "D-0580 drafts the correction of env_spec 5.2 and L4.")
+
+
 def suspect_days(r: dict) -> list[str]:
     d, others, both, parts = r["fit"]["days"], [x["share_of_listed_days_flagged"] for name, x in r["trust"]["sets"].items() if name not in WITH_GAPS], two_treatments(r["fit"]), (("elasticity", "elasticity"), ("window_level", "log of expected demand"), ("zero_share", "zero share"), ("log_dispersion", "log of `k`"))
     sets, genuine = r["trust"]["sets"], [x["share_of_listed_days_flagged"] for name, x in r["trust"]["sets"].items() if name in RECOVERIES and not x["stockouts"]]
@@ -368,7 +398,7 @@ def suspect_days(r: dict) -> list[str]:
     return [table(("Share of the listed days", "All SKUs", *CLASS.values()),
                   [(name, share(d[key]), *(share(inside(d["by_class"][c], key)) for c in CLASSES)) for key, name in (("suspect", "left out as a suspected stockout"), ("outside_span", "set aside because of the price"))]),
             f"A price outside 0.50 to 1.20 of the reference price sets a day aside. Item-stores with no sale at all in these days: {d['item_stores_with_no_sale']}. How many of the suspect runs are genuine cannot be told from sales.",
-            f"> {SUSPECT}", *([f"{AFTER}in this fit it is the other way round. With these days dropped the fitted price response is much stronger than with them kept (6.1)." + (f" {REVIEWED}that is said of the departments shown there." if both.small else "")] if both.part else []),
+            f"> {SUSPECT}", *([f"{AFTER}in this fit it is the other way round. With these days dropped the fitted price response is much stronger than with them kept (6.1)." + (f" {REVIEWED}that is said of the departments shown there." if both.small else "")] if both.part else []), ON_THE_LEAN,
             (f"{REVIEWED}the rule behind these words. A run of listed days without a sale is left out if it is at least max(7, ceil(ln(100) / m)) days long, where m is the item-store's mean daily sales (env_spec 5.3, item 2). "
             "A Poisson seller with that mean on every day would begin so long a run on a given day with a probability of at most 1%. So \"too long to be chance\", here and in section 7, says too much. The rule flags too many runs, for two reasons that env_spec names. "
             "Demand more erratic than Poisson has longer runs. And the 1% holds for each starting day, so over the hundreds of days of a series the chance of at least one such run is much higher. "
@@ -424,12 +454,10 @@ def with_many_gaps(trust: dict) -> list[str]:
 def second_sentence(r: dict) -> str:
     """env_spec 5.2's words above its threshold, with the conditions that stand under them (section 13 of the page)."""
     f, counts, (over, so_many) = r["fit"], r["counts"], overridden(r)
-    c, dependent, there = f["source_counts"]["primary"], go_together(f), counts["precise_at_the_inelastic_edge"]
+    c, dependent = f["source_counts"]["primary"], go_together(f)
     n, data, edge = c["items"], c["data"], sum(c[s] for s in EDGE)
     vague = n - data - over if PRECISE in counts["outside_the_band"] else 0  # closed: at least so many are precise, and no number may stand for the others
-    none = lambda x: x or "none"
-    rest = [*([f"{none(f['not_data_share']['data_skus']['rest_on_the_department'])} of the {data}"] if data >= fit.FEW else []),
-            *([f"{none(there['rest_on_the_department'])} of the {there['items']} precise ones at the inelastic edge"] if "says" not in there and there["items"] else [])]
+    rest = resting(r)
     return (f"For {n - data} of the {n} SKUs, elasticity is an assumption, and the paper's pricing findings rest on that assumption. We take an elasticity from the data only if its estimate lies inside our assumed margin band and is precise, that is, at least about twice its standard error."
             + (f" {edge} estimates fell outside the band or had the wrong sign, and are set at its edge." if edge else "")
             + (" Some of these may be precise all the same, and we would then replace an answer of the sales by the edge of our assumed band." if edge in range(1, fit.FEW) else
@@ -467,7 +495,11 @@ def paper_says(r: dict) -> list[str]:
 
 def third_sentence(r: dict) -> str:
     c, drawn, level = r["fit"]["source_counts"]["primary"], r["check"]["truncated_mass"], r["worlds"]["truncated_mass"]["level"]
-    others = (" How much they leave out for the others is not shown, since only one to four SKUs are drawn." if closed(drawn) else f" For the others, they leave out {mass(drawn, 100)} of the stated uncertainty." if drawn["items"] else "")
+    others = (" How much they leave out for the others is not shown, since only one to four SKUs are drawn." if closed(drawn) else "")
+    if not closed(drawn) and drawn["items"]:  # the range is the worlds' run's, which is open; the check's record keeps the mean only
+        theirs = r["worlds"]["truncated_mass"]["elasticity"]
+        need(abs(100 * drawn["mean"] - theirs["mean"]) < 0.051, "the worlds' run and the check give other truncated masses")
+        others = f" For the others, they leave out {mass(theirs, 1)} of the stated uncertainty."
     return f"For the {sum(c[s] for s in EDGE)} SKUs set at a band edge, the nominal worlds carry no uncertainty in elasticity at all.{others} For demand levels, the nominal worlds leave out {mass(level, 1)} of the stated uncertainty."
 
 
@@ -489,10 +521,10 @@ def under_the_sentence(r: dict) -> list[str]:
             + (f" The number of `data` SKUs hardly moves, but that is no sign of stability: the number with the wrong sign goes from {c['wrong_sign']} to {other['wrong_sign']}, and the price response of the {'two larger departments' if b.small and len(b.beta) == 2 else 'departments in the table'} goes from clearly negative to weak or none." if b.part else "")
             + " We cannot say which treatment is right."
             + (f" Under both, most SKUs respond to price more strongly in the simulator than the sales say{', and by more if the suspected days were true days without demand' if more else ''}." if b.inelastic else ""),
-            *([f"{AFTER}{'Most' if both['more_than_half'] else 'At most half'} of the {both['items']} `data` SKUs are `data` in both fits."] if both["items"] and "says" not in both else []),
+            *([f"{AFTER}{'Most' if both['more_than_half'] else 'At most half'} of the {both['items']} `data` SKUs are `data` in both fits. {REVIEWED}the number itself is withheld (D-0497)."] if both["items"] and "says" not in both else []),
             *([f"{REVIEWED}env_spec 5.2 wrote these words for the first fit, and asks for a decision if another fit takes its place. Left out here, because it does not hold: {listed(gone)}."] if second and gone else []),
             *([f"{REVIEWED}how many of the precise ones at the inelastic edge rest on their department (6.2) is not given, because that group or its source has one to four SKUs (D-0329)."] if "says" in there else []),
-            *([f"{AFTER}if the arms that price most are the trained policies, the lean is towards H1 and H2. The elasticity-down levels of the transfer study are the check on it"
+            *([f"{REVIEWED}written on 29 December 2026. A simulated response that is stronger than the sales say has no known net lean: {NO_NET}, so no direction follows for H1 or H2 (D-0580). The elasticity-down levels of the transfer study are the check on how much the response matters"
                + (", but with the days kept the departments in the table lie beyond its outermost level, a third of the edge value" if b.beta and all(x[1] > outermost for x in b.beta.values()) else "") + "."] if b.inelastic else [])]
 
 
@@ -524,7 +556,7 @@ def sources(r: dict) -> list[str]:
             f"{REVIEWED}env_spec 5.2 has other words for this case since its version 1.8.0 (D-0479, D-0492, D-0510). They were fixed after the read, with the counts of the first fit known, and before any arm had a score. "
             "The first of them replace a sentence that was fixed before the read, which blamed the precision of the data for every SKU that is not `data`, also where the assumed band overrides a precise estimate. The paper says, here and under the table:"
             if f["questions_for_hari"]["sources"] else "The paper says, in the words that env_spec 5.2 fixed:",
-            *(f"> {x}" for x in paper_says(r)), *under_the_sentence(r),
+            *(f"> {x}" for x in paper_says(r)), *([ON_THE_LEAN] if f["questions_for_hari"]["sources"] else []), *under_the_sentence(r),
             f"The third fixed sentence, on what the worlds leave out, {'stands in section 9 beside its figures' if 'check' in r else 'needs the worlds (section 9)'}.",
             "The sources that other fits of the same specification would have given:",
             table(("Fit", *(f"`{s}`" for s in SOURCES), "No estimate"), [(name, *(counts[key][s] for s in SOURCES), counts[key].get("no_estimate", 0)) for name, key in others]),
@@ -575,6 +607,14 @@ def standard_errors(r: dict) -> list[str]:
             "`s_i` is not changed after the read without a deviation."]
 
 
+def drawn_s_at_most(r: dict) -> float | None:
+    """A bound on `s_i` of the drawn SKUs, from the largest upper end of their envelope, where that is open and small."""
+    e = r["fit"]["envelope"]["elasticity"]
+    widest = e["up"].get("max") if e["items"] >= fit.FEW else None
+    s = math.log(widest) / 1.96 if widest else None
+    return s if s is not None and s < 0.25 else None
+
+
 def between_days(r: dict) -> str:
     """What the correlation of the residuals means for the standard errors, and its limits (prof-stats' third finding)."""
     f, e = r["fit"], r["fit"]["envelope"]["elasticity"]
@@ -588,7 +628,7 @@ def between_days(r: dict) -> str:
         text += f" The dependence touches the {e['items']} SKUs that a world draws, since 1.96 `s_i` sets {e['set_by']['up']['1.96 s']} of their {e['items']} upper widths (6.4)" + (", and the numbers of precise estimates in 6.1" if overridden(r)[0] else "") + "."
     text += (" Limits of the point: 7 and 28 days are whole weeks, so part of it may be weekday patterns of single items, which the model has by department only. "
              "The correlations are of days after those of the fit, so part may be drift that a forecast misses.")
-    if widest and (s := math.log(widest) / 1.96) < 0.25:
+    if s := drawn_s_at_most(r):
         text += f" And no label of a drawn SKU hangs on it. Their largest upper end is {end(widest)}, so none has an `s_i` above about {s:.2f}, and it could more than double before a `data` SKU became `weak`."
     return text
 
@@ -746,6 +786,42 @@ def two_signs(r: dict) -> list[str]:
             *(["Where a figure is not shown, calibration-analyst looks in the fit's closed file. The answer goes to the lead and the integrity-auditor only."] if shut else [])]
 
 
+def the_deviation(r: dict) -> str:
+    """Section 2 of docs/review_responses/T2.6e-deviation.md, with every figure from a run."""
+    c, limits, gain, s = r["check"], r["limits"]["by_limit"], r["gain"]["metrics"], r["fit"]["source_counts"]["primary"]
+    rest, passing = s["items"] - s["data"], next((x for x in limits if x["corners"] <= 10), None)
+    need(passing and 2 * (s["edge_inelastic"] + s["wrong_sign"]) > rest, "the words of the deviation do not hold for these runs")
+    return ("Before any arm had played a world, a check fixed in our plan fired. "
+            f"For {c['corners']['data']['share']:.0%} of the item-worlds in the {c['metrics']['worlds']} training and development worlds whose elasticity comes from the data, the best static price lay at an end of the allowed range; the plan allowed 10%. "
+            "Its remedy was to narrow the elasticity draws. We did not do so. This is a deviation, decided after we knew the result of the check. For these items the range is one price step each way, so every best price other than list counted. "
+            f"At the widest limit we worked out in full that was expected to pass, the draws would have left out about {passing['mean_truncated_mass']:.0f}% of the stated uncertainty of these items instead of {limits[0]['mean_truncated_mass']:.1f}%. "
+            f"What stays in the worlds is a static price gain: with stock not limiting, the best fixed prices would earn on average {gain['mean']:.2f}% more than list prices in the training and development worlds, and {gain['largest']:.2f}% more in the world where it is largest. "
+            "The tuned heuristic cannot learn it and a trained policy might, so the choice can favour the trained policies. "
+            f"We give the size of that gain on the test worlds (S13) and the same comparison on the {rest} items that have no such gain (S10). "
+            f"The elasticity of those {rest} items is our assumption, for most of them stronger than the sales suggest, and every policy was trained or tuned on the whole store, so this comparison removes one source of advantage and not all.")
+
+
+def draws_against_expected(r: dict) -> str:
+    """D-0581's sentence, for either answer."""
+    x = r["spread"]
+    head = (f"{REVIEWED}the table has no figure beside it that says whether the draws are right. A limit fixed before the calculation asks whether the figure found for {x['dept']} lies in the range that holds 95% of such figures over "
+            f"{x['metrics']['worlds']} worlds if the draw of env_spec 5.2, step 4, is right, with its truncation and loadings (D-0581). ")
+    found = (f"It does. Step 4 gives {x['expected']:.3f}. " if x["within"] else
+             "It does not: **the check failed.** The figure that step 4 gives is not printed (D-0581). ")
+    return head + found + ("The check is coarse. A right draw would fail it once in 20 times. A draw half as wide would be caught, and one that is narrower by a fifth would pass about three times in five. "
+                           "It would catch a draw in which all SKUs of the department move together, and it cannot show whether loadings as small as most of those in the table above were applied. "
+                           "It uses the function that also drew the worlds, so a fault inside that function would not show here; the tests hold it against cases worked out by hand.")
+
+
+def corners_against_expected(r: dict) -> str:
+    """D-0534's expected share of corners over the draws beside the share in the written worlds."""
+    mine, p = r["check"]["corners"]["data"], r["limits"]["by_limit"][0]["corners"] / 100
+    return (f"{REVIEWED}the calculation of D-0534, whose purpose and check were fixed before it was made, expects {pct(p)} of the `data` SKU-worlds to be corners, and the written worlds have {pct(mine['share'])}. "
+            f"If the {mine['sku_worlds']:,} SKU-worlds were independent, the standard error would be {100 * math.sqrt(p * (1 - p) / mine['sku_worlds']):.1f} points. "
+            "They are not independent, since the SKUs of a department share a score in each world, so the true standard error is larger. "
+            "The agreement speaks for each SKU's own spread and truncation. It cannot show the department's shared score, which does not move the expected share.")
+
+
 def on_the_worlds(r: dict) -> list[str]:
     if "check" not in r:
         return ["The fit's own run cannot give what follows. It needs the train and dev worlds, which T2.6 writes from the fitted parameters. The report is then written again. G2 cannot pass before that (env_spec 5.2).",
@@ -759,17 +835,24 @@ def on_the_worlds(r: dict) -> list[str]:
             "**What the worlds leave out.** The paper says:", f"> {third_sentence(r)}", "The figure on demand levels is for the train and dev worlds only. That of the test stores stays closed (protocol 3.5, L3).",
             "**Corners.** A corner is a SKU in a world whose best allowed price, with stock not limiting, is the lowest or the highest allowed and is not list.",
             table(("Source", "SKUs", "With a corner in some world", "Corners among its SKU-worlds"), [(f"`{s}`", t["items"], having(t, "corner"), share_of_kind(t, "corner")) for s, t in corners.items()]),
-            *([f"{f'None of the {mine['items']} `data` SKUs has a corner in any world' if having(mine, 'corner') == 'none' else f'{having(mine, 'corner')} of the {mine['items']} `data` SKUs have a corner in some world'}. Of the `data` SKU-worlds {'**more than 10%** are corners. The lever is then the draw limit of protocol 3.5, by a decision before G2 that Hari approves' if c['too_many_corners'] else 'not more than 10% are corners'}."] if mine else []),
+            *([f"{f'None of the {mine['items']} `data` SKUs has a corner in any world' if having(mine, 'corner') == 'none' else f'{having(mine, 'corner')} of the {mine['items']} `data` SKUs have a corner in some world'}. Of the `data` SKU-worlds {'**more than 10%** are corners' if c['too_many_corners'] else 'not more than 10% are corners'}."] if mine else []),
+            *([(f"{REVIEWED}that verdict stands. The draw limit of protocol 3.5 was not narrowed and no world was written again: a deviation from env_spec 5.2 and protocol 3.5 ({r['deviation'][0]}), which Hari approved (event {r['deviation'][1]}). "
+               "The allowed price levels of the departments with five or more SKUs stand in 6.5. The paper says:"), f"> {the_deviation(r)}"] if c["too_many_corners"] else []),
             "**Static gain over list** of the best allowed price, with stock not limiting:",
             table(("Source", "SKUs", "With a gain in some world", *QUANTILES), [(f"`{s}`", t["items"], having(t, "gain"), *(quantiles(t if "median" in t else {"says": fit.TOO_FEW}, lambda x: pct(x, 2)))) for s, t in gains.items()]),
+            (f"{REVIEWED}the quantiles are over SKU-worlds, SKUs times worlds, each a share of that SKU's own static profit at list. The paper's figures for a store are shares of the whole store's static profit at list, another base. "
+            "A SKU at a band edge or with the wrong sign has no gain by construction, up to the rounding of cents: at nominal its elasticity is the one that its list price was set for (env_spec 5.2)."),
             "**The estimates before they were sorted,** with their sign:",
-            table(("Shelf life", "SKUs", *QUANTILES), [(CLASS[k], t["items"], *quantiles(t, dec(2))) for k, t in c["beta_tilde"]["by_class"].items()]),
-            f"Over all classes {r['fit']['source_counts']['primary']['wrong_sign']} of the {r['fit']['source_counts']['primary']['items']} lie above zero (6.1).",
+            table(("SKUs", "Number", *QUANTILES), [("all", c["beta_tilde"]["items"], *quantiles(c["beta_tilde"], dec(2)))]),
+            f"{REVIEWED}of these, {c['beta_tilde']['wrong_sign']} lie above zero (6.1). env_spec 5.2 asks for this table by shelf-life class. It is left out, because some of its figures would tell of a group of one to four SKUs (D-0535); it gets a row in the deviations table (T7.1a).",
             f"**Beside what D-0270 assumed,** `s_i` = 0.5 and loadings of 0. A loading is what an item's draw shares with its department. One that comes out below 0 is set to 0, as {c['loadings_floored_at_0']} were:",
             table(("Of the SKUs", "SKUs", *QUANTILES), [("`s_i`", c["s"]["items"], *quantiles(c["s"], dec(3))), ("loadings above 0", c["loading"]["items"], *quantiles(c["loading"], dec(3)))]),
+            *([f"{REVIEWED}the row on `s_i` is over all {c['s']['items']} SKUs. The worlds draw {c['truncated_mass']['items']} only"
+               + (f", and by 6.3 none of these has an `s_i` above about {s:.2f}." if (s := drawn_s_at_most(r)) else ".")] if not closed(c["truncated_mass"]) else []),
             f"**The draws themselves.** The standard deviation, over the {w['train']} train worlds, of the mean log ratio of a department's drawn SKUs:",
-            table(("Department", "Drawn SKUs", "In the draws", "`s_d`"), [(d["dept"], inside(d, "drawn").get("items", NOT_SHOWN), cell(inside(d, "drawn"), "sd_of_mean_log_r", dec(3)), cell(d, "s_d", dec(3))) for d in c["departments"]]),
-            "The two come close only where the SKUs rest on their department. Estimates that rest on their own prices err nearly independently, so their mean spreads less."]
+            table(("Department", "In the draws", "`s_d`"), [(d["dept"], cell(inside(d, "drawn"), "sd_of_mean_log_r", dec(3)), cell(d, "s_d", dec(3))) for d in c["departments"]]),
+            "The two come close only where the SKUs rest on their department. Estimates that rest on their own prices err nearly independently, so their mean spreads less.",
+            *([draws_against_expected(r), corners_against_expected(r)] if c["too_many_corners"] else [])]
 
 
 def closed_places(x, path: str = "") -> list[str]:
@@ -794,20 +877,24 @@ def figures_left_out(r: dict) -> list[str]:
         rows.setdefault(what, []).append(f"`{place}`")
     return ["A group of one to four items gives its number of items and nothing else, and what would let the rest be worked out goes with it (D-0329, D-0409). These places of the open records are closed:",
             table(("What", "Asked for by", "Places"), [(what, asked or "no text", ", ".join(places)) for (what, asked), places in rows.items()]),
+            f"{REVIEWED}the report's program also withholds these counts, which no place above shows:",
+            bullets("how many of the `data` SKUs are `data` in both fits (D-0497)", "how many of all SKUs at the inelastic edge rest on their department (D-0497)",
+                    "the SKUs of each source by shelf-life class (D-0500)", "the signed estimates by shelf-life class (D-0535)",
+                    "how many SKUs of each department are drawn", "how many items of each department had a price that moved"),
             "Each one that a text asks for needs a row in the deviations table (T7.1a). What a text asks for by item or by SKU stands in the fit's closed files only (D-0307): the width of each SKU's envelope, its own weight and price variation, the days set aside, the clustered standard errors and the names of weak estimates."]
 
 
 def questions(r: dict) -> list[str]:
     return [("The lead files each one with a yes, with `./h question add`, before G2. "
             f"{AFTER}the answers count small groups too, but for one part. Whether a spread is at its floor is not asked of a department with one to four items (6.2), so a \"no\" on the drawn SKUs does not cover that. "
-            "There calibration-analyst looks in the fit's closed file, and the answer goes to the lead and the integrity-auditor only."),
+            "There calibration-analyst looks in the fit's closed file, and the answer goes to the lead and the integrity-auditor only." + answer(r)),
             table(("Asked if", "Asked"), [(QUESTIONS[q][1], "**yes**" if yes else "no") for q, yes in r["fit"]["questions_for_hari"].items()])]
 
 
 def the_runs(runs: dict) -> list[str]:
     return [f"All were made with the same fitting code, `{runs['fit'].record['code']['path']}`, whose hash is `{runs['fit'].record['code']['tree']}`. The ledger has the hash of each result.json, and this program compared it.",
-            table(("What", "Run", "Program", "Commit"), [(WHAT[name], x.run, f"`{x.program}`", x.record["code"]["commit"]) for name, x in runs.items()]),
-            "Four more fits of simulated sales stand behind the trust in the sizes and the price response: " + ", ".join(f"{runs['trust'].record['sets'][name]['run']} on {name}" for name in (*VERY_ERRATIC, *WITH_GAPS)) + "."]
+            table(("What", "Run", "Program", "Commit"), [(WHAT[name], x.run, f"`{x.program}`", x.record.get("made_by", x.record["code"])["commit"]) for name, x in runs.items()]),
+            f"{REVIEWED}four more fits of simulated sales stand behind the trust in the sizes and the price response: " + ", ".join(f"{runs['trust'].record['sets'][name]['run']} on {name}" for name in (*VERY_ERRATIC, *WITH_GAPS)) + "."]
 
 
 def parameters(operating: dict) -> list[str]:
@@ -818,8 +905,8 @@ def parameters(operating: dict) -> list[str]:
             table(("ID", "Parameter", "Label", "Value", "Range"), [(x["id"], x["name"], label(x), x.get("spec_default", "fitted"), x.get("spec_range", "")) for x in sorted(operating["parameters"], key=lambda x: x["id"])])]
 
 
-def write_up(runs: dict, operating: dict, decision: str | None, me: str) -> str:
-    r = {name: x.record for name, x in runs.items()}
+def write_up(runs: dict, operating: dict, decision: str | None, me: str, found: dict) -> str:
+    r = {name: x.record for name, x in runs.items()} | found
     title = ("Everything in this report is simulated. It tries out the report's generator and says nothing about M5." if r["fit"]["data_origin"] == fit.ORIGIN[True]
              else "Calibration report: the demand model fitted to the M5 sales (T2.4)")
     prices = [block for part in (sources, rests_on, standard_errors, envelope, allowed_prices, more_on_prices) for block in part(r)]
@@ -831,9 +918,23 @@ def write_up(runs: dict, operating: dict, decision: str | None, me: str) -> str:
     return "\n\n".join([*head, *(block for i, (name, blocks) in enumerate(sections, 1) for block in (f"## {i}. {name}", *blocks))]) + "\n"
 
 
+def signed_for(events: list[dict], deviation: str | None, answered: str | None) -> dict:
+    """The events that carry Hari's approval of the deviation and the answer to the question, by the names given."""
+    found = {}
+    for key, name, fits in (("deviation", deviation, lambda e: e.get("actor") == "hari" and e["type"] == "note" and re.search(rf"\bapprove\b.*\b{deviation}\b", e["data"]["text"])),
+                            ("answered", answered, lambda e: e["type"] == "answer" and e["data"]["id"] == answered)):
+        if name:
+            seq = [e["seq"] for e in events if fits(e)]
+            need(seq, f"the ledger has nothing that settles {name}")
+            found[key] = (name, seq[-1])
+    return found
+
+
 def main(argv) -> None:
     p = argparse.ArgumentParser(prog="python -m analysis.calibration_report", description="T2.4's report, with every figure from the runs of --inputs.")
     p.add_argument("--decision", metavar="D-xxxx", help="T2.4's decision on the selected specification; a fit of recorded sales needs it")
+    p.add_argument("--deviation", metavar="D-xxxx", help="the decision by which the draws were not narrowed, which Hari has approved")
+    p.add_argument("--answered", metavar="Q-xxx", help="the question of section 11 that Hari has answered")
     a = p.parse_args(argv)
     if not (out := os.environ.get("HARNESS_RUN_DIR")):
         p.error("HARNESS_RUN_DIR is not set: start this with ./h run exec")
@@ -844,8 +945,10 @@ def main(argv) -> None:
     agree(runs, code["tree"])
     decided(events, a.decision, runs["fit"])
     r = {name: x.record for name, x in runs.items()}
-    text = write_up(runs, json.loads(fit.OPERATING.read_text()), a.decision, out.name)
-    record = {"metrics": {"runs_read": len(runs)}, "data_origin": r["fit"]["data_origin"], "code": code, "inputs": {x.run: x.files["result.json"] for x in runs.values()}, "decision": a.decision,
+    found = signed_for(events, a.deviation, a.answered)
+    need(a.deviation or not r.get("check", {}).get("too_many_corners"), "a check that fired needs --deviation")
+    text = write_up(runs, json.loads(fit.OPERATING.read_text()), a.decision, out.name, found)
+    record = {"metrics": {"runs_read": len(runs)}, "data_origin": r["fit"]["data_origin"], "code": code, "inputs": {x.run: x.files["result.json"] for x in runs.values()}, "decision": a.decision, "signed_for": found,
               "with_the_check_on_the_worlds": "check" in r, "signs": signs(r["fit"]), "questions_for_hari": r["fit"]["questions_for_hari"], "closed_places": len(left_out(r)),
               "report_sha256": hashlib.sha256(text.encode()).hexdigest()}
     (out / REPORT).write_text(text)

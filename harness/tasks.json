@@ -309,7 +309,7 @@
    "deps": [
     "T2.3"
    ],
-   "accept": "Random, naive and a simple base-stock policy run on train worlds (protocol 4.2, D-0548) through registered runs and rank in that order; if they do not, the simulator is investigated before anything else. Also (T2.6b): for the SKU-worlds whose capacity covers fewer than 10 days of the window's mean demand, the report says how often capacity binds and what sales are lost, over groups of five SKUs or more.",
+   "accept": "Random, naive and a simple base-stock policy run on train worlds (protocol 4.2, D-0548) through registered runs and rank in that order; if they do not, the simulator is investigated before anything else. Also (T2.6b): for the SKU-worlds whose capacity covers fewer than 10 days of the window's mean demand, the report says how often capacity binds and what sales are lost, over groups of five SKUs or more. Also (D-0561): the count that splits the short covers into growth and chance, by the rule fixed there.",
    "review": [
     "test-engineer"
    ],
@@ -340,7 +340,8 @@
    ],
    "accept": "Generated figures compare daily sales distribution, share of zero days, weekday pattern and price response; the report says plainly where the simulator is unlike the data.",
    "review": [
-    "prof-stats"
+    "prof-stats",
+    "prof-or"
    ],
    "gate": "G2"
   },
@@ -1051,7 +1052,9 @@
     "T3.3b",
     "T4.2d",
     "T3.5b",
-    "T3.3e"
+    "T3.3e",
+    "T2.9",
+    "T2.12"
    ],
    "accept": "oracle-list (the oracle with every price held at list) is built; registered dev runs of naive, the oracle, oracle-list and the heuristic's attempts 0 to 5 exist on the protocol's pilot worlds (protocol v1.3 section 10.1); the pricing share PS = 1 - NS(oracle-list) and the heuristic's dev NS are reported with the protocol's fixed sentences (sections 5.6 and 13); no pilot result changes the simulator, the margin band, the shift grid, the arms, budgets, hypotheses or analysis.",
    "review": [
@@ -1082,7 +1085,7 @@
    "deps": [
     "T2.12"
    ],
-   "accept": "The pre-registered analysis of protocol section 7 (the sign-flip test on per-pair mean differences, the families and alphas, the fixed sentences of section 13) is code under analysis/, with tests on constructed data including the equal-differences and null cases the protocol names; it runs end to end on dev-world output; it is frozen before any T3.7 run exists. Also (event 4807, protocol 4.2 and 13.1): the budgets table counts a crashed attempt 0 of any run kind; it gives the number of broken-off runs and the number of runs that a fault of the lab's own ended apart from each other, each with its cost, and the runs of the version kept and of naive that were made to find a cause with theirs; describe.count adds the two intervals of the pricing share to N (event 4562).",
+   "accept": "The pre-registered analysis of protocol section 7 (the sign-flip test on per-pair mean differences, the families and alphas, the fixed sentences of section 13) is code under analysis/, with tests on constructed data including the equal-differences and null cases the protocol names; it runs end to end on dev-world output; it is frozen before any T3.7 run exists. Also (event 4807, protocol 4.2 and 13.1): the budgets table counts a crashed attempt 0 of any run kind; it gives the number of broken-off runs and the number of runs that a fault of the lab's own ended apart from each other, each with its cost, and the runs of the version kept and of naive that were made to find a cause with theirs; describe.count adds the two intervals of the pricing share to N (event 4562). Also (protocol 7.7, D-0552): S15 of 7.5, and 8.6's check that no arm's play changed along the unit-cost directions, each with a test on constructed data.",
    "review": [
     "prof-stats"
    ],
@@ -2007,6 +2010,50 @@
     "prof-stats"
    ],
    "gate": "G7"
+  },
+  {
+   "id": "T2.9e",
+   "phase": "2",
+   "title": "The changed end value of D-0310, built ahead on a branch: the simulator and the reference planners, on constructed stores",
+   "owner": "sim-engineer",
+   "deps": [
+    "T2.9a"
+   ],
+   "accept": "(D-0555) On a branch that is not merged before T2.9's gate has fired: leftover perishable units on the last day are taken oldest first, a unit of age a can still be sold on S - 1 - a days, units count at full cost as long as their running total is at most mu times those days (mu: the SKU's true mean daily demand at list averaged over the episode's days), the others at v = 0.50 of cost, both times v_T, word for word as D-0310 has it; v is a parameter of the world with the range 0 to 1 and today's store is the case v = 1. (1) The simulator, the runner's profit identities and every reference planner and bound (refdp, refmip, refmodel, naive_exact, bruteforce) use the same value; the oracle and the hindsight bound are checked against brute force on small stores. (2) At v = 1 every record is byte for byte that of today's code. (3) An arm's play does not depend on v, so records can be scored again at v = 0 and 1, shown on constructed stores. (4) Tests by test-engineer come first, with hand cases on each limit (the running total just at mu times the days and one unit above, S of 1 day, a non-perishable, stock of several ages). (5) The words that env_spec would need stand on the page as a proposal. No world of the study is played.",
+   "review": [
+    "prof-or",
+    "test-engineer"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T2.10b",
+   "phase": "2",
+   "title": "The later count on simulated sales whose weeks hang together",
+   "owner": "stats-analyst",
+   "deps": [
+    "T2.10"
+   ],
+   "accept": "D-0374's later set is counted, as T2.10a-definitions.md sections 1.5 and 4 foresee it: simulated sales with a link between weeks whose strength is fixed on a page before the count, by a rule and from the realism run's printed numbers only, with no further read of the recorded sales. The registered run gives, for each row of the realism report, how often a right simulator and one wrong by the limit and by twice the limit get each verdict. The first rates stay beside it, it is labelled as added after the look, and docs/realism_report.md says what it changes in how sure each row is. No verdict, limit or definition of the frozen program changes.",
+   "review": [
+    "prof-stats"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T0.11",
+   "phase": "3",
+   "title": "The harness patch that lets a finished official run stand after a change that Hari has signed: prepared, tested and reviewed, for Hari to apply",
+   "owner": "sim-engineer",
+   "deps": [
+    "T0.10"
+   ],
+   "accept": "A patch with its page under docs/ops/harness_patch/, prepared and tested on a copy outside any checkout, that Hari can apply with one command. It meets the seven points of ledger event 5288 (D-0593), each with a test in tests/harness that is red without it and with planted faults: a run stands only by an event that Hari signed, for one named pair of trees; the harness works out the affected runs of models and of policy-as-code itself and refuses an incomplete or a longer list; the changed files come from git, and an arm's own file, the simulator, a world or a reference arm is refused, protocol 4.5's case apart; the three reviews are on file as passed first; every file keeps its hash and a run that did not end ok backs no claim; one function says what is stale, for the checks, the runner and the counting code; ./h check names every run that stands in this way. ./h check on the real ledger says after the patch what it said before. Nothing in a protected file is changed by an agent. It is before Hari before the first official run on any test or shift world.",
+   "review": [
+    "integrity-auditor",
+    "test-engineer"
+   ],
+   "gate": "G5"
   }
  ]
 }

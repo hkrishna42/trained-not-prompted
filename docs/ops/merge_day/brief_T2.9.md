@@ -36,6 +36,9 @@ Each point is shown in a ledger note, one by one.
 | Dev pairs | the 6 dev worlds at the seeds 1000 to 1004 |
 | Train pairs | 30 worlds at seed 1000, in the order of `h(endgame, world_id)` (D-0455). The program names them in step 1 |
 
+The 30 train pairs are 30 worlds of 6 stores and 6 windows. They are not 30 independent stores, and the report says "30 worlds of 6 stores". The first
+seed on the command line names the train pairs. It is 1000; the program does not hold it, so the command is checked against this line.
+
 "All three" is in although event 2942 does not list it, because p3 played it and 4.7 lets nothing of the first set go. It can only make the largest `u`
 higher.
 
@@ -55,6 +58,10 @@ All from main, kind `dev`, under `./h run exec`, with the variables of section 1
    not the first runs of the pilot (10.1), and nobody reads them for the pilot. Nobody but the program opens their folders: `D` and the oracle's
    profits by pair stand in them, and an author of a tuned arm may open no dev run of `oracle` at all (D-0289, D-0356). An oracle episode took 233 CPU
    seconds on a constructed store of the study's size, so this is about four CPU hours.
+   **Between step 2 and step 3 nothing is merged that changes `src/storegym`, `experiments/arms/naive.py`, `experiments/arms/oracle.py`,
+   `experiments/refdp.py`, `experiments/refmodel.py` or `experiments/evaluate.py`,** not even a comment. For the first five the program refuses the input
+   runs, and step 2 has to be played again. `evaluate.py`, which adds up the profit, it does not check (D-0584); red-team compares it by
+   `git diff` between the commits of steps 2 and 3 and says so in the note.
 3. red-team: the command of step 1 with those four runs as `--inputs`. It gives the verdict.
 4. red-team: `attack`, in as many runs as the computer allows.
 
@@ -101,6 +108,14 @@ while its `u` is not. For the other attacks: what was tried, how many episodes, 
 
 **Never:** a profit, `D`, a level of a score, a value of one pair, the number of orders on the last day (its fee times that number over `D` would give a typical
 `D`), a product.
+
+The 30 dev pairs are 6 worlds at 5 seeds, so 4.7's upper ends are narrower than for 30 independent pairs. `descriptive_upper_ends_by_world` shows the
+figure from the world means. It is descriptive and decides nothing.
+
+`attack` does not look for information that an observation should not give. That was tried on made-up stores only. "Found nothing" means that no episode
+played broke a rule that is checked: the books, shelf life, price range, demand at the day's price, room under capacity, the hindsight bound, the line for
+implausible profit, and `Q_max`. It does not mean that no exploit exists. Policies that were not played were not checked, and a fault in the shocks that the
+simulator hands to the planners is not seen.
 
 The probe bounds the end-games that were tried and not the best one possible. The report says so, in 4.7's words.
 
