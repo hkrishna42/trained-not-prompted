@@ -12,7 +12,7 @@ diff -ruN a/CLAUDE.md b/CLAUDE.md
  
 diff -ruN a/docs/INTEGRITY.md b/docs/INTEGRITY.md
 --- a/docs/INTEGRITY.md	2026-12-29 12:12:48
-+++ b/docs/INTEGRITY.md	2026-12-29 12:41:51
++++ b/docs/INTEGRITY.md	2026-12-29 13:01:27
 @@ -41,7 +41,7 @@
  | Data manifest | 1 | Every data file is registered as public-real, derived or simulated, each kind in its own folder; unregistered or changed files fail C5 |
  | Claims ledger | 2 | Numbers reach the paper only as `\claim{...}` generated from analysis runs whose inputs are official runs (C7). A design figure, such as the smallest difference that the design can find, names the decision that defined it, and that decision names the figure. It may rest on runs of every kind but `smoke`. All of them started in the main checkout's top folder with committed code, name no test, shift or variant world, and ended before the first official run on such a world. It is printed only with its label, "design figure, from dev runs" (C7). Hand-typed decimals and percentages fail C8 |
@@ -27,7 +27,7 @@ diff -ruN a/docs/INTEGRITY.md b/docs/INTEGRITY.md
  - Reviews by agents of agents share blind spots. The external reviewers see only the paper to reduce
    this, and Hari's own reading at G1 and G8 is the final check.
 -- The harness was tested with 81 self-tests, including tamper tests, in a throwaway repository. Its
-+- The harness was tested with 96 self-tests, including tamper tests, in a throwaway repository. Its
++- The harness was tested with 97 self-tests, including tamper tests, in a throwaway repository. Its
    wiring into a live Claude Code session is verified in task T0.2, not before.
  
  ## 5. Hari's ten-minute audit (at G1, G5 and G8, or any time)
@@ -52,8 +52,8 @@ diff -ruN a/harness/policy.json b/harness/policy.json
   "handover_after_events": 6,
 diff -ruN a/tests/harness/test_harness.py b/tests/harness/test_harness.py
 --- a/tests/harness/test_harness.py	2026-12-29 12:12:48
-+++ b/tests/harness/test_harness.py	2026-12-29 12:37:16
-@@ -1691,6 +1691,293 @@
++++ b/tests/harness/test_harness.py	2026-12-29 13:01:18
+@@ -1691,6 +1691,312 @@
          self.assertIn("PASS", self.found("C1-ledger"))
          self.assertIn("FAIL", self.found("C15-hari-sig"))
  
@@ -64,7 +64,7 @@ diff -ruN a/tests/harness/test_harness.py b/tests/harness/test_harness.py
 +              "arm:llm-A": ("experiments/evaluate.py", "experiments/arms/llm.py", "src/storegym/text.py", "prompts/llm.md", "configs/llm/llm-A.json"),
 +              "arm:pac-A": ("experiments/evaluate.py", "experiments/box.py", "agents/pac/policy.py")}
 +
-+    def played(self, arm, code=0):
++    def official(self, arm, code=0):
 +        """An official run of the arm on dev worlds that ends with this exit code. Returns its ID."""
 +        self.h(*self.OFFICIAL[:5], arm, *self.OFFICIAL[6:], "--worlds", "dev", "--", sys.executable, "-c", self.PLAYED % code)
 +        return self.events("run_end")[-1]["data"]["run_id"]
@@ -80,7 +80,7 @@ diff -ruN a/tests/harness/test_harness.py b/tests/harness/test_harness.py
 +                "--review", "prof-stats,prof-rl,integrity-auditor", "--actor", "lead")
 +        self.decide()  # D-0001, under which the freezes are lifted
 +        self.commit()
-+        self.runs = {"llm": self.played("llm-A"), "broken": self.played("llm-A", 1), "pac": self.played("pac-A"), "ppo": self.played("ppo")}
++        self.runs = {"llm": self.official("llm-A"), "broken": self.official("llm-A", 1), "pac": self.official("pac-A"), "ppo": self.official("ppo")}
 +
 +    def change(self, name, path, commit=True):
 +        """Lifts a freeze, changes one of its files and freezes it again. Returns what a decision has to say of it: both trees."""
@@ -261,12 +261,12 @@ diff -ruN a/tests/harness/test_harness.py b/tests/harness/test_harness.py
 +        trees, models = self.change("protocol", "docs/RESEARCH_PROTOCOL.md"), [self.runs[x] for x in ("llm", "broken", "pac")]
 +        did = self.ruled(trees, *models)
 +        self.ok(*self.stand(did, actor=()))
-+        new = self.played("llm-A")
++        new = self.official("llm-A")
 +        self.assertIn(f"{new} of the same arm started", self.no(*self.stand(did, actor=())))
 +        self.ok(*self.stand(did, "--stale", ",".join(models[:2])))  # the other arm has none
 +        self.assertEqual(self.stale(), {"llm", "broken", "ppo"})
 +        # what was broken off goes on under the new version after the event, and both stand after the next change
-+        self.runs["further"] = self.played("pac-A")
++        self.runs["further"] = self.official("pac-A")
 +        trees = self.change("protocol", "docs/RESEARCH_PROTOCOL.md")
 +        self.assertEqual(self.stale(), {"llm", "broken", "pac", "further", "ppo"})
 +        first = self.events("run_stand")[0]["data"]["changes"][0]["old"][:12]
@@ -324,7 +324,7 @@ diff -ruN a/tests/harness/test_harness.py b/tests/harness/test_harness.py
 +
 +    def test_s7_the_check_names_every_run_that_stands(self):
 +        self.stand_lab()
-+        self.runs |= {f"more{i}": self.played("llm-A") for i in range(4)}
++        self.runs |= {f"more{i}": self.official("llm-A") for i in range(4)}
 +        self.assertNotIn("stand", self.found("C4-runs"))
 +        models = [rid for name, rid in self.runs.items() if name != "ppo"]
 +        did = self.ruled(self.change("protocol", "docs/RESEARCH_PROTOCOL.md"), *models)
@@ -338,6 +338,25 @@ diff -ruN a/tests/harness/test_harness.py b/tests/harness/test_harness.py
 +        self.change("protocol", "docs/RESEARCH_PROTOCOL.md")
 +        self.assertNotIn("stand under", self.found("C4-runs"))
 +
++    def test_w_a_waiver_of_a_changed_file_holds_for_the_hash_that_it_had(self):  # events 5357 and 5358
++        rid = self.run_ok("dev")
++        f = self.root / "results" / rid / "stdout.log"
++        waive = ("waive", "--actor", "integrity-auditor", "--finding", rid, "--reason", "late output of the run itself, and no edit by anybody")
++        changed = f"FAIL {rid}/stdout.log changed after the run"
++        f.write_text("late\n")
++        self.assertIn(changed, self.found("C4-runs"))
++        self.assertIn(hashlib.sha256(b"late\n").hexdigest(), self.ok(*waive))
++        self.assertNotIn("FAIL", self.found("C4-runs"))
++        f.write_text("later\n")
++        self.assertIn(changed, self.found("C4-runs"))
++        # a waiver from before the patch has no hash: it keeps its meaning until it is given again
++        self.forge("integrity-auditor", "waive", {"finding": rid, "reason": "as above", "faults": [f"{rid}/stdout.log changed after the run"]})
++        self.assertNotIn("FAIL", self.found("C4-runs"))
++        self.ok(*waive)
++        self.assertNotIn("FAIL", self.found("C4-runs"))
++        f.write_text("last\n")
++        self.assertIn(changed, self.found("C4-runs"))
++
 +    def test_s_the_rules_and_the_policy_say_what_the_harness_does(self):
 +        for f, says in (("docs/INTEGRITY.md", "stands by an event that Hari signed"), ("CLAUDE.md", "./h run stand")):
 +            self.assertIn(says, " ".join((KIT / f).read_text().split()), f)
@@ -349,7 +368,7 @@ diff -ruN a/tests/harness/test_harness.py b/tests/harness/test_harness.py
      unittest.main(verbosity=1)
 diff -ruN a/tools/harness.py b/tools/harness.py
 --- a/tools/harness.py	2026-12-29 12:12:48
-+++ b/tools/harness.py	2026-12-29 12:37:14
++++ b/tools/harness.py	2026-12-29 13:01:27
 @@ -11,6 +11,7 @@
  import datetime as dt
  import fcntl
@@ -437,6 +456,15 @@ diff -ruN a/tools/harness.py b/tools/harness.py
          return f"event {seq} carries no valid signature of Hari's"
      said = f"{e['data'].get('text', '')} {e['data'].get('reason', '')}"
      return "" if mentions(said, qid) else f"event {seq} does not name {qid}"
+@@ -938,7 +950,7 @@
+             else:
+                 (large if m.get("blob") else kept).append(f"{rid}/{f}")
+         elif (p.stat().st_size != m["bytes"]) if (m.get("blob") and not deep and p.is_file()) else (sha_run_file(p) != m["sha"]):
+-            out.append(f"{rid}/{f} changed after the run")
++            out.append(f"{rid}/{f} changed after the run, sha256 now {sha_run_file(p)}")  # so a waiver, which keeps these words, holds for this hash
+     return out + [f"{rid}/{f} was added after the run" for f in run_files(RESULTS / rid) if f not in files]
+ 
+ 
 @@ -1075,6 +1087,159 @@
      sys.exit(0 if end["exit"] == 0 else 3)
  
@@ -597,7 +625,17 @@ diff -ruN a/tools/harness.py b/tools/harness.py
  # ---------------------------------------------------------------- commands: data, freezes, claims, refs, budget
  def c_data(a):
      S = build_state()
-@@ -1471,20 +1636,16 @@
+@@ -1454,7 +1619,8 @@
+         if r["status"] == "running":
+             continue
+         waived = S["waivers"].get(rid, {}).get("faults", [])
+-        bad += [x for x in file_faults(rid, r, deep, warn, gone) + [f"{rid} {x}" for x in run_faults(r)] if x not in waived]
++        bad += [x for x in file_faults(rid, r, deep, warn, gone) + [f"{rid} {x}" for x in run_faults(r)]
++                if x not in waived and x.split(", sha256 now ")[0] not in waived]  # a waiver from before D-0593's patch has no hash
+         if r["kind"] == "official" and (r.get("dirty") or r.get("mock")):
+             bad.append(f"{rid} is official but dirty or mock")
+         if r["kind"] == "official" and r["commit"] != "nogit" and _git(["cat-file", "-e", r["commit"] + "^{commit}"], cwd=ROOT) is None:
+@@ -1471,20 +1637,16 @@
      fetched = [m.parent.relative_to(ROOT).as_posix() for m in sorted((ROOT / "ops" / "incoming").rglob("run_manifest.json")) if m.parent.name not in S["runs"]]
      if fetched:
          R.append(("WARN", "C4-runs", f"{cnt(len(fetched), 'fetched run')} not imported (./h run import): {', '.join(fetched[:4])}"))
@@ -625,7 +663,7 @@ diff -ruN a/tools/harness.py b/tools/harness.py
      # C5 data
      bad, absent = [], []
      for p, d in S["data"].items():
-@@ -1825,6 +1986,7 @@
+@@ -1825,6 +1987,7 @@
          A("--config"), A("--seed", type=int), A("--worlds", choices=["train", "dev", "test", "shift"]), A("--task"), A("--campaign"),
          A("--inputs"), A("--decision"), A("--remote", action="store_true"), A("--mock", action="store_true"), A("cmdline", nargs=argparse.REMAINDER), actor=True)
      add("run close", c_run, A("id"), A("--reason", required=True), A("--process-gone", dest="process_gone", action="store_true"), actor=True)

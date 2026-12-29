@@ -36,6 +36,16 @@ The tests are in `tests/harness/test_harness.py`. Each was red on the harness of
 | 6. One function | `stale_runs(S)` answers for C4 and C7. The runner and the counting code can ask it, see below | `s6_one_function_says_what_is_stale` |
 | 7. `./h check` names them | A warning in C4 for each decision and freeze, with every run by its ID and "(failed)" where it did not end ok, for as long as they stand | `s7_the_check_names_every_run_that_stands` |
 
+### A waiver holds for the hash that the file had (events 5357 and 5358)
+
+A waiver keeps the words of a finding. The words "changed after the run" had no hash, so a later change of the same file was covered too. Now the
+finding ends in ", sha256 now <hash>", and a further change is a new finding, which fails C4. Test: `w_a_waiver_of_a_changed_file_holds_for_the_hash_that_it_had`.
+
+**The waiver of event 5357 has no hash among those words.** Old events keep their meaning, so the patched check still takes it, whatever the file holds, and
+shows it as a warning as today. Until it is renewed the integrity-auditor goes on comparing `stdout.log` of R-20261229-164936-2c9e2d by hand with sha256
+13f3987af386725e0711d86fdda0682c3a15c25c120ee380b79b89689a4fbb17. He renews it after the signature: he compares once more and gives the same `./h waive --finding
+R-20261229-164936-2c9e2d --reason "..."` again. The command prints the hash that it covers. The last waiver of a run counts, so from then on it holds for that hash alone.
+
 ### Which files may differ (policy file, `stand`)
 
 This follows the final wording of A7 and A11 (page at 7b9b3f598cfe3a13900bad15ccd710da2c1d8f3f; D-0594), which Hari has **not signed yet**.
@@ -53,9 +63,9 @@ A change of a reference arm's own freeze alone (`arm:oracle`) makes no run of a 
 
 ## How it was tested
 
-- 15 new self-tests, 96 in all. 41 planted faults (one condition of the seven points broken at a time, in code or policy file): each turned a
-  test red that names the point.
-- `./h check` in a clone of the lab with the ledger up to event 5292: before and after the patch the same lines, apart from C0, which fails until Hari
+- 16 new self-tests, 97 in all. 43 planted faults (one condition broken at a time, in code or policy file): each turned a test red that names the
+  point. The first 41 were run before a helper in the tests was renamed and the lines on waivers came in; they were not run again after that.
+- `./h check` in a clone of the lab with the ledger up to event 5358: before and after the patch the same lines, apart from C0, which fails until Hari
   approves the kit. In that clone C4 and C6 fail both times, because it lacks files that git does not hold, and C16, because another branch holds a longer ledger. **The real ledger has no official
   run, so there it shows only that nothing else moved.** What happens to official runs was seen in the tests' own labs alone.
 - In the same clone git gave back all four versions of the protocol's freeze, and those of `fit` and `realism`, each in under 2 seconds.
