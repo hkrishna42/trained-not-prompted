@@ -278,6 +278,11 @@ def test_the_number_of_pairs_beside_both_p_values():
     assert "pairs_with_a_seed_missing_otherwise" not in A.study_row("H5", "C5.1", s, s.main)
 
 
+def test_a_pair_that_only_an_own_error_took_a_seed_from_is_not_counted():
+    s = A.compare(data(np.full((8, 10), 0.60), [0.50] * 8, lost=[("ppo", (0, 0, 0))], crashed=[("ppo", (3, 0, 1))]), 0.0125)
+    assert A.study_row("H2", "C2.1", s, s.main)["pairs_with_a_seed_missing_otherwise"] == 1
+
+
 def test_the_number_of_pairs_that_each_t_k_rests_on():
     assert counts().seed_pairs() == {"T_k": [5, 6, *[7] * 8]}
 

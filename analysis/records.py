@@ -82,7 +82,8 @@ NOTES = {kind: causes for kind, (_, causes) in evaluate.KINDS.items()}  # the ca
 OWN, REMOVED = "programming-error", "file-removed"  # the two causes in 10.3's closing note that 7.1 has a condition for
 CAUSES = {c for causes in NOTES.values() for c in causes} | {"not-run", "other", REMOVED}  # of a closing note (W6)
 COUNTS, UNUSED, MISSING = "the record counts", "the record is not used", "the episode is missing"  # W3, C3
-FAILURES = {"provider outage": "an outage", "served-model mismatch": "a served-model mismatch"}  # what the runner calls them (9.4, 10.4)
+# what the runner calls them (9.4, 10.4): 7.1's word for a reply under another name (event 4711), and the one that it wrote before T4.2e
+FAILURES = {"provider outage": "an outage", "served-mismatch": "a served-model mismatch", "served-model mismatch": "a served-model mismatch"}
 NO_HASH = "code hash not on file"
 IDENTITY = ("arm", "campaign", "world_id", "declared_worlds", "world_family", "base_world_id", "shift_family", "shift_level",
             "variant", "eval_seed", "train_seed", "world_sha256", "privileged", "pricing_regime", "days_run")

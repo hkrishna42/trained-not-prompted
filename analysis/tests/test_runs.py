@@ -504,10 +504,21 @@ def lost(lab, arm, world, seeds, *, exit=1, log="", cause=None, **more):
 
 
 CASES = [  # how the run failed, the note's cause, and what the table calls it
-    ({"cause": "provider outage (protocol 10.4)"}, "provider-outage", "an outage"), ({"cause": "served-model mismatch (protocol 9.4, 10.4)"}, "served-mismatch", "a served-model mismatch"),
+    ({"cause": "provider outage (protocol 10.4)"}, "provider-outage", "an outage"), (
+        {"cause": "served-mismatch"}, "served-mismatch", "a served-model mismatch"),
     ({"exit": 137}, "out-of-memory", "a signal (9)"), ({"exit": 139}, "machine-lost", "a signal (11)"), ({"exit": -9}, "machine-lost", "a signal (9)"),
     ({"log": SIGNAL}, "machine-lost", "a signal (11)"),
     ({"log": f"{SIGNAL}\nOSError: no space left on the device"}, "disk", "other"), ({"ended": False, "folder": False}, "machine-lost", "no end on record")]
+
+
+@pytest.mark.parametrize("word", ["served-mismatch", "served-model mismatch (protocol 9.4, 10.4)"], ids=["7.1's word", "the runner's words before T4.2e"])
+def test_a_reply_under_another_name_has_one_label(lab, word):
+    """Event 4711: result.json says it as 7.1's note does. Runs that ended before the runner changed keep their label."""
+    run = lost(lab, "llm-A", W1, (0,), cause=word)
+    lab.retry(run, cause="served-mismatch")
+    lab.run("llm-A", W1, (0,), campaign="llm-v1")
+    row, = R.retries(R.check(loaded(lab).log, (1, 3)))
+    assert row["after"] == "a served-model mismatch"
 
 
 def test_the_retries_by_what_the_failed_run_shows(tmp_path):

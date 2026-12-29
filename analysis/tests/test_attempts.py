@@ -107,6 +107,43 @@ def test_of_two_notes_on_one_run_the_later_one_counts(tmp_path):
         ("disk", False, "a later note on the same run counts"), ("machine-lost", True, None)]
 
 
+def hashes(lab, run):
+    return ",".join(f"sha256:{f.name}:{C.sha(f.read_bytes())}" for f in sorted((lab.runs / run["run_id"]).glob("*.json*")))
+
+
+def test_the_later_of_two_notes_says_which_episode_broke(tmp_path):
+    def play(lab):
+        run = lab.run("heuristic", fails_in=1, how="crash")
+        lab.retry(run)
+        lab.retry(run, "REPLAY 9.4", cause="programming-error", broke=f"{W1}/1/-")
+        lab.run("heuristic")
+    c = check(C.base(tmp_path, swap={("heuristic", W1): play}))
+    assert [1 in stops(c, f"heuristic/{W1}/{s}/-") for s in C.SEEDS] == [False, True, False, False]
+
+
+def test_the_later_of_two_notes_gives_the_hashes(tmp_path):
+    def play(lab):
+        run = llm(lab, fails_in=0, ended=False)
+        right = hashes(lab, run)
+        lab.retry(run, files=right.replace(right.split(",")[0].split(":")[-1], ZERO))
+        lab.retry(run, files=right)
+        llm(lab)
+    assert stops(check(C.base(tmp_path, swap={LLM: play}))) == set()
+
+
+@pytest.mark.parametrize("notes", [lambda lab, run: [{"files": f"lost:5,{hashes(lab, run)}"}],
+                                   lambda lab, run: [{}, {"cause": "served-mismatch"}]], ids=["lost from day 5 on", "the later note says a mismatch"])
+def test_two_failures_that_draw_days_anew_and_a_third_attempt(tmp_path, notes):
+    def play(lab):
+        for i in range(2):
+            run = llm(lab, fails_in=0, ended=False)
+            more = {"decision": lab.decision("The cause of this failure.")} if i else {}
+            for note in notes(lab, run):
+                lab.retry(run, **{"files": hashes(lab, run)} | note | more)
+        llm(lab)
+    assert stops(check(C.base(tmp_path, swap={LLM: play}))) == {3}
+
+
 def test_an_answer_that_is_signed_counts_whoever_filed_it(tmp_path):
     def play(signed):
         def of(lab):

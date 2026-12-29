@@ -238,6 +238,12 @@ def test_two_entries_of_a_note_without_an_outcome_bind_together(tmp_path):
     assert (row["block"], row["closing_note"]) == (1, at(first)) and "excuses 21 episodes, and 20" in row["why"]
 
 
+def test_an_entry_on_an_episode_with_a_record_binds_nothing(tmp_path):
+    """The first note excuses the heuristic's episode on pair 1, which has a record that counts (10.3): C2.1 keeps its six pairs under both notes."""
+    res, _, _ = h1_of(two_entries(tmp_path)[0], ("H2", "H1"))
+    assert [o.main.n for o in res.studies["C2.1"].under.values()] == [6, 6]
+
+
 def test_an_entry_that_the_records_contradict_is_left_out(tmp_path):
     names = [x for x in Notes.of("ppo", 3)]
     _, s, _ = h1_of(two_entries(tmp_path, contradicted=lambda note: dict.fromkeys(names, note))[0])

@@ -225,11 +225,13 @@ OUTAGE, BUDGET = ("outage", "RETRY 10.4", "provider-outage"), ("budget", "REPLAY
     ([OUTAGE], set()), ([BUDGET], set()), ([OUTAGE, OUTAGE], set()), ([BUDGET, OUTAGE], set()),
     ([("outage", "REPLAY 10.5", "budget-stop")], {2})])
 def test_retries_and_replays_of_one_episode(tmp_path, fails, expected):
-    """Which failures count is in test_attempts.py: an outage whose files are kept does not (10.4 of v1.11.0)."""
+    """Which failures count is in test_attempts.py: an outage whose files are kept does not (10.4 of v1.11.0). A second one needs a decision on its cause, and a
+    budget stop before it is no failure under 10.4."""
     def play(lab):
         for i, (how, kind, cause) in enumerate(fails):
             run = llm(lab, fails_in=0, how=how)
-            lab.retry(run, kind, cause=cause, **({"answer": lab.ask()} if kind == "REPLAY 10.5" else {"decision": lab.decision("Its cause.")} if i else {}))
+            lab.retry(run, kind, cause=cause, **({"answer": lab.ask()} if kind == "REPLAY 10.5" else {
+                "decision": lab.decision("Its cause.")} if OUTAGE in fails[:i] else {}))
         llm(lab)
     assert stops(check(C.base(tmp_path, swap={LLM: play}))) == expected
 
