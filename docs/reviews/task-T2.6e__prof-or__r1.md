@@ -1,0 +1,32 @@
+<!-- task:T2.6e | reviewer: prof-or | verdict: pass | 2026-12-29T16:35:41Z | S-0445 -->
+## Evidence checked
+- **Conflict, named first.** Earlier contexts of my role advised way B (event 4904), asked for three changes (4918) and agreed to the text (4920). I read the page and the runs before those events and judged the text again.
+- **Read:** the package; `docs/review_responses/T2.6e-deviation.md` and `T2.6e-record-and-report.md`; D-0534 to D-0538 and D-0564; env_spec 5.2, "The check before G2"; protocol 4.10 and 7.5 (S13); `analysis/calibration/worldcheck.py`, `analysis/static_gain.py`, `analysis/corner_limits.py`; section 9's part of `analysis/calibration_report.py`; the whole difference between the reports of R-20261228-212232-ace782 and R-20261229-162503-6037e9.
+- **The paragraph against its runs.** 153 of 462 is 33.1% (open record R-20261229-160750-76852d). 8.5% corners and 31.9% left out at 0.3 of the limit, 1.2% now (R-20261228-223953-c54bf3). 0.10% on average and 0.49% in the largest world (R-20261228-225447-cee1ce). For "one price step each way", `corner_limits.check` stops unless every `data` SKU has exactly the range 0.90 to 1.10. The wording is section 2 of the page, as I compared it by eye; `test_the_paragraph_on_the_deviation_is_the_pages` asserts it word for word and passed in my copy.
+- **The text Hari approved.** Event 5098 names commit bf5300e4; the page has not changed since.
+- **The condition "no arm has played".** Of the registered runs whose command names `worlds/open`, the first that plays an arm started at 14:30:20Z on 29 December (event 5104, `random`). The approval is of 14:28:30Z (event 5098). The condition held, by under two minutes. The paragraph's own claim, that the check fired before any arm had played, holds by a day (run start, event 4889).
+- **Items of env_spec 5.2.** Band and its decision: section 2. Criterion and selected specification: sections 2 and 3. Counts by source under all 24 specifications: section 3. Level correlation: section 8. `s_i`, `s_d`, loadings and the 4 floored, truncated masses, the spread of the draws, corners, static gain: section 9. The signed estimates by class are left out, with the reason and the row for T7.1a.
+- **Static gain, by my own arithmetic** (not citable): for one item at margins 0.25 to 0.45, the gain of one step is 0 to 4% at a true elasticity 0.8 to 1.25 times the book's and 5.5 to 10% at the ends of the draw. A mean of 0.7% over 11 items, with 39 at zero, is about 0.15% of a store of equal items. 0.10% in money is of that size.
+- **Other checks.** `./h check` has no line but PASS. No file outside `results/`, `docs/` and `harness/` differs between 2a613090 and 56c79d31, the two commits of the package's weakness 3.
+- **Tests:** most of the five related test files need git history, which a `git archive` copy lacks (`git rev-parse HEAD` fails). A selection that can run without it gave 16 passed; 8 failed, each on that git error. So I did not verify the suite.
+- **Not opened:** `blobs/`, the worlds, R-20261228-223052-a00cd1's `result.json`. M and the 153 were not recomputed from the worlds.
+
+**The package's two questions to me.**
+1. *The paragraph on the deviation* is true of its figures. It says that the rule fired, that the remedy was not applied, that this was decided with the result known, and which way it leans.
+2. *The static gain* says rightly what stays in the worlds. Under the draws that pass, the mean gain over the 11 items is 0.0% against 0.7% now, so keeping the draws keeps nearly all of it. It is the gain of the best single price for each item with the truth known, so no fixed-price policy can take more from this source. "The tuned heuristic cannot learn it" is right: class H* has one shared offset from list, and moving all items by a step would cost the 39 edge items more than it brings.
+
+## Findings
+- [minor] 1. The gain is a share of gross profit before holding cost, order fees and write-offs. As a share of what a store keeps it is larger: if those costs took half, 0.10% would be 0.20% and 0.49% about 1%. "With stock not limiting" does not tell a reader that. Six words in the paper's text would: "before holding, ordering and spoilage costs". The approved text need not change in this report; T7.1 can add them with a note.
+- [minor] 2. Section 9 says that the 39 items "have no such gain", and its table shows "not shown" for 6 of them. A reader cannot join the two. One sentence is enough: an item at a band edge has none by construction, up to the rounding of cents (env_spec 5.2).
+- [minor] 3. The table "Static gain over list" does not say what its quantiles run over. By the code it is SKU-worlds, 462 for `data`. Without that, "11 of 11 have a gain" beside a median of 0.00% reads like a mistake.
+- [minor] 4. The paragraph names the lean towards the trained policies only. The page's section 1 also says that a decline along elasticity becomes harder to find (H4), and that `pto` is less exposed than class H*. The row in the deviations table (T7.1a) has to carry both, or the paper tells half of what we recorded.
+- [minor] 5. In my review of T2.10 filed today I hold that too strong a price response overstates what price cuts are worth and understates what price rises are worth. The paragraph's words on the 39 items, "removes one source of advantage and not all", stay true under that. If T2.10's answer changes how the lean of the edge items is described, T7.1 should use the same words in both places.
+
+## Questions
+1. Who checks, before T3.7f codes them, that the two checks of the page's section 3 stand in the protocol's next amendment word for word? They bind only once they are there, and they were fixed before any arm had played.
+2. Will S13 on the dev pairs be given beside the number of pairs left out because D is zero or below (D-0538)?
+
+Neither question holds up this pass.
+
+## Verdict
+pass. The check read the worlds it had to read, it fired, and the report says so without softening it. The deviation is recorded as one: decided after the result, approved by Hari before any arm played, with its lean towards our own hypothesis and the size of the gain in the same paragraph. The static gain is the right quantity and its figures follow from their runs. What env_spec 5.2 lists is in the report, or named as left out with the reason. My findings are about wording for the paper and do not change what the report claims.
