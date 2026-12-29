@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T01:31:41Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 71/139 done. Ledger: 5006 events.
+== LAB BRIEF 2026-12-29T01:52:44Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 71/139 done. Ledger: 5010 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
@@ -23,10 +23,10 @@ Last handover (2026-12-29T01:12:17Z by lead):
   NEXT: (1) When llm-engineer (ae8a2e2840925a911) reports the new hash: read the added lines, scan (gitleaks, trip words), test on a joined copy with main (rec/parttests2.sh for tests/runner, parttests.sh for experiments/tests), ruff, merge, check, freeze verify. (2) run-operator (a250b2c990fa84423) makes the runs of section 11 of docs/review_responses/T3.5b-expected.md from main: 1a, 1b, 1c, 2, 3 and 7. 
   RISKS: D-0538 waits for Hari: no T2.8 and no pilot run on the study's worlds until then, and none before T3.5b has passed its review. For an arm that calls no model, a lost file of the days of a broken episode leaves no sign in the folder; only the auditor's check of the note catches it (p4). The 115 older
 Reviews not yet passed:
-  task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
-  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
   task:T3.5b integrity-auditor: revise (docs/reviews/task-T3.5b__integrity-auditor__r1.md)
   task:T3.5b prof-rl: revise (docs/reviews/task-T3.5b__prof-rl__r1.md)
+  task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
+  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-044 D-0497's last clause: by event 4820, point 5, something about one unnamed item can be worked out from the public record of the fit (R-20261228-151524-51529e). I
 Budget: api $0/$600, gpu $0/$150
