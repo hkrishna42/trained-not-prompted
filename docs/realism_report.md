@@ -17,7 +17,7 @@ group 2 (1.2). No limit was set for the level beforehand, so it has no verdict e
   [figure](../results/R-20261229-143456-038866/figures/exploratory_realism.pdf) shows the same rows.
   **Its panel (b) shows the zero days with the long runs left out,** where the two sides nearly meet in most groups. The gap of 1.3 is
   not in the figure. Whoever uses the figure elsewhere has to say so there.
-- **The calibration report:** its version of R-20261229-162503-6037e9, cited by section.
+- **The calibration report:** its version of R-20261229-172633-197003, cited by section.
 - **The count:** R-20261228-121759-274aa8. It says how often such verdicts are right, on simulated sales whose truth is known. Its
   figures are quoted as the realism run printed them.
 - **Exploratory:** the protocol's analysis plan does not list this report, and nothing of it goes into the abstract.
@@ -72,14 +72,15 @@ group 2 (1.2). No limit was set for the level beforehand, so it has no verdict e
   would favour an arm that earns by cutting prices. If the margins moved with the response, it would be another store, and no
   sign is known for that either (D-0160).
 - **What stays of the caution.** Under the same assumptions, any lead that an arm earns by cutting prices on the items set at the low edge
-  is too large in the simulator, whichever arm it is, our trained policies included. By protocol 8.6 the paper prints the mean price relative to
+  is too large in money in the simulator, whichever arm it is, our trained policies included. By protocol 8.6 the paper prints the mean price relative to
   list, for the trained policies and the tuned heuristic, with the normal and with the weakest price response, and the share of days
   priced above list at each level. That helps to see which way an arm priced.
 - **This page takes a caution back, and it does so after the row's result was known.** Texts in force still say it the old way: that the
-  too strong response raises the value of active pricing (env_spec 5.2 and L4; the calibration report, section 6.1), and that this
-  leans in the direction of H1 and H2 if the arms that price most are the trained policies (env_spec 5.2 and L4; the calibration
-  report, section 5). Protocol 11.2 too says that it favours the arms that price most. By the argument above that is true of price
-  cuts and false of price rises. D-0580 drafts the correction for env_spec and the protocol. It is a draft, and Hari has not approved it yet.
+  too strong response raises the value of active pricing, and that this leans in the direction of H1 and H2 if the arms that price
+  most are the trained policies (env_spec 5.2 and L4). Protocol 11.2 too says that it favours the arms that price most. By the
+  argument above that is true of price cuts and false of price rises. D-0580 drafts the correction for env_spec and the protocol. It is
+  a draft, and Hari has not approved it yet. The calibration report quotes the old words in its sections 5 and 6.1; since its run of
+  29 December 2026 a remark beside each says that no net lean follows.
 - **The protocol's check does not reach it.** The runs with a weaker price response go down to one third, 0.333 (protocol 8.1).
   The estimate of 0.232 lies beyond that, and the interval reaches down to -0.184. Protocol 8.6 says itself that these levels do
   not cover all that the sales may say. They and the split by the source of the elasticity are a partial check.

@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T17:24:54Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 76/142 done. Ledger: 5318 events.
+== LAB BRIEF 2026-12-29T17:27:32Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 76/142 done. Ledger: 5325 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
@@ -25,14 +25,14 @@ Last handover (2026-12-29T17:19:16Z by baseline-engineer):
   NEXT: Lead merges; run-operator makes the second analysis (page section 8) from main; integrity-auditor sees its record before the first commit.
   RISKS: sku_days/180 less the count's cases gives a number of cases set aside; see T2.8-round1.md, last section.
 Reviews not yet passed:
-  task:T2.6e prof-stats: revise (docs/reviews/task-T2.6e__prof-stats__r1.md)
-  task:T2.8 test-engineer: revise (docs/reviews/task-T2.8__test-engineer__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r3.md)
-  task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
+  task:T2.8 test-engineer: revise (docs/reviews/task-T2.8__test-engineer__r1.md)
+  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
   task:T3.6a prof-rl: revise (docs/reviews/task-T3.6a__prof-rl__r1.md)
   task:T3.6a test-engineer: revise (docs/reviews/task-T3.6a__test-engineer__r1.md)
-  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
   task:T3.14a prof-stats: revise (docs/reviews/task-T3.14a__prof-stats__r1.md)
+  task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r1.md)
+  task:T2.6e prof-stats: revise (docs/reviews/task-T2.6e__prof-stats__r1.md)
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
