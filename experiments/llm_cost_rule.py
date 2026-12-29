@@ -192,9 +192,9 @@ def day_cost(runs, read, left_out=()):
             at, by = c["context"], c["run_id"]
             episode = f"{at['world_id']}/{at['seed']}"
             day = episode, at["day"]
-            if calls.setdefault(day, (by, c["call"])) != (by, c["call"]) and episode not in out:
+            if calls.setdefault(day, (by, c["call"])) != (by, c["call"]):
                 raise ValueError(f"two calls stand for day {at['day']} of {episode}: name only the last run of one version")
-            if c["served_mismatch"] and episode not in out:
+            if c["served_mismatch"]:
                 raise ValueError(f"day {at['day']} of {episode} was served under another name, so {run} is not the last run")
             if by not in asked:
                 asked[by] = {(x["call"], x["attempt"]): x for x in read(by) if x["run_id"] == by}
@@ -206,7 +206,7 @@ def day_cost(runs, read, left_out=()):
             models.add(c["model"])
             if c["counted_as"]:
                 answered.add(day)
-            if c["request"] not in settings and episode not in out:
+            if c["request"] not in settings:
                 settings.append(c["request"])
 
     def gone(episode):
@@ -236,9 +236,9 @@ def day_cost(runs, read, left_out=()):
 
 
 def unused(folder, inputs, used, read):
-    """The inputs that gave nothing to the sum, with what their logs hold; None for a run that called no model."""
+    """The inputs that gave nothing to the sum, with what their logs hold; None for a run that called no model. A line from file books 0."""
     def held(lines):
-        return {"models": sorted({c["model"] for c in lines}), "booked_usd": sum(paid(c) for c in lines if c["run_id"] == run),
+        return {"models": sorted({c["model"] for c in lines}), "booked_usd": sum(map(paid, lines)),
                 "from": sorted({kind(c["context"]["seed"], c["context"]["days"]) or "another episode" if daily(c) else (c["context"] or {}).get("purpose") or "no purpose"
                                 for c in lines if c["event"] != "budget_stop"})}
 

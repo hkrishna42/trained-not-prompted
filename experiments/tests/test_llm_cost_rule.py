@@ -558,6 +558,18 @@ def test_an_episode_that_10_4_leaves_out_is_out_of_the_mean_and_named_with_its_c
     assert found["left_out"] == [OUT[0] | {"days": days, "usd": gone}] and found["asked_again_usd"] == 0
 
 
+def test_the_largest_reserve_of_the_arms_calls_is_the_one_that_counts(cost):
+    assert cost({"R-1": GUARD_RUN[:5] + [GUARD_RUN[5] | {"reserve_usd": 0.5}] + GUARD_RUN[6:]}, ["R-1"])["reserve_usd"] == D("0.5")
+
+
+@pytest.mark.parametrize("wrong, says", [({"served_mismatch": True}, "another name"), ({"request": SET | {"max_tokens": 1}}, "two settings"), ({"call": 999}, "two calls")])
+def test_an_episode_that_is_left_out_is_checked_like_the_others(cost, wrong, says):
+    lines = GUARD_RUN + ([line("R-1", 999, 0, 0.06, world="w2")] if "call" in wrong else [])
+    lines[200] = lines[200] | {k: v for k, v in wrong.items() if k != "call"}
+    with pytest.raises(ValueError, match=says):
+        cost({"R-1": lines}, ["R-1"], left_out=OUT)
+
+
 def test_a_dear_whole_episode_counts_unless_the_input_names_it(cost):
     assert cost({"R-1": played("R-1") + played("R-1", 181, usd=lambda day: 0.27, world="w2")}, ["R-1"])["usd_per_day"] == D("0.18")
 
@@ -826,7 +838,7 @@ def test_everything_that_the_input_states_is_printed_and_in_the_result(lab, caps
     assert out["inputs_not_in_the_sum"] == {"R-4": {"models": ["constructed/b"], "from": ["guard"], "booked_usd": "9"}, "R-5": None}
     assert out["costs"]["llm-A"]["runs"] == ["R-1"] and out["costs"]["llm-B"]["model"] == "constructed/b"
     said = capsys.readouterr().out
-    for words in ("before round 3", "T4.3's step 3 (D-0600)", "1,959.30 USD unspent", "fee 0.055", "step 7 in the calculation before", "declined at 5 attempts",
+    for words in ("before round 3", "T4.3's step 3 (D-0600)", "1,959.30 USD unspent", "fee 0.055", "models, A first: constructed/a, constructed/b, constructed/c", "step 7 in the calculation before", "declined at 5 attempts",
                   "| llm-A | constructed/a | R-1 | 0.090000 | guard | 1 | 180 | 0.00 |", "| llm-B | constructed/b | R-2 | 0.036000 | evaluator | 1 | 180 | 0.00 |",
                   "| llm-A-practice | constructed/a | at llm-A's cost |", "llm-B is passed over", "pac-A: 12 iterations at 0.45 USD each",
                   "llm-A leaves out w2/1030: 180 days, 48.60 USD, D-0601", "llm-C is not in the sum: D-0603: not run",
