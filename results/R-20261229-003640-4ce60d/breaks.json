@@ -1,0 +1,331 @@
+[
+ {
+  "base": "checkout",
+  "exit": 0,
+  "failed": [],
+  "messages": {},
+  "summary": "66 passed in 2.75s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27c_l34nmjq3/base/src/storegym/__init__.py"
+ },
+ {
+  "name": "none-up-to-one",
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "tests/sim/test_text_wrapper.py::test_summary_of_two_lengths_has_the_same_words_and_no_figure_that_grows"
+  ],
+  "messages": {
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds": "AssertionError: ('notes_truncations', 'none', 1, 1)",
+   "tests/sim/test_text_wrapper.py::test_summary_of_two_lengths_has_the_same_words_and_no_figure_that_grows": "AssertionError: ('fallback_days', 'none', 1, 20)"
+  },
+  "summary": "2 failed, 64 passed in 5.65s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27c_l34nmjq3/none-up-to-one/src/storegym/__init__.py"
+ },
+ {
+  "name": "all-from-one-below",
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-all-but-one]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-all-but-one]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-all-but-one]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-all-but-one]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-all-but-one]"
+  ],
+  "messages": {
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds": "AssertionError: ('fallback_sku_fields', 'all', 1, 2)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-all-but-one]": "AssertionError: (20, 19)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-all-but-one]": "AssertionError: (20, 119)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-all-but-one]": "AssertionError: (20, 19)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-all-but-one]": "AssertionError: (20, 59)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-all-but-one]": "AssertionError: (20, 59)"
+  },
+  "summary": "6 failed, 60 passed in 5.34s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27c_l34nmjq3/all-from-one-below/src/storegym/__init__.py"
+ },
+ {
+  "name": "tenth-exclusive",
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-last-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-last-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-last-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-last-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-last-tenth]"
+  ],
+  "messages": {
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-last-tenth]": "AssertionError: (20, 2)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-last-tenth]": "AssertionError: (20, 12)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-last-tenth]": "AssertionError: (20, 2)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-last-tenth]": "AssertionError: (20, 6)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-last-tenth]": "AssertionError: (20, 6)"
+  },
+  "summary": "5 failed, 61 passed in 2.65s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27c_l34nmjq3/tenth-exclusive/src/storegym/__init__.py"
+ },
+ {
+  "name": "tenth-too-wide",
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-above-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-above-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-above-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-above-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-above-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": {
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds": "AssertionError: ('fallback_sku_fields', 'up to a tenth', 1, 2)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-above-tenth]": "AssertionError: (23, 3)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-above-tenth]": "AssertionError: (23, 14)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-above-tenth]": "AssertionError: (23, 3)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-above-tenth]": "AssertionError: (23, 7)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-above-tenth]": "AssertionError: (23, 7)",
+   "tests/sim/test_text_wrapper.py::test_summary_text_has_exactly_the_fields_at_the_stated_precision": "AssertionError: ('order_clips', 'up to a tenth', 5, 45)"
+  },
+  "summary": "7 failed, 59 passed in 5.69s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27c_l34nmjq3/tenth-too-wide/src/storegym/__init__.py"
+ },
+ {
+  "name": "half-exclusive",
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-last-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-last-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-last-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-last-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-last-half]"
+  ],
+  "messages": {
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds": "AssertionError: ('order_clips', 'more than a half', 2, 4)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-last-half]": "AssertionError: (20, 10)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-last-half]": "AssertionError: (20, 60)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-last-half]": "AssertionError: (20, 10)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-last-half]": "AssertionError: (20, 30)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-last-half]": "AssertionError: (20, 30)"
+  },
+  "summary": "6 failed, 60 passed in 4.84s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27c_l34nmjq3/half-exclusive/src/storegym/__init__.py"
+ },
+ {
+  "name": "half-too-wide",
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-above-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-above-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-above-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-above-half]"
+  ],
+  "messages": {
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds": "AssertionError: ('notes_truncations', 'up to a half', 5, 9)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-above-half]": "AssertionError: (23, 12)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-above-half]": "AssertionError: (23, 12)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-above-half]": "AssertionError: (23, 35)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-above-half]": "AssertionError: (23, 35)"
+  },
+  "summary": "5 failed, 61 passed in 6.04s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27c_l34nmjq3/half-too-wide/src/storegym/__init__.py"
+ },
+ {
+  "name": "sku-fields-over-sku-days",
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-above-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-all-but-one]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-all]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-last-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-last-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_of_two_lengths_has_the_same_words_and_no_figure_that_grows",
+   "tests/sim/test_text_wrapper.py::test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": {
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds": "ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-above-half]": "ValueError: a count is at most its denominator (14.2): {'fallback_days': 20, 'fallback_sku_fields': 60, 'price_clips': 60, 'order_clips': 60, 'notes_truncations': 20}",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-all-but-one]": "ValueError: a count is at most its denominator (14.2): {'fallback_days': 20, 'fallback_sku_fields': 60, 'price_clips': 60, 'order_clips': 60, 'notes_truncations': 20}",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-all]": "ValueError: a count is at most its denominator (14.2): {'fallback_days': 20, 'fallback_sku_fields': 60, 'price_clips': 60, 'order_clips': 60, 'notes_truncations': 20}",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-last-half]": "AssertionError: (20, 60)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-last-tenth]": "AssertionError: (20, 12)",
+   "tests/sim/test_text_wrapper.py::test_summary_of_two_lengths_has_the_same_words_and_no_figure_that_grows": "AssertionError: ('fallback_sku_fields', 'more than a half', 40, 120)",
+   "tests/sim/test_text_wrapper.py::test_summary_text_has_exactly_the_fields_at_the_stated_precision": "AssertionError: ('fallback_sku_fields', 'up to a half', 7, 90)"
+  },
+  "summary": "8 failed, 58 passed in 8.95s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27c_l34nmjq3/sku-fields-over-sku-days/src/storegym/__init__.py"
+ },
+ {
+  "name": "price-clips-over-days",
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-above-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-all-but-one]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-all]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-last-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-last-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_of_two_lengths_has_the_same_words_and_no_figure_that_grows",
+   "tests/sim/test_text_wrapper.py::test_summary_raises_before_truncation",
+   "tests/sim/test_text_wrapper.py::test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": {
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds": "ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-above-half]": "ValueError: a count is at most its denominator (14.2): {'fallback_days': 20, 'fallback_sku_fields': 120, 'price_clips': 20, 'order_clips': 60, 'notes_truncations': 20}",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-all-but-one]": "ValueError: a count is at most its denominator (14.2): {'fallback_days': 20, 'fallback_sku_fields': 120, 'price_clips': 20, 'order_clips': 60, 'notes_truncations': 20}",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-all]": "ValueError: a count is at most its denominator (14.2): {'fallback_days': 20, 'fallback_sku_fields': 120, 'price_clips': 20, 'order_clips': 60, 'notes_truncations': 20}",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-last-half]": "ValueError: a count is at most its denominator (14.2): {'fallback_days': 20, 'fallback_sku_fields': 120, 'price_clips': 20, 'order_clips': 60, 'notes_truncations': 20}",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-last-tenth]": "AssertionError: (20, 6)",
+   "tests/sim/test_text_wrapper.py::test_summary_of_two_lengths_has_the_same_words_and_no_figure_that_grows": "ValueError: a count is at most its denominator (14.2): {'fallback_days': 20, 'fallback_sku_fields': 120, 'price_clips': 20, 'order_clips': 60, 'notes_truncations': 20}",
+   "tests/sim/test_text_wrapper.py::test_summary_raises_before_truncation": "ValueError: a count is at most its denominator (14.2): {'fallback_days': 6, 'fallback_sku_fields': 36, 'price_clips': 6, 'order_clips': 18, 'notes_truncations': 6}",
+   "tests/sim/test_text_wrapper.py::test_summary_text_has_exactly_the_fields_at_the_stated_precision": "ValueError: a count is at most its denominator (14.2): {'fallback_days': 9, 'fallback_sku_fields': 90, 'price_clips': 9, 'order_clips': 45, 'notes_truncations': 9}"
+  },
+  "summary": "9 failed, 57 passed in 10.39s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27c_l34nmjq3/price-clips-over-days/src/storegym/__init__.py"
+ },
+ {
+  "name": "order-clips-over-days",
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-above-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-all-but-one]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-all]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-last-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-last-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_of_two_lengths_has_the_same_words_and_no_figure_that_grows",
+   "tests/sim/test_text_wrapper.py::test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": {
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds": "ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-above-half]": "ValueError: a count is at most its denominator (14.2): {'fallback_days': 20, 'fallback_sku_fields': 120, 'price_clips': 60, 'order_clips': 20, 'notes_truncations': 20}",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-all-but-one]": "ValueError: a count is at most its denominator (14.2): {'fallback_days': 20, 'fallback_sku_fields': 120, 'price_clips': 60, 'order_clips': 20, 'notes_truncations': 20}",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-all]": "ValueError: a count is at most its denominator (14.2): {'fallback_days': 20, 'fallback_sku_fields': 120, 'price_clips': 60, 'order_clips': 20, 'notes_truncations': 20}",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-last-half]": "ValueError: a count is at most its denominator (14.2): {'fallback_days': 20, 'fallback_sku_fields': 120, 'price_clips': 60, 'order_clips': 20, 'notes_truncations': 20}",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-last-tenth]": "AssertionError: (20, 6)",
+   "tests/sim/test_text_wrapper.py::test_summary_of_two_lengths_has_the_same_words_and_no_figure_that_grows": "ValueError: a count is at most its denominator (14.2): {'fallback_days': 20, 'fallback_sku_fields': 120, 'price_clips': 60, 'order_clips': 20, 'notes_truncations': 20}",
+   "tests/sim/test_text_wrapper.py::test_summary_text_has_exactly_the_fields_at_the_stated_precision": "AssertionError: ('order_clips', 'more than a half', 5, 45)"
+  },
+  "summary": "8 failed, 58 passed in 9.12s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27c_l34nmjq3/order-clips-over-days/src/storegym/__init__.py"
+ },
+ {
+  "name": "count-above-denominator-accepted",
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_wrapper.py::test_summary_refuses_a_count_above_its_denominator[fallback_days-summed]",
+   "tests/sim/test_text_wrapper.py::test_summary_refuses_a_count_above_its_denominator[fallback_days]",
+   "tests/sim/test_text_wrapper.py::test_summary_refuses_a_count_above_its_denominator[fallback_sku_fields]",
+   "tests/sim/test_text_wrapper.py::test_summary_refuses_a_count_above_its_denominator[notes_truncations]",
+   "tests/sim/test_text_wrapper.py::test_summary_refuses_a_count_above_its_denominator[order_clips]",
+   "tests/sim/test_text_wrapper.py::test_summary_refuses_a_count_above_its_denominator[price_clips]"
+  ],
+  "messages": {
+   "tests/sim/test_text_wrapper.py::test_summary_refuses_a_count_above_its_denominator[fallback_days-summed]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_text_wrapper.py::test_summary_refuses_a_count_above_its_denominator[fallback_days]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_text_wrapper.py::test_summary_refuses_a_count_above_its_denominator[fallback_sku_fields]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_text_wrapper.py::test_summary_refuses_a_count_above_its_denominator[notes_truncations]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_text_wrapper.py::test_summary_refuses_a_count_above_its_denominator[order_clips]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_text_wrapper.py::test_summary_refuses_a_count_above_its_denominator[price_clips]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "6 failed, 60 passed in 2.80s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27c_l34nmjq3/count-above-denominator-accepted/src/storegym/__init__.py"
+ },
+ {
+  "name": "counts-printed-as-numbers",
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-above-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-above-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-all-but-one]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-all]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-last-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-last-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-zero]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-above-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-above-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-all-but-one]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-all]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-last-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-last-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-zero]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-above-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-above-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-all-but-one]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-all]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-last-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-last-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-zero]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-above-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-above-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-all-but-one]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-all]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-last-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-last-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-zero]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-above-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-above-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-all-but-one]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-all]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-last-half]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-last-tenth]",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-zero]",
+   "tests/sim/test_text_wrapper.py::test_summary_of_two_lengths_has_the_same_words_and_no_figure_that_grows",
+   "tests/sim/test_text_wrapper.py::test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": {
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds": "AssertionError: (None, 'fallback_days', '0', 'count')",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-above-half]": "AssertionError: (20, 11)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-above-tenth]": "AssertionError: (20, 3)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-all-but-one]": "AssertionError: (20, 19)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-all]": "AssertionError: (20, 20)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-last-half]": "AssertionError: (20, 10)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-last-tenth]": "AssertionError: (20, 2)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_days-zero]": "AssertionError: (20, 0)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-above-half]": "AssertionError: (20, 61)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-above-tenth]": "AssertionError: (20, 13)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-all-but-one]": "AssertionError: (20, 119)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-all]": "AssertionError: (20, 120)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-last-half]": "AssertionError: (20, 60)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-last-tenth]": "AssertionError: (20, 12)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[fallback_sku_fields-zero]": "AssertionError: (20, 0)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-above-half]": "AssertionError: (20, 11)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-above-tenth]": "AssertionError: (20, 3)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-all-but-one]": "AssertionError: (20, 19)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-all]": "AssertionError: (20, 20)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-last-half]": "AssertionError: (20, 10)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-last-tenth]": "AssertionError: (20, 2)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[notes_truncations-zero]": "AssertionError: (20, 0)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-above-half]": "AssertionError: (20, 31)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-above-tenth]": "AssertionError: (20, 7)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-all-but-one]": "AssertionError: (20, 59)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-all]": "AssertionError: (20, 60)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-last-half]": "AssertionError: (20, 30)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-last-tenth]": "AssertionError: (20, 6)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[order_clips-zero]": "AssertionError: (20, 0)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-above-half]": "AssertionError: (20, 31)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-above-tenth]": "AssertionError: (20, 7)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-all-but-one]": "AssertionError: (20, 59)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-all]": "AssertionError: (20, 60)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-last-half]": "AssertionError: (20, 30)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-last-tenth]": "AssertionError: (20, 6)",
+   "tests/sim/test_text_wrapper.py::test_summary_band_limits[price_clips-zero]": "AssertionError: (20, 0)",
+   "tests/sim/test_text_wrapper.py::test_summary_of_two_lengths_has_the_same_words_and_no_figure_that_grows": "AssertionError: (None, 'fallback_days', '1', 'count')",
+   "tests/sim/test_text_wrapper.py::test_summary_text_has_exactly_the_fields_at_the_stated_precision": "AssertionError: (None, 'fallback_days', '4', 'count')"
+  },
+  "summary": "38 failed, 28 passed in 5.22s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27c_l34nmjq3/counts-printed-as-numbers/src/storegym/__init__.py"
+ }
+]

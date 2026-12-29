@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T00:25:54Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 70/139 done. Ledger: 4974 events.
+== LAB BRIEF 2026-12-29T00:39:37Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 70/139 done. Ledger: 4988 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
@@ -19,10 +19,10 @@ Ready to start (dependencies met):
   T2.6f calibration-analyst The six dev worlds a second time, with the other fit's demand for slow sellers: D-0445's exploratory comparison
   T4.4a llm-engineer       The cost rule's second use: before each prompt attempt as a warning, and once more after the last model arm is frozen
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it
-Last handover (2026-12-29T00:09:43Z by lead):
-  Since the handover of 23:51 UTC. T2.6a: test-engineer's branch b8b52bad is merged as 44e5bec7 (tests and one page only; 496 of 496 in tests/worlds on a joined copy before the merge). Two registered runs from main, clean, exit 0, as the page expected: R-20261229-000320-cce6f8 (17 planted faults, 17 caught, 0 red without a break) and R-20261229-000430-ad92ee (496 passed). prof-or passes it (docs/reviews/task-T2.6a__prof-or__r1.md, three minor findings). test-engineer (a69eca7eac3d24aeb) was asked to close it. The lead looked at the review's count of 24 distinct contents among the sealed worlds: content_sha256 leaves out the shift, the variants and the regime (scripts/worlds.py, content_sha256)
-  NEXT: (1) Check that T2.6a is done (./h task show T2.6a). (2) When llm-engineer (ae8a2e2840925a911) reports: read its branch, scan it (gitleaks, trip words), test it on a joined copy (rec/parttests2.sh for tests/runner, experiments/tests), merge, have run-operator make the affected runs of docs/review_packages/T3.5b.md again from main, put Round 2 on top of the package, and send both reviewers back (pro
-  RISKS: D-0538 waits for Hari: no T2.8 and no pilot run on the study's worlds until then, and none before T3.5b has passed its review. The new tests of T3.5b have only been seen failing; their expected values have met no repaired code. llm-engineer looks first whether the protocol allows a further run of a 
+Last handover (2026-12-29T00:37:06Z by lead):
+  Since the handover of 00:10 UTC. T2.6a is done (closed by test-engineer at 00:09:26 UTC). T2.7c, the summary's five counts as bands: tests by test-engineer (a00bf2c030673bb07), code by sim-engineer (a4e23baa746125241, who started the task), merged as b669fd65 and bd5b104c from 08b2f1f6 and 71cf5fec. Before the merge, on a joined copy and outside the ledger: tests/sim 1069, tests/worlds 496, tests/calibration 667 passed, 11 of 11 deliberate breaks caught, ruff clean; main equals the tested copy; every freeze intact, check without FAIL. tests/sim/same_bytes_t27c.py holds the output files of the generator and of the fit against those of 765c862e on constructed inputs (event 2888, point 7). run-
+  NEXT: (1) When run-operator reports the five runs of T2.7c: hold them against docs/review_responses/T2.7c-expected.md, commit their folders by name, write docs/review_packages/T2.7c.md and request the review: prof-rl and a test-engineer who did not write the tests. The package names test-engineer's doubt that soldout_share, a whole per cent of days, may narrow down a short episode's length. (2) When llm
+  RISKS: D-0538 waits for Hari: no T2.8 and no pilot run on the study's worlds until then, and none before T3.5b has passed its review. The same-bytes check of T2.7c covers one small constructed case of each program. main is not pushed since 6c473541. Never git add -A: four run folders on docs/ops/kept_out_r
 Reviews not yet passed:
   task:T3.5b integrity-auditor: revise (docs/reviews/task-T3.5b__integrity-auditor__r1.md)
   task:T3.5b prof-rl: revise (docs/reviews/task-T3.5b__prof-rl__r1.md)

@@ -1,0 +1,12 @@
+{
+ "metrics": {
+  "before": "765c862e22ccd43ba174a05e66a8035461e7b982",
+  "after": "bd5b104c1dd79862450bdfa9047d07845215f047",
+  "broken": false,
+  "compared": {
+   "worlds": 157,
+   "fit": 11
+  },
+  "differ": []
+ }
+}
