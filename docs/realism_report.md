@@ -20,11 +20,11 @@ do not settle it, and in 10 the difference is within the limit.** The four come 
 
 ## 1. Unlike the data
 
-### 1.1 Price: for most items, sales moved far less with price than the simulator says
+### 1.1 Price: the sales of 39 items, taken together, moved far less with price than the simulator says
 
 | Items | Recorded movement, as a factor of the simulator's | Interval | Limits | In the dev worlds (in-sample) |
 |---|---|---|---|---|
-| the 39 items set at the low edge | 0.232 | -0.184 to 0.648 | 0.693 to 1.442 | unlike too, below 1 |
+| the 39 items set at the low edge | 0.232 | -0.184 to 0.648 | 0.693 to 1.442 | unlike too, below 1 (37 items) |
 
 - **What it says.** A factor of 1 means that sales moved with the price as the simulator says, and 0 that they did not move with it at
   all. Here the whole interval lies below the lower limit. It holds 0, so on these days these items' sales do not rule out that they
@@ -32,7 +32,8 @@ do not settle it, and in 10 the difference is within the limit.** The four come 
 - **Part of it is there by design.** The study assumes a band of profit margins, and that band allows only a certain range of price
   responses. For these items the sales gave a weaker response than the band allows, or one of the wrong sign, and the simulator uses
   the band's weakest response in its place. So it responds more strongly than the fit to the sales does (env_spec 5.2 and limitation
-  L4). In the count, a right simulator with a smaller gap of this kind, about a quarter of the limit, was called unlike in 0 of 200 sets. How
+  L4). In the count, a right simulator with a smaller gap of this kind, about a quarter of the limit, was called unlike in 0 of 200 sets
+  of `edges`, the only kind that has such items, and showed a difference in 45 of 200. How
   much of the 0.232 the design explains has not been worked out.
 - **Other possible causes:** few price moves; prices that were not set at random; shelves that were empty in cheap weeks, which would
   lower the factor. This is an association and not an effect of price.
@@ -58,7 +59,9 @@ do not settle it, and in 10 the difference is within the limit.** The four come 
   long empty runs left out.
 - **How sure this is.** In all three rows the interval leaves out "no difference", but its nearer end lies inside the limit. So a
   difference is there, by these intervals, and its size could be a little below the limit. In the count a right simulator was called
-  unlike in 0 of 200 sets in each of these rows, in each of the three kinds of simulated sales.
+  unlike in 0 of 200 sets in each of these rows, in each of the three kinds of simulated sales. It showed a difference in 11, 16 and 17
+  of 200 sets in group 1 (`nb`, `zinb`, `edges`), 15, 17 and 13 in group 4, and 19, 11 and 20 in group 5. These rates do not describe
+  group 1's row, because its weeks hang together.
 - **It may be one fault.** The three rows look for the same thing in different items.
 - **Possible causes.** The fit leaves out long runs without a sale, and some of those may be genuine; on simulated sales this raised the
   expected demand (calibration report, section 5, R-20261228-212232-ace782). Or these items sold less in the held-out days than
@@ -85,7 +88,7 @@ The recorded sales are full of long runs of days on which an item sold nothing i
   for too many zero days just named.
 - Group 1's numbers are withheld, because with them the days that fewer than five items lose to their price could be worked out.
 - **What it could mean for the results.** If many of these runs were genuine, the simulated store lacks the long lulls in which stock
-  waits and spoils, and is easier than a real one. Which arm would gain by that is not known.
+  waits and spoils, and may be easier than a real one. Which arm would gain by that is not known.
 
 ## 2. Not settled
 
@@ -103,6 +106,8 @@ found, for its three kinds of simulated sales (`nb`, `zinb`, `edges`; section 6)
 - **How to read the two rates.** For zero days and high days they lie far apart, and for weekdays close together, so there the verdict
   tells little between a right simulator and a wrong one. The count's days are independent. If the recorded weeks hang together, a
   right simulator gets this verdict more often, by an amount that nobody knows.
+- **How often a right simulator shows a difference** in these rows (`nb`, `zinb`, `edges`): 11, 9 and 7 of 200 sets for FOODS_1, 6, 5 and
+  10 for FOODS_3, and 24, 24 and 26 for high days in group 3. Zero days in group 4 follow next.
 - **Zero days, group 4: too few in the simulator.** In the count, right simulators had too few here as well, once they were fitted. They
   were off by 0.15, 0.37 and 0.13 limits (medians for `nb`, `zinb`, `edges`) and showed a difference in 54, 102 and 48 of 200 sets. One with
   too many zero days, by exactly the limit, was called within the limit in 70, 109 and 57 of 200, since the two errors can cancel. So
@@ -132,17 +137,18 @@ separate confirmations.
 
 | Row | Recorded | Simulated | Difference | Interval | Limit | Is a difference there? |
 |---|---|---|---|---|---|---|
-| daily sales, group 2, at most 9 units | 0.884 | 0.911 | 0.027 | 0.011 to 0.043 | 0.050 | yes |
-| daily sales, group 3, at most 1 unit | 0.426 | 0.407 | -0.020 | -0.038 to -0.002 | 0.050 | yes |
+| daily sales, group 2, at most 9 units | 0.884 | 0.911 | 0.027 | 0.011 to 0.043 | 0.050 | yes (12, 14, 12) |
+| daily sales, group 3, at most 1 unit | 0.426 | 0.407 | -0.020 | -0.038 to -0.002 | 0.050 | yes (9, 19, 13) |
 | zero days, group 1 | 0.108 | 0.111 | 0.004 | -0.007 to 0.014 | 0.027 | not shown |
 | zero days, group 2 | 0.223 | 0.226 | 0.003 | -0.013 to 0.019 | 0.050 | not shown |
 | zero days, group 3 | 0.351 | 0.352 | 0.0003 | -0.015 to 0.016 | 0.050 | not shown |
-| zero days, group 5 | 0.606 | 0.590 | -0.016 | -0.025 to -0.007 | 0.050 | yes |
+| zero days, group 5 | 0.606 | 0.590 | -0.016 | -0.025 to -0.007 | 0.050 | yes (160, 178, 152) |
 | high days, group 1 | 0.038 | 0.042 | 0.004 | -0.002 to 0.009 | 0.021 | not shown |
-| high days, group 2 | 0.045 | 0.038 | -0.006 | -0.012 to -0.001 | 0.019 | yes, tail too light |
-| high days, group 4 | 0.027 | 0.032 | 0.005 | 0.00003 to 0.011 | 0.016 | yes, tail too heavy |
+| high days, group 2 | 0.045 | 0.038 | -0.006 | -0.012 to -0.001 | 0.019 | yes, tail too light (23, 23, 25) |
+| high days, group 4 | 0.027 | 0.032 | 0.005 | 0.00003 to 0.011 | 0.016 | yes, tail too heavy (17, 19, 20) |
 | high days, group 5 | 0.028 | 0.030 | 0.002 | -0.002 to 0.006 | 0.015 | not shown |
 
+- **In brackets:** in how many of 200 sets a right simulator showed a difference in that row of the count (`nb`, `zinb`, `edges`).
 - **Four of these ten rows have weeks that hang together:** zero days in groups 1, 2 (0.664) and 5 (0.872), and high days in group 4
   (0.467). Their intervals are probably too short, so "within the limit" is less sure there than it looks, and the count's rates do
   not describe them.
@@ -152,9 +158,10 @@ separate confirmations.
   in group 3 of `zinb`. In group 5 a right simulator showed a difference in 160, 178 and 152 of 200 sets.
 - **High days, group 5: a tail too light by exactly the limit often passes.** After the fit it was called within the limit in 42, 26 and
   35 of 200 sets. The realism run gives no cause for these: the fit's own error is there smaller than a tenth of the limit, as the
-  median over the sets. *Added after the count:* that does not clear the fit. From set to set, such passes follow the fit's own error. The
-  figures for this sentence are still missing. They come from a registered run of `analysis/slow_tail.py` on the count's own tables,
-  which has not been made. A tail too light by twice the limit could be tested in `zinb` only, where it was found in 170 of 170 sets.
+  median over the sets. *Added after the count:* that does not clear the fit. From set to set, such passes follow the fit's own error.
+  With the 200 sets of each kind put in order by that error and cut into quarters, beginning where it goes furthest against the fault,
+  the passes are 18, 17, 7 and 0 of 50 in `nb`, 15, 7, 4 and 0 in `zinb`, and 16, 9, 10 and 0 in `edges` (R-20261229-160845-397ad6,
+  exploratory; prof-stats had recounted this before the program was written). A tail too light by twice the limit could be tested in `zinb` only, where it was found in 170 of 170 sets.
 - **Too light and too heavy tails.** A light tail makes the store easier for every arm, a heavy one harder. No test planted a heavy tail,
   so nothing says how often one would be found.
 - **Mean units a day** have no limit and no verdict. With the long runs left out they are 3.80 recorded and 3.45 simulated in group 2,
@@ -182,6 +189,8 @@ separate confirmations.
   the number of units where the two sides lie farthest apart. *Zero days:* the share of days without a sale. *Weekdays:* a
   weekday's mean sales over the average of the seven, at the weekday that is farthest off. *High days:* the share of days above a count that
   simulated demand exceeds on at most one day in twenty.
+- **The intervals** are 95% intervals. They come from drawing the weeks of the window again and again, for prices also the items, where
+  the wider one counts. They speak for these items in weeks like these, and not for other items.
 - **The verdicts.** *Unlike:* the difference is beyond the limit, and the interval leaves out "no difference". *Within the limit:* the
   whole interval lies inside the limit; for daily sales and weekdays each number of units and each weekday is judged with a margin of its own.
   *Not settled:* everything else.
