@@ -2,18 +2,22 @@
 docs/review_responses/T3.14a-expected.md, written before this file and before that code. Every run here is constructed, and nothing is a result."""
 import csv
 import datetime as dt
+import hashlib
 import json
+import math
 from types import SimpleNamespace
 
 import pytest
 
 import experiments.evaluate as ev
+from analysis import confirm as A
 from analysis import records as R
 
 SEEDS = range(100, 110)
 WORLDS = {"D1": 1400, "D2": 1200}  # what oracle earns there; naive earns 1000
 PAIRS = [(w, s) for w in WORLDS for s in range(1000, 1005)]
-FILES = {"experiments/ppo/train.py": "a1", "final.json": "c1", "t1.json": "t1", "D1.json": "sha of D1", "D2.json": "sha of D2"}
+C1, C2 = "c1" * 32, "c2" * 32  # two configurations by their hashes
+FILES = {"experiments/ppo/train.py": "a1", "final.json": C1, "t1.json": "t1", "D1.json": "sha of D1", "D2.json": "sha of D2"}
 CONFIG = {"arm": "ppo", "store_days": 200_000, "train_worlds": ["t1.json"], "curve_worlds": ["D1.json", "D2.json"], "curve_seeds": [1000, 1001, 1002, 1003, 1004],
           "side_by_side": 3, "timing": False}
 INDEX = {"worlds": [{"family": "train", "sha256": "t1"}, {"family": "dev", "sha256": "sha of D1"}, {"family": "dev", "sha256": "sha of D2"}, {"family": "test", "sha256": "x"}]}
@@ -24,10 +28,12 @@ CURVES = {100: [0] * 15 + [10] * 5, 101: [0] * 15 + [9] * 5, 102: [0] * 10 + [10
           108: [200] * 10 + [100, 110, 120, 130, 140, 122, 124, 126, 128, 130], 109: [200] * 19 + [280]}  # section 2, in steps of 1/400 of NS
 READINGS = dict(zip(SEEDS, ("rising", "flat", "falling", "flat", "flat", "rising", "falling", "flat", "flat", "rising"), strict=True))
 DRIFTS = dict(zip(SEEDS, (0.025, 0.0225, -0.025, -0.0225, 0, 0.1, -0.1, 0, 0.015, 0.04), strict=True))
-CONVERGED = ("On development worlds, PPO converged: the learning curves of all ten final training seeds were flat. A larger gap between the naive rule and the reference planner "
-             "makes every difference in score smaller, and so makes a flat curve, and with it this statement, easier to reach. Neither a stronger reference planner nor a weaker "
-             "naive rule is conservative everywhere.")
-COUNTED = "On development worlds, the learning curves of PPO's ten final training seeds were rising for {}, flat for {} and falling for {}."
+MEANS = (" A curve is called flat if the mean score of its last five checkpoints lies less than 0.025 from the mean score of the five before, rising if it lies 0.025 or more above it "
+         "and falling if it lies 0.025 or more below it. This describes the curve and is no test.")
+CONVERGED = ("On development worlds, PPO converged: the learning curves of all ten final training seeds were flat." + MEANS + " If the gap between the naive rule and the reference planner "
+             "were larger by the same factor on every pair of world and evaluation seed, every difference in score would shrink by that factor, and a flat curve, and with it this statement, "
+             "would be easier to reach. So neither a stronger reference planner nor a weaker naive rule is conservative everywhere.")
+COUNTED = "On development worlds, the learning curves of PPO's ten final training seeds were rising for {}, flat for {} and falling for {}." + MEANS
 KEY = "sentences.4.3.results.1.of.1"
 ME = "R-20270401-080000-abcdef"
 
@@ -53,7 +59,7 @@ class Lab:
 
     def __init__(self, root):
         self.root, self.runs, self.events, self.now = root, root / "results", [], dt.datetime(2027, 3, 1, 8)
-        self.config, self.index, self.made = {"constructed": True}, INDEX, {}
+        self.config, self.index, self.made = {"constructed": True, "stale": {}}, INDEX, {}
         self.runs.mkdir()
 
     def event(self, kind, data):
@@ -62,7 +68,7 @@ class Lab:
         self.events.append({"constructed": True, "seq": n, "hash": f"hash {n}", "ts": f"{self.now:%Y-%m-%dT%H:%M:%SZ}", "actor": "constructed", "type": kind, "data": data})
         return self.events[-1]
 
-    def run(self, arm, cmd=(), *, name=None, kind="official", campaign=None, seed=None, exit=0, config="c1", files=None, **start):
+    def run(self, arm, cmd=(), *, name=None, kind="official", campaign=None, seed=None, exit=0, config=C1, files=None, **start):
         """files: {name: a dict, or the lines of a JSONL file}, or None for a run whose folder is gone. exit: None if no end is on record."""
         name = name or f"R-20270301-0800{len(self.events) % 60:02d}-{len(self.events):06x}"
         self.event("run_start", {"run_id": name, "arm": arm, "kind": kind, "campaign": campaign, "seed": seed, "cmd": list(cmd), "config": "final.json", "config_sha": config,
@@ -76,17 +82,22 @@ class Lab:
                                    "files": {f: {"sha": R.sha(self.runs / name / f)} for f in files or {}}})
         return name
 
-    def decision(self, text):
-        n = sum(e["type"] == "decision" for e in self.events) + 1
-        file = self.root / f"D-{n:04d}.md"
-        file.write_text(text)
-        self.event("decision", {"id": f"D-{n:04d}", "title": "constructed", "choice": text[:10], "file": file.name, "sha": R.sha(file)})
-        return f"D-{n:04d}"
+    def decision(self, text, supersedes=None):
+        """The ledger keeps the first 400 characters of the choice."""
+        name = f"D-{sum(e['type'] == 'decision' for e in self.events) + 1:04d}"
+        self.event("decision", {"id": name, "title": "constructed", "choice": text[:400], "file": f"{name}.md", "sha": "", "supersedes": supersedes})
+        return name
 
-    def anchor(self, arm, change=None, **more):
-        """A reference arm on the ten pairs. change: {pair: its fields, or None for no episode}."""
-        own = {"naive": lambda w: {"profit": 1000}, "oracle": lambda w: {"profit": WORLDS[w]},
-               "hindsight": lambda w: {"profit": WORLDS[w] - 100, "hindsight_bound": WORLDS[w]}}[arm]
+    def line(self, ids, mark="CURVES 4.3", **fields):
+        """Section 4a's line for these runs. fields: what is another than it should be."""
+        own = {"campaign": "train-v1", "config": C1, "index": hashlib.sha256(json.dumps(self.index).encode()).hexdigest()} | {k: v for k, v in ids.items() if k in ("naive", "oracle", "hindsight")}
+        return " | ".join([mark, *(f"{k}={v}" for k, v in (own | fields).items())])
+
+    def anchor(self, arm, change=None, times=1, **more):
+        """A reference arm on the ten pairs. change: {pair: its fields, or None for no episode}. times: how much larger its gap is."""
+        top = lambda w: 1000 + times * (WORLDS[w] - 1000)
+        own = {"naive": lambda w: {"profit": 1000}, "oracle": lambda w: {"profit": top(w)},
+               "hindsight": lambda w: {"profit": top(w) - 100, "hindsight_bound": top(w)}}[arm]
         change = change or {}
         rows = [played(arm, p, 0) | own(p[0]) | change.get(p, {}) for p in PAIRS if change.get(p, {}) is not None]
         return self.run(arm, campaign="pilot-v1", files={"result.json": {"constructed": True}, "episodes.jsonl": rows}, **more)
@@ -102,18 +113,18 @@ class Lab:
         process = [{"checkpoint": e["checkpoint"], "world_id": e["world_id"], "eval_seed": e["eval_seed"], "files": {"checkpoint.pt": f"{seed}-{e['checkpoint']}"}} for e in rows]
         return self.run("ppo", TRAIN, **{"campaign": "train-v1", "seed": seed, "files": {"result.json": result, "episodes.jsonl": rows, "arm_process.jsonl": process}} | more)
 
-    def repeat(self, seed, last, change=None):
+    def repeat(self, seed, last, change=None, **more):
         """The run of dev-v1 that plays this seed's last checkpoint, whose NS is last / 400. change: {pair: its profit, or None for no episode}."""
         change = change or {}
-        rows = [played("ppo", p, change.get(p, earns(p[0], last)), train_seed=seed) for p in PAIRS if change.get(p, 0) is not None]
+        rows = [played("ppo", p, change.get(p, earns(p[0], last)), train_seed=seed, **more) for p in PAIRS if change.get(p, 0) is not None]
         return self.run("ppo", [*PLAY, str(seed)], campaign="dev-v1", files={"result.json": {"constructed": True}, "episodes.jsonl": rows})
 
 
-def campaign(lab, curves=CURVES, *, top="oracle", named=None, anchors=None, trains=None, repeats=None, before=None):
+def campaign(lab, curves=CURVES, *, top="oracle", text=None, anchors=None, trains=None, repeats=None, before=None):
     """Section 1's campaign: the anchors, the decision that names them, the ten trainings and dev-v1. trains, repeats and anchors: what to change, by seed or arm.
-    before: what happens between the decision and the first training."""
+    text: the choice of the decision, from the runs. before: what happens between the decision and the first training."""
     ids = {arm: lab.anchor(arm, (anchors or {}).get(arm)) for arm in ("naive", top)}
-    lab.config["campaign_decision"] = lab.decision(named(ids) if named else f"train-v1 is scored with {ids['naive']} and {ids[top]}.")
+    lab.decided = lab.decision(text(ids) if text else lab.line(ids) + "\nThe rest of the choice.")
     if before:
         before(lab)
     curves = dict.fromkeys(SEEDS, curves) if isinstance(curves, list) else curves
@@ -182,6 +193,7 @@ def test_the_points_of_a_curve(lab):
         assert [x["ns"] for x in got.result["seeds"][str(seed)]["curve"]] == pytest.approx([n / 400 for n in curve])
     own = [r for r in got.points if r["training_seed"] == "105"]
     assert {r["training_seed"]: r["last_point"] for r in got.seeds} == {str(k): f"{c[-1] / 400:.3f}" for k, c in CURVES.items()}
+    assert {r["training_seed"]: r["highest_point"] for r in got.seeds} == {str(k): f"{max(c) / 400:.3f}" for k, c in CURVES.items()}
     assert len(got.points) == 200 and [(r["checkpoint"], r["store_days"], r["ns"]) for r in (own[0], own[-1])] == [("1", "10000", "0.500"), ("20", "200000", "0.600")]
 
 
@@ -192,7 +204,7 @@ def test_the_sentence_is_one_of_two_and_is_one_claim(lab, changed, text):
     campaign(lab, dict.fromkeys(SEEDS, FLAT) | changed)
     got = lab.do()
     assert got.claims == {KEY: text} and got.result["sentence"] == text
-    assert ("converged" in text) == (not changed) and "development worlds" in text
+    assert ("converged" in text) == (not changed) and "development worlds" in text and not A.NOT_AS_TYPED.search(text)
 
 
 def test_no_file_of_a_constructed_analysis_has_a_name_that_the_harness_reads_claims_from(lab):
@@ -203,27 +215,94 @@ def test_no_file_of_a_constructed_analysis_has_a_name_that_the_harness_reads_cla
 
 
 # ------------------------------------------------------------------ 3: the fallback of 5.4
-WORDS = {"stronger reference planner": "tighter bound", "reference planner": "hindsight bound"}
-
-
-def test_under_the_fallback_the_bound_ends_the_gap_and_the_decisions_words_stand(lab):
-    lab.config |= {"fallback": lab.decision("The fallback of 5.4."), "fallback_words": WORDS}
+def test_under_the_fallback_the_bound_ends_the_gap(lab):
     campaign(lab, top="hindsight")
     assert {int(r["training_seed"]): r["reading"] for r in lab.do().seeds} == READINGS
 
 
 def test_the_words_beside_converged_under_the_fallback(lab):
-    lab.config |= {"fallback": lab.decision("The fallback of 5.4."), "fallback_words": WORDS}
     campaign(lab, FLAT, top="hindsight")
-    assert lab.do().claims == {KEY: CONVERGED.replace("a stronger reference planner", "a tighter bound").replace("reference planner", "hindsight bound")}
+    assert lab.do().claims == {KEY: CONVERGED.replace("a stronger reference planner", "a looser hindsight bound").replace("reference planner", "hindsight bound")}
 
 
-@pytest.mark.parametrize("config, says", [({"fallback_words": {}}, "reference planner"), ({"fallback": "D-0099"}, "D-0099"), ({"fallback_words": WORDS | {"naive": "$1"}}, "TeX")],
-                         ids=["no_words", "no_such_decision", "words_with_a_sign_of_tex"])
-def test_a_fallback_without_its_words_or_its_decision_is_refused(lab, config, says):
-    lab.config |= {"fallback": lab.decision("The fallback of 5.4."), "fallback_words": WORDS} | config
-    campaign(lab, FLAT, top="hindsight")
-    refused(lab, says)
+# ------------------------------------------------------------------ 4a: the line that carries every choice
+TEN_RISE = [200] * 15 + [216] * 5
+
+
+def test_only_the_line_says_which_anchors_are_read(lab):
+    """prof-stats' probe: the bound lies twice as far away and would make ten rising curves flat. The decision names it, but not in its line."""
+    bound, other = lab.anchor("hindsight", times=2), lab.anchor("naive")
+    lab.decision(f"The colour of a figure, with {bound}.")
+    campaign(lab, TEN_RISE, text=lambda ids: lab.line(ids) + f"\nNS_h is printed beside it, with {bound}; {other} is not used.")
+    got = lab.do()
+    assert got.claims == {KEY: COUNTED.format(10, 0, 0)} and got.result["fallback"] is False
+    assert got.result["campaign_decision"] == lab.decided
+
+
+def test_another_decision_cannot_bring_other_anchors(lab):
+    """prof-rl's probe A: an older decision names an oracle with a larger gap. With no line it is not read, and with one there are two."""
+    lab.decision(f"Scored with {lab.anchor('naive')} and {lab.anchor('oracle', times=5)}.")
+    campaign(lab, TEN_RISE)
+    assert lab.do().result["metrics"]["rising"] == 10
+
+
+@pytest.mark.parametrize("link", [False, True], ids=["two_of_them", "the_later_supersedes_the_older"])
+def test_two_decisions_with_the_line_stop_it(lab, link):
+    older = lab.decision(lab.line({"naive": lab.anchor("naive"), "oracle": lab.anchor("oracle", times=5)}))
+    decision = lab.decision
+    lab.decision = lambda text, supersedes=None: decision(text, older if link else None)
+    campaign(lab, TEN_RISE)
+    refused(lab, [older, lab.decided, "2 decisions", "D-0576"])
+
+
+def test_a_superseded_decision_stops_it(lab):
+    """prof-rl's probe I."""
+    campaign(lab)
+    refused(lab, [lab.decided, "superseded by " + lab.decision("Another text.", lab.decided), "D-0576"])
+
+
+def test_a_decision_after_the_analysis_began_is_not_read(lab):
+    campaign(lab)
+    assert lab.do(after=lambda lab: lab.decision("Another text.", lab.decided)).result["metrics"]["flat"] == 5
+
+
+def test_without_the_line_it_stops(lab):
+    campaign(lab, text=lambda ids: f"train-v1 is scored with {ids['naive']} and {ids['oracle']}.")
+    refused(lab, ["0 decisions", "CURVES 4.3"])
+
+
+RUN = "R-20990101-000000-000000"
+
+
+@pytest.mark.parametrize("says, fields", [
+    ("not of the form", {"config": "c1"}), ("not of the form", {"campaign": "train-v2"}), ("not of the form", {"naive": "naive"}), ("not of the form", {"hindsight": RUN}), ("not of the form", {"note": "x"}),
+    ("configuration", {"config": C2}), ("index", {"index": C2}), ("no run of naive", {"naive": RUN}), ("no run of oracle", {"oracle": RUN})])
+def test_the_line_is_whole_and_fits_the_runs(lab, says, fields):
+    campaign(lab, text=lambda ids: lab.line(ids, **fields))
+    refused(lab, [lab.decided, says])
+
+
+def test_a_run_in_the_line_is_of_the_arm_that_it_stands_for(lab):
+    campaign(lab, text=lambda ids: lab.line(ids, oracle=ids["naive"]))
+    refused(lab, [lab.decided, "no run of oracle"])
+
+
+@pytest.mark.parametrize("change", [lambda c: c.update(fallback="D-0001"), lambda c: c.update(campaign_decision="D-0001"), lambda c: c.pop("stale")], ids=["fallback", "a_decision", "without_stale"])
+def test_the_configuration_names_stale_runs_and_nothing_else(lab, change):
+    campaign(lab)
+    change(lab.config)
+    refused(lab, "`stale` and nothing else")
+
+
+@pytest.mark.parametrize("who", [103, "naive", "oracle", "dev 104"])
+def test_a_stale_run_stops_it(lab, who):
+    lab.config["stale"] = {campaign(lab)[who]: "D-0077"}
+    refused(lab, [lab.made[who], "stale by D-0077", "D-0576"])
+
+
+def test_a_stale_run_that_is_not_read_does_not(lab):
+    campaign(lab, before=lambda lab: lab.config.update(stale={lab.train(101, exit=1, files=None): "D-0077"}))
+    assert lab.do().result["metrics"]["flat"] == 5
 
 
 # ------------------------------------------------------------------ 4: the score of a checkpoint
@@ -233,10 +312,22 @@ def test_a_pair_without_ns_is_left_out_and_listed(lab):
             e["profit"] = earns(e["world_id"], 200 if e["world_id"] == "D1" else 360)
     campaign(lab, anchors={"oracle": {("D1", 1000): {"profit": 1000}, ("D1", 1001): None}}, trains={104: {"change": two_levels}},
              repeats={104: {p: earns(p[0], 360) for p in PAIRS if p[0] == "D2"}})
-    got = lab.do().result
+    tables = lab.do()
+    got = tables.result
+    assert {(r["pairs_with_ns"], r["pairs_without_ns"]) for r in tables.seeds} == {("8", "2")}
     assert got["pairs_without_ns"] == [["D1", 1000, "D <= 0"], ["D1", 1001, "no episode of oracle"]]
     assert (got["metrics"]["pairs"], got["metrics"]["pairs_without_ns"]) == (10, 2)
     assert got["seeds"]["104"]["curve"][-1]["ns"] == pytest.approx(0.75)
+
+
+def test_the_spread_of_a_drift_over_the_pairs(lab):
+    def on_one_world(result, rows):
+        for e in rows[-50:]:
+            e["profit"] = earns(e["world_id"], 208 if e["world_id"] == "D2" else 200)
+    campaign(lab, trains={104: {"change": on_one_world}}, repeats={104: {p: earns(p[0], 208) for p in PAIRS if p[0] == "D2"}})
+    got = lab.do()
+    assert got.result["seeds"]["104"]["delta_flat"] == pytest.approx(0.01) and got.result["seeds"]["104"]["sd_over_pairs"] == pytest.approx(math.sqrt(10 * 0.0001 / 9))
+    assert {r["training_seed"]: r["drift_sd_over_pairs"] for r in got.seeds} == {str(k): "0.011" if k == 104 else "0.000" for k in SEEDS}
 
 
 def test_the_input_shares_stand_beside_each_point(lab):
@@ -288,8 +379,8 @@ def moved(some):
     (["seed 103", "0 completed"], {"trains": {103: {"kind": "dev"}}}), (["seed 103", "train-v2"], {"trains": {103: {"campaign": "train-v2"}}}),
     (["seed 103", "2 completed"], {"before": lambda lab: lab.train(103)}), (["seed 103", "2 completed"], {"before": lambda lab: lab.train(103, campaign="train-v2")}),
     ("same files", {"trains": {103: altered(files={"experiments/ppo/train.py": "a2"})}}), ("same files", {"trains": {103: altered(config={"side_by_side": 4})}}),
-    ("same files", {"trains": {103: altered(files={"final.json": "c2"}) | {"config": "c2"}}}),
-    ("the ledger has", {"trains": {103: {"config": "c2"}}}), ("the ledger has", {"trains": {103: altered(train_seed=104)}}),
+    ("same files", {"trains": {103: altered(files={"final.json": C2}) | {"config": C2}}}),
+    ("the ledger has", {"trains": {103: {"config": C2}}}), ("the ledger has", {"trains": {103: altered(train_seed=104)}}),
     (["one version", "D2"], {"trains": {103: moved(lambda e: (e["checkpoint"], e["world_id"], e["eval_seed"]) == (4, "D2", 1003))}}),
     (["one version", "D2"], {"trains": {k: moved(lambda e: (e["world_id"], e["eval_seed"]) == ("D2", 1003)) for k in SEEDS}}),
     (["one version", "D2"], {"trains": {109: moved(lambda e: e["world_id"] == "D2")}}),
@@ -298,10 +389,11 @@ def moved(some):
     ("1000 to 1004", {"trains": {k: altered(config={"curve_seeds": [1000, 1001, 1002, 1003, 1005]}) for k in SEEDS}}),
     ("episodes", {"trains": {103: {"change": lambda result, rows: rows.pop()}}}),
     ("holds moved", {"trains": {103: {"change": lambda result, rows: rows[5].update(held_input_days=1)}}}),
-    (["seed 103", "D1", "1002"], {"repeats": {103: {("D1", 1002): 1000.0000000001}}}), (["seed 109", "D2", "1004"], {"repeats": {109: {("D2", 1004): None}}})],
+    ("1 to 20", {"trains": {103: {"change": lambda result, rows: result["checkpoints"].reverse()}}}),
+    (["seed 103", "D1", "1002", "D-0576"], {"repeats": {103: {("D1", 1002): 1000.0000000001}}}), (["seed 109", "D2", "1004"], {"repeats": {109: {("D2", 1004): None}}})],
     ids=["failed", "no_end", "of_kind_dev_alone", "another_campaign", "two_of_train_v1", "one_in_a_second_campaign", "other_code", "another_configuration", "another_configuration_file",
          "a_configuration_not_on_record", "another_seed_on_record", "a_world_in_two_versions_at_one_point", "a_world_in_two_versions_by_evaluation_seed", "a_world_in_two_versions_by_run",
-         "naive_elsewhere", "oracle_elsewhere", "a_dev_world_less", "other_evaluation_seeds", "an_episode_less", "a_held_input_moved", "dev_v1_differs", "dev_v1_lacks_a_pair"])
+         "naive_elsewhere", "oracle_elsewhere", "a_dev_world_less", "other_evaluation_seeds", "an_episode_less", "a_held_input_moved", "checkpoints_in_another_order", "dev_v1_differs", "dev_v1_lacks_a_pair"])
 def test_curves_that_are_not_the_ten_final_ones_are_refused(lab, says, kw):
     campaign(lab, **kw)
     refused(lab, says)
@@ -313,38 +405,47 @@ def test_every_completed_run_of_dev_v1_agrees(lab):
     refused(lab, ["seed 103", "D1", "1002"])
 
 
-@pytest.mark.parametrize("says, named", [
-    ("naive", lambda ids: f"Scored with {ids['oracle']}."), ("oracle", lambda ids: f"Scored with {ids['naive']}."),
-    ("naive", lambda ids: f"Scored with {ids['naive']}, {ids['oracle']} and not {ids['other']}.")], ids=["no_naive", "no_oracle", "two_of_naive"])
-def test_the_campaigns_decision_names_one_run_of_each_anchor(lab, says, named):
-    other = lab.anchor("naive")
-    campaign(lab, named=lambda ids: named(ids | {"other": other}))
-    refused(lab, [lab.config["campaign_decision"], says])
+def differs(lab, train=103, dev="dev 103", **more):
+    """7.1: a decision that names the cause of a mismatch between these two runs."""
+    return lab.decision(f"DIFFERS 7.1 | train={lab.made[train]} | dev={lab.made[dev]} | cause=another version of a library\nThe rest.", **more)
 
 
-def test_a_run_that_the_decision_names_twice_is_one_run(lab):
-    campaign(lab, named=lambda ids: f"{ids['naive']} and {ids['oracle']}, that is {ids['naive']} with R-20990101-000000-000000 left out.")
-    assert lab.do().result["metrics"]["flat"] == 5
+def test_a_mismatch_with_a_cause_leaves_the_curves_in_use_and_is_printed(lab):
+    campaign(lab, repeats={103: {("D1", 1002): 1000.5}})
+    name = differs(lab)
+    got = lab.do()
+    assert {int(r["training_seed"]): r["reading"] for r in got.seeds} == READINGS and got.claims == {KEY: COUNTED.format(3, 5, 2)}
+    assert {int(r["training_seed"]): r["dev_v1"] for r in got.seeds} == dict.fromkeys(SEEDS, "the same") | {103: f"differs on 1 pair ({name})"}
+    assert got.result["differs_from_dev_v1"] == [{"training_seed": 103, "world_id": "D1", "eval_seed": 1002, "train_v1": 1000.0, "dev_v1": 1000.5, "decision": name, "cause": "another version of a library"}]
 
 
-@pytest.mark.parametrize("what, says", [("late", "after the first"), ("changed", "not the one that the ledger has"), ("not there", "not a decision in the ledger")])
-def test_the_campaigns_decision_is_the_one_on_file_before_the_first_training(lab, what, says):
-    ids = campaign(lab)
-    if what == "late":
-        lab.config["campaign_decision"] = lab.decision(f"Scored with {ids['naive']} and {ids['oracle']}.")
-    elif what == "changed":  # it still names both runs, so that its hash alone can show it
-        file = lab.root / f"{lab.config['campaign_decision']}.md"
-        file.write_text(file.read_text() + " And more.")
-    else:
-        lab.config["campaign_decision"] = "D-0099"
-    refused(lab, [lab.config["campaign_decision"], says])
+@pytest.mark.parametrize("change, decide", [
+    ({("D1", 1002): 1000.5}, lambda lab: differs(lab, dev="dev 104")), ({("D1", 1002): 1000.5}, lambda lab: differs(lab, train=104)),
+    ({("D1", 1002): 1000.5}, lambda lab: lab.decision("Another text.", differs(lab))), ({("D1", 1002): None}, differs)], ids=["another_run_of_dev_v1", "another_training", "superseded", "a_pair_is_not_there"])
+def test_a_mismatch_that_no_decision_explains_stops_it(lab, change, decide):
+    campaign(lab, repeats={103: change})
+    decide(lab)
+    refused(lab, ["seed 103", "D1", "1002"])
 
 
-def test_a_decision_after_a_failed_first_training_is_late(lab):
-    """7.1 wants it before the campaign's first run, and a run that failed was one."""
-    lab.train(100, exit=1, files=None)
+def test_dev_v1_was_played_on_the_same_version_of_a_world(lab):
+    """prof-rl's probe D: the same profits on another version. No decision lets that pass."""
     campaign(lab)
-    refused(lab, [lab.config["campaign_decision"], "after the first"])
+    lab.made["again"] = lab.repeat(103, 0, world_sha256="x")
+    differs(lab, dev="again")
+    refused(lab, ["seed 103", "another version"])
+
+
+@pytest.mark.parametrize("late", [False, True], ids=["after_a_failed_one", "after_all"])
+def test_a_line_after_the_first_training_is_late(lab, late):
+    """7.1 wants the decision before the campaign's first run, and a run that failed was one."""
+    if late:
+        campaign(lab, text=lambda ids: "Nothing yet.")
+        lab.decided = lab.decision(lab.line(lab.made))
+    else:
+        lab.train(100, exit=1, files=None)
+        campaign(lab)
+    refused(lab, [lab.decided, "after the first"])
 
 
 @pytest.mark.parametrize("left_out", [100, "naive", "oracle", "dev 104"])
@@ -361,7 +462,7 @@ def test_the_inputs_hold_no_other_run(lab):
 @pytest.mark.parametrize("how, says", [({"kind": "dev"}, "not official"), ({"exit": 1}, "did not end ok")])
 def test_an_anchor_is_an_official_run_that_ended_ok(lab, how, says):
     own = lab.anchor("naive", **how)
-    ids = campaign(lab, named=lambda ids: f"Scored with {own} and {ids['oracle']}.")
+    ids = campaign(lab, text=lambda ids: lab.line(ids, naive=own))
     refused(lab, [own, says], *(ids | {"naive": own}).values())
 
 
@@ -370,6 +471,14 @@ def test_a_file_that_is_read_is_the_one_that_the_ledger_has(lab, who, file):
     path = lab.runs / campaign(lab)[who] / file
     path.write_text(path.read_text() + "\n")
     refused(lab, [file, lab.made[who]])
+
+
+@pytest.mark.parametrize("who, file", [("oracle", "episodes.jsonl"), ("oracle", "result.json"), (100, "episodes.jsonl"), (100, "arm_process.jsonl"), ("dev 104", "episodes.jsonl")])
+def test_a_file_without_a_hash_in_the_ledger_is_not_read(lab, who, file):
+    """prof-rl's probe C."""
+    run = campaign(lab)[who]
+    del next(e for e in lab.events if e["type"] == "run_end" and e["data"]["run_id"] == run)["data"]["files"][file]
+    refused(lab, [file, run])
 
 
 def test_official_records_are_read_only_by_a_run_of_kind_analysis(lab):
