@@ -1,12 +1,11 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T17:31:55Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 76/142 done. Ledger: 5333 events.
+== LAB BRIEF 2026-12-29T17:32:37Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 77/142 done. Ledger: 5337 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
-  T2.6e [in_progress] calibration-analyst: The check of env_spec 5.2 before G2, on the written worlds
   T3.7f [in_progress] stats-analyst: The counting code follows the supplement of T2.9b: an own error stays the cause, and a later closing note cannot turn a no into a yes
   T3.14a [in_progress] stats-analyst: The code that reads the ten final learning curves: rising, flat, falling, and when the paper may say converged
   T2.9d [in_progress] test-engineer: The simulator attack's programs: the end-game probe with its controls, the extreme policies and the search, on constructed stores
@@ -25,13 +24,13 @@ Last handover (2026-12-29T17:31:48Z by lead):
   NEXT: Read the tests' result of mg-25 (counts against ids.txt); if all pass, merge 0b035595 and then 2dd8a05e, tell stats-analyst a21f49a7f7e70c9db (T3.7f), and have run-operator make the runs from main. Then the two answers on A11.5, the final hashes, the pages to main as files, and the words for Hari.
   RISKS: The words for Hari at 508fda2c carry old hashes and must not be signed. T2.8's run waits for the auditor's look at the changed lines. The folders on docs/ops/kept_out_runs.txt stay out of git, so never git add -A.
 Reviews not yet passed:
-  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
-  task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
-  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r3.md)
-  task:T3.6a prof-rl: revise (docs/reviews/task-T3.6a__prof-rl__r1.md)
-  task:T3.6a test-engineer: revise (docs/reviews/task-T3.6a__test-engineer__r1.md)
   task:T3.14a prof-stats: revise (docs/reviews/task-T3.14a__prof-stats__r1.md)
   task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r1.md)
+  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
+  task:T3.6a prof-rl: revise (docs/reviews/task-T3.6a__prof-rl__r1.md)
+  task:T3.6a test-engineer: revise (docs/reviews/task-T3.6a__test-engineer__r1.md)
+  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r3.md)
+  task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
   task:T2.8 test-engineer: revise (docs/reviews/task-T2.8__test-engineer__r1.md)
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
