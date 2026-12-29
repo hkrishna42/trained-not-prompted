@@ -29,26 +29,32 @@ to Hari, not to the author of the prompts:
     ./h run exec --actor run-operator --arm smoke --kind analysis --inputs R-...,R-... --task T4.4 --config INPUT.json -- \\
         uv run --locked --no-editable python -m experiments.llm_cost_rule
 
-    {"before": 3, "unspent_usd": 431.2, "fee": 0.055, "step": 3, "last_step": 3,
+    {"before": 3, "unspent_usd": 431.2, "fee": 0.055, "step": 3, "t4_3": "D-...", "last_step": 3, "models": ["maker/a", "maker/b", "maker/c"],
      "arms": {"llm-A": {"runs": ["R-..."]}, "llm-B": {"runs": ["R-..."], "passed_over": true}, "llm-A-practice": {},
-              "pac-A": {"iterations": 12, "usd_per_iteration": ...}}}
+              "pac-A": {"iterations": 12, "usd_per_iteration": ...}}, "absent": {"llm-C": "D-...: why it has no work left"}}
   before       the round of attempts that comes next (1 to 8), "guards" or "practice": the warning, which cuts nothing. "llm-v1": the
                second decision
   unspent_usd  as above, but it may be 0 or less, for a cap that is overdrawn
-  step         the step of T4.3's decision; only cuts 1, 3, 6 and 7 are open from there on
+  step         the step of T4.3's decision, which t4_3 names; only cuts 1, 3, 6 and 7 are open from there on
+  models       the models' IDs in the order of T4.3's decision, A first; the call logs must have the same
   last_step    in a warning, the step that the calculation before this one gave, at first T4.3's
   declined_at  before a round, only once Hari has declined to raise the cap: the number of attempts that has held since
   arms         the arms that still have work to do. runs: the last run of each attempt, guard or practice that gives the arm's cost of a
                day, T4.3's for a model without a version. passed_over: before a round its loop has ended, before the guards it has none
-               to play. left_out: episodes ("<world ID>/<seed>") that 10.4 leaves out. pac: its iterations still to come, at T4.3's cost
---inputs names every run in "runs" and every run whose calls one of them plays from file. Of a run only llm_calls.jsonl is opened.
+               to play. left_out: [{"episode": "<world ID>/<seed>", "decision": "D-..."}], the pairs of the guard and the practice
+               episodes that 10.4 leaves out. pac: its iterations still to come, at T4.3's cost
+  absent       every other arm that is open at T4.3's step, with the reason why it is not in the sum
+--inputs names every run in "runs" and every earlier run of theirs. Of a run only llm_calls.jsonl is opened. What the input states and
+no log can show is printed, for whoever holds it against the records (section 6 of the page).
 result.json: metrics (the step, with the pairs of P_LLM at the second decision and the number of attempts before a round) and
-second_use, with go_on (whether the work may start), tell_hari, each arm's cost and where it comes from, and every part of the sum.
+second_use, with the whole input, go_on (whether the work may start), tell_hari, each arm's cost and where it comes from, and every part
+of the sum.
 """
 import functools
 import json
 import math
 import os
+import re
 import sys
 from decimal import Decimal
 from fractions import Fraction
@@ -161,17 +167,31 @@ def logs(folder, inputs):
     return read
 
 
+def daily(c):
+    return c["event"] != "budget_stop" and (c["context"] or {}).get("purpose") == "daily"
+
+
+def paid(c):
+    if not isinstance(c["charged_usd"], int | Decimal) or c["charged_usd"] < 0:
+        raise ValueError(f"{c['run_id']} booked {c['charged_usd']!r} for its call {c['call']}, which is no cost")
+    return Fraction(c["charged_usd"])
+
+
+def kind(seed, days):
+    """The guard, the evaluator or practice, an episode as short as T4.3's, or None. A log does not say more (round 1)."""
+    return f"{PILOT_DAYS}-day episode" if days == PILOT_DAYS else SOURCES.get(seed) if days == DAYS else None
+
+
 def day_cost(runs, read, left_out=()):
     """The mean booked cost of a day over the whole episodes in these runs' logs, and where it comes from. A line is priced at what the
     run that made the call booked, since a line from file has a charge of 0 (10.4). Calls that a further run asked again are not in the
-    last run's log and do not count (5.5, S1)."""
-    asked, calls, booked, answered, episodes, settings = {}, {}, {}, set(), {}, []
+    last run's log and do not count (5.5, S1): what was booked for them stands beside the mean."""
+    out, asked, calls, booked, answered, episodes, models, settings = {x["episode"] for x in left_out}, {}, {}, {}, set(), {}, set(), []
     for run in runs:
-        for c in read(run):
-            at = c["context"] or {}
-            if c["event"] == "budget_stop" or at.get("purpose") != "daily" or (episode := f"{at['world_id']}/{at['seed']}") in left_out:
-                continue
-            by, day = c["run_id"], (episode, at["day"])
+        for c in filter(daily, read(run)):
+            at, by = c["context"], c["run_id"]
+            episode = f"{at['world_id']}/{at['seed']}"
+            day = episode, at["day"]
             if calls.setdefault(day, (by, c["call"])) != (by, c["call"]):
                 raise ValueError(f"two calls stand for day {at['day']} of {episode}: name only the last run of one version")
             if c["served_mismatch"]:
@@ -181,31 +201,64 @@ def day_cost(runs, read, left_out=()):
             own = asked[by].get((c["call"], c["attempt"]))
             if own is None or any(own[k] != c[k] for k in ("prompt_sha256", "reply_sha256")):
                 raise ValueError(f"{by} has no such call as the one that {run} has for day {at['day']} of {episode}")
-            usd = own["charged_usd"]
-            if not isinstance(usd, int | Decimal) or usd < 0:
-                raise ValueError(f"{by} booked {usd!r} for day {at['day']} of {episode}, which is no cost")
-            booked[by, c["call"], c["attempt"]] = Fraction(usd)  # a call that stands in two logs counts once
+            booked[by, c["call"], c["attempt"]] = episode, paid(own)  # a call that stands in two logs counts once
             episodes[episode] = at["seed"], at["days"]
+            models.add(c["model"])
             if c["counted_as"]:
                 answered.add(day)
             if c["request"] not in settings:
                 settings.append(c["request"])
-    sources = set()
-    for episode, (seed, days) in episodes.items():
-        if any((episode, day) not in answered for day in range(days)):
+
+    def gone(episode):
+        if episode not in episodes:
+            raise ValueError(f"left_out: {episode} is in no log of {', '.join(runs)}")
+        if kind(*episodes[episode]) not in ("guard", "practice"):
+            raise ValueError(f"left_out: 10.4 leaves out a pair of the guard or an episode of practice, and {episode} is neither")
+        return {"days": sum(e == episode for e, _ in calls), "usd": sum(usd for e, usd in booked.values() if e == episode)}
+
+    named, sources, days = [x | gone(x["episode"]) for x in left_out], set(), sum(e not in out for e, _ in calls)
+    for episode, (seed, length) in episodes.items():
+        if episode in out:
+            continue
+        if any((episode, day) not in answered for day in range(length)):
             raise ValueError(f"{episode} lacks a day in {', '.join(runs)}")
-        if days != PILOT_DAYS and (days != DAYS or seed not in SOURCES):
-            raise ValueError(f"{episode}, of {days} days with seed {seed}, is no episode of the guard, the evaluator, practice or T4.3")
-        sources.add("T4.3" if days == PILOT_DAYS else SOURCES[seed])
+        if not kind(seed, length):
+            raise ValueError(f"{episode}, of {length} days with seed {seed}, is no episode of the guard, the evaluator, practice or T4.3")
+        sources.add(kind(seed, length))
     if not sources:
         raise ValueError(f"no day in {', '.join(runs)}")
-    if len(sources) > 1 or len(settings) > 1:
-        raise ValueError(f"one cost from {' and '.join(sorted(sources)) if len(sources) > 1 else 'two settings of the call'}")
-    return {"usd_per_day": sum(booked.values()) / len(calls), "from": sources.pop(), "episodes": len(episodes), "days": len(calls)}
+    if len(sources) > 1 or len(models) > 1 or len(settings) > 1:
+        raise ValueError(f"one cost from {' and '.join(sorted(sources)) if len(sources) > 1 else 'two models' if len(models) > 1 else 'two settings of the call'}")
+    own = {(by, *k): x for by, lines in asked.items() for k, x in lines.items() if daily(x)}
+    return {"model": models.pop(), "runs": runs, "booked_by": sorted(asked), "usd_per_day": sum(u for e, u in booked.values() if e not in out) / days,
+            "from": sources.pop(), "episodes": len(episodes) - len(out), "days": days, "left_out": named,
+            "asked_again_usd": sum(paid(x) for k, x in own.items() if k not in booked), "reserve_usd": max(x["reserve_usd"] or 0 for x in own.values())}
+
+
+def unused(folder, inputs, used, read):
+    """The inputs that gave nothing to the sum, with what their logs hold; None for a run that called no model. A line from file books 0."""
+    def held(lines):
+        return {"models": sorted({c["model"] for c in lines}), "booked_usd": sum(map(paid, lines)),
+                "from": sorted({kind(c["context"]["seed"], c["context"]["days"]) or "another episode" if daily(c) else (c["context"] or {}).get("purpose") or "no purpose"
+                                for c in lines if c["event"] != "budget_stop"})}
+
+    found = {}
+    for run in inputs:
+        if run not in used:
+            found[run] = held(read(run)) if (folder / run / "llm_calls.jsonl").exists() else None
+    return found
 
 
 def whole(x, low, high):
     return type(x) is int and low <= x <= high                   # not True, and not 3.0
+
+
+def decided(x):
+    return isinstance(x, str) and re.fullmatch(r"D-\d{4}", x)
+
+
+def said(x):
+    return isinstance(x, str) and x.strip()
 
 
 def check(given):
@@ -214,22 +267,33 @@ def check(given):
     a_round, decision = whole(before, 1, ATTEMPTS - 1), before == "llm-v1"
     if not (a_round or before in ("guards", "practice", "llm-v1")):
         raise ValueError(f"before is a round from 1 to {ATTEMPTS - 1}, 'guards', 'practice' or 'llm-v1', not {before!r}")
-    only(given, {"before", "unspent_usd", "fee", "step", "arms"} | (set() if decision else {"last_step"}) | ({"declined_at"} & set(given) if a_round else set()),
+    only(given, {"before", "unspent_usd", "fee", "step", "t4_3", "models", "arms", "absent"} | (set() if decision else {"last_step"}) | ({"declined_at"} & set(given) if a_round else set()),
          "the input")
     if isinstance(given["unspent_usd"], bool) or not isinstance(given["unspent_usd"], int | Decimal) or not Decimal(given["unspent_usd"]).is_finite():
         raise ValueError(f"unspent_usd must be a finite number, not {given['unspent_usd']!r}")
     check_fee(given["fee"])
     if not whole(step, 0, 6):
         raise ValueError(f"step is T4.3's, from 0 to 6, not {step!r}")
+    if not decided(given["t4_3"]):
+        raise ValueError(f"t4_3 is the ID of T4.3's decision, not {given['t4_3']!r}")
+    models, absent = given["models"], given["absent"]
+    if not isinstance(models, list) or not 1 <= len(models) <= 3 or not all(map(said, models)) or len(set(models)) < len(models):
+        raise ValueError(f"models are the IDs of one to three different models, A first, not {models!r}")
     if not decision and not (whole(given["last_step"], 0, 7) and given["last_step"] in (*open_steps(step), 7)):
         raise ValueError(f"last_step cannot be {given['last_step']!r} after T4.3's step {step}")
     if "declined_at" in given and not (whole(given["declined_at"], 0, ATTEMPTS - 2) and given["last_step"] == 7):
         raise ValueError("declined_at is a number of attempts from 0 to 7, after a calculation that gave step 7")
     if not given["arms"]:
         raise ValueError("no arm has work to do")
+    opened = ["llm-A", "llm-A-practice", "pac-A", "llm-B", *(["pac-B"] if step < 2 else []), *(["llm-C"] if step < 4 else [])]
+    opened, named = [arm for arm in opened if "ABC".index(arm[4]) < len(models)], []
+    if not isinstance(absent, dict) or not all(map(said, absent.values())):
+        raise ValueError("absent gives for each arm that is not in the sum the reason, in words")
+    if wrong := [arm for arm in absent if arm not in opened or arm in given["arms"]]:
+        raise ValueError(f"absent: {', '.join(wrong)} is in the sum or no arm of 9.6 after T4.3's step {step}")
     for arm, a in given["arms"].items():
-        if arm not in ("llm-A", "llm-B", "llm-C", "llm-A-practice", "pac-A", "pac-B") or arm == "llm-C" and step >= 4 or arm == "pac-B" and step >= 2:
-            raise ValueError(f"{arm} is no arm of 9.6 after T4.3's step {step}")
+        if arm not in opened:
+            raise ValueError(f"{arm} is no arm of 9.6 after T4.3's step {step} with {len(models)} models")
         if arm.startswith("pac"):
             only(a, {"iterations", "usd_per_iteration"}, arm)
             if not whole(a["iterations"], 0, ITERATIONS):
@@ -245,8 +309,21 @@ def check(given):
             only(a, {"runs"} | {"left_out"} & set(a) | ({"passed_over"} & set(a) if a_round or before == "guards" else set()), arm)
             if not a["runs"]:
                 raise ValueError(f"{arm} names no run")
+            if not isinstance(a["runs"], list) or not all(map(said, a["runs"])):
+                raise ValueError(f"{arm}: runs is a list of run IDs, not {a['runs']!r}")
+            for run in a["runs"]:
+                if run in named:
+                    raise ValueError(f"{run} is named twice, and a run gives the cost of one arm, once")
+                named.append(run)
+            if "left_out" in a:
+                out = a["left_out"]
+                if not (isinstance(out, list) and out and all(isinstance(x, dict) and set(x) == {"episode", "decision"} and said(x["episode"])
+                                                              and decided(x["decision"]) for x in out) and len({x["episode"] for x in out}) == len(out)):
+                    raise ValueError(f"{arm}: left_out is a list of different episodes, each with the ID of the decision of 10.4, not {out!r}")
             if a.get("passed_over", True) is not True:
                 raise ValueError(f"{arm}: passed_over is true or left out")
+    if missing := [arm for arm in opened if arm not in given["arms"] and arm not in absent]:
+        raise ValueError(f"{', '.join(missing)} is open at T4.3's step {step} and neither in arms nor in absent, with a reason")
 
 
 def open_steps(step):
@@ -254,10 +331,14 @@ def open_steps(step):
     return [step, *(s for s in (1, 3, 6) if s > step)]
 
 
+def pairs_at(step):
+    return 24 if step < 3 else 12 if step < 6 else 6
+
+
 def still(given, costs, step, attempts=ATTEMPTS - 1):
     """Every part of the work still to do at a step, with this number of attempts for every prompted model."""
     before, rows = given["before"], []
-    rounds, pairs = attempts + 1 - before if type(before) is int else 0, 24 if step < 3 else 12 if step < 6 else 6
+    rounds, pairs = attempts + 1 - before if type(before) is int else 0, pairs_at(step)
 
     def add(part, arm, episodes, calls=None, usd=None):
         calls = episodes * DAYS if calls is None else calls
@@ -299,31 +380,57 @@ def again(given, costs):
     if a_round and step == 7:                                    # D-0511: the most that fits with the pairs of cut 6
         attempts = next((n for n in range(ATTEMPTS - 2, before - 1, -1) if total(6, n) <= limit), before - 1)
     asks = step == 7 and ("declined_at" not in given or attempts < given["declined_at"])
-    return {"before": before, "step": step, "cut": CUTS[step], "pairs": {7: None, 6: 6}.get(step, 24 if step < 3 else 12), "attempts": attempts,
-            "go_on": step < 7 or a_round and not asks and before <= attempts, "tell_hari": asks or given.get("last_step", step) != step,
+    return {"before": before, "step": step, "cut": CUTS[step], "pairs": pairs_at(step) if step < 7 else None, "attempts": attempts,
+            "go_on": step < 7 or a_round and not asks and before <= attempts, "tell_hari": asks or given.get("last_step", given["step"]) != step,
             "limit_usd": limit, "totals_usd": totals, "unspent_needed_usd": {s: usd / share for s, usd in totals.items()},
             "parts": still(given, costs, min(step, 6))}
 
 
 def second_use(given, run_dir):
     check(given)
-    read, found = logs(run_dir.parent, [x for x in os.environ.get("HARNESS_INPUTS", "").split(",") if x]), {}
+    inputs = [x for x in os.environ.get("HARNESS_INPUTS", "").split(",") if x]
+    read, found = logs(run_dir.parent, inputs), {}
     for arm, a in given["arms"].items():
         if "runs" in a:
-            found[arm] = day_cost(a["runs"], read, a.get("left_out", ()))
-            named = {"practice"} if arm == "llm-A-practice" else {"guard", "evaluator"} | (set() if given["before"] == "llm-v1" else {"T4.3"})
-            if found[arm]["from"] not in named:
-                raise ValueError(f"{arm}'s cost cannot come from {found[arm]['from']} here (9.6): {', '.join(sorted(named))}")
-    if "llm-A-practice" in given["arms"]:
-        found.setdefault("llm-A-practice", found.get("llm-A"))
+            c = found[arm] = day_cost(a["runs"], read, a.get("left_out", ()))
+            if c["model"] != (model := given["models"]["ABC".index(arm[4])]):
+                raise ValueError(f"{arm}'s model is {model}, and {', '.join(a['runs'])} called {c['model']}")
+            named = {"practice"} if arm == "llm-A-practice" else {"guard", "evaluator"} | (set() if given["before"] == "llm-v1" else {kind(None, PILOT_DAYS)})
+            if c["from"] not in named:
+                raise ValueError(f"{arm}'s cost cannot come from {c['from']} here (9.6): {', '.join(sorted(named))}")
+    if "llm-A-practice" in given["arms"] and "llm-A-practice" not in found:
+        found["llm-A-practice"] = {"model": given["models"][0], "usd_per_day": found["llm-A"]["usd_per_day"], "from": "llm-A"}
     p = again(given, {arm: c["usd_per_day"] for arm, c in found.items()})
+    for c in found.values():
+        if "reserve_usd" in c:                                   # the free tenth is a ninth of the limit
+            c["outages_in_the_free_tenth"] = int(p["limit_usd"] / 9 // (OUTAGE_TRIES * Fraction(c["reserve_usd"]))) if c["reserve_usd"] else None
+    rest = unused(run_dir.parent, inputs, {run for c in found.values() for run in (*c.get("runs", ()), *c.get("booked_by", ()))}, read)
     metrics = {"step": p["step"]} | ({"pairs": p["pairs"]} if p["before"] == "llm-v1" else {"attempts": p["attempts"]} if p["attempts"] is not None else {})
     merge_result(run_dir, metrics=metrics, second_use=json.loads(json.dumps(
-        {"input": given, "costs": found} | p, default=lambda x: str(Decimal(x.numerator) / x.denominator if isinstance(x, Fraction) else x))))
+        {"input": given, "costs": found, "inputs_not_in_the_sum": rest} | p, default=lambda x: str(Decimal(x.numerator) / x.denominator if isinstance(x, Fraction) else x))))
 
-    print("| Arm | USD a day | from | Episodes | Days |\n|---|---|---|---|---|")
+    print("Stated in the input, to be held against the records (docs/review_responses/T4.4a-expected.md, section 6):\n"
+          f"- before {'round ' if type(p['before']) is int else ''}{p['before']}, T4.3's step {given['step']} ({given['t4_3']}), "
+          f"{float(given['unspent_usd']):,.2f} USD unspent, fee {given['fee']}"
+          + (f", step {given['last_step']} in the calculation before" if "last_step" in given else "")
+          + (f", declined at {given['declined_at']} attempts" if "declined_at" in given else "")
+          + f"\n- models, A first: {', '.join(given['models'])}")
+    for arm, a in given["arms"].items():
+        if "iterations" in a:
+            print(f"- {arm}: {a['iterations']} iterations at {a['usd_per_iteration']} USD each")
+        if "passed_over" in a:
+            print(f"- {arm} is passed over")
+        for x in found.get(arm, {}).get("left_out", ()):
+            print(f"- {arm} leaves out {x['episode']}: {x['days']} days, {float(x['usd']):,.2f} USD, {x['decision']}")
+    for arm, why in given["absent"].items():
+        print(f"- {arm} is not in the sum: {why}")
+    for run, x in rest.items():
+        print(f"- {run} gave nothing to the sum: " + (f"{', '.join(x['models'])}, {', '.join(x['from'])}, {float(x['booked_usd']):,.2f} USD" if x else "no call log"))
+    print("\nAsked again: booked for calls that a further run asked again, and not in the mean. Outages: how many the free tenth holds.\n\n"
+          "| Arm | Model | Runs | USD a day | from | Episodes | Days | Asked again, USD | Outages |\n|---|---|---|---|---|---|---|---|---|")
     for arm, c in found.items():
-        print(f"| {arm} | {float(c['usd_per_day']):.6f} | {c['from']} | {c['episodes']} | {c['days']} |")
+        print(f"| {arm} | {c['model']} | " + (f"{', '.join(c['runs'])} | {float(c['usd_per_day']):.6f} | {c['from']} | {c['episodes']} | {c['days']} | "
+              f"{float(c['asked_again_usd']):,.2f} | {c['outages_in_the_free_tenth']} |" if "runs" in c else f"at llm-A's cost | {float(c['usd_per_day']):.6f} | | | | | |"))
     print("\n| Part still to do | Arm | Episodes | Calls | USD |\n|---|---|---|---|---|")
     for r in p["parts"]:
         print(f"| {r['part']} | {r['arm']} | {r['episodes']} | {r['calls']:,} | {float(r['usd']):,.2f} |")
@@ -332,6 +439,9 @@ def second_use(given, run_dir):
         print(f"| {s}, {CUTS[s]} | {float(usd):,.2f} | {math.ceil(p['unspent_needed_usd'][s]):,} |")
     print(f"\nStep {p['step']}, {p['cut']}.")
     if p["before"] == "llm-v1":
+        if p["tell_hari"]:
+            print(f"Tell Hari: the step was {given['step']} at T4.3's decision and is {p['step']} now. P_LLM had {pairs_at(given['step'])} pairs then. "
+                  "He may raise the cap in place of the cut (9.6).")
         print(f"P_LLM has {p['pairs']} pairs." if p["go_on"] else "Nothing more is spent before Hari has decided on the cap (cut 7). If he does not raise "
               "it, llm-v1 is not started, and P_LLM is cut 6's for sft-v1.")
         return

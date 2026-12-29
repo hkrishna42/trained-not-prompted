@@ -266,16 +266,24 @@ OVER = {"llm-B": {"runs": ["R-2"], "passed_over": True}}
 ENDED = OVER | {"pac-A": PAC["pac-A"]}  # step 3 has no pac-B
 
 
+def stated(given, models=None):
+    """The input with what it has to state since round 1: the models, T4.3's decision, and a reason for each arm that is open and not in it."""
+    step, arms = given["step"], given["arms"]
+    models = models or [f"constructed/{x}" for x in ("abc" if "llm-C" in arms else "ab")]
+    opened = ["llm-A", "llm-A-practice", "pac-A", "llm-B", *(["pac-B"] if step < 2 else []), *(["llm-C"] if len(models) == 3 and step < 4 else [])]
+    return {"models": models, "t4_3": "D-0600", "absent": {a: "constructed: it has no work left" for a in opened if a not in arms}} | given
+
+
 def decision(unspent, step, arms=FOUR, fee=0, more=None):
-    return R.again({"before": "llm-v1", "unspent_usd": D(unspent), "fee": fee, "step": step,
-                    "arms": {a: {"runs": ["R-1"]} for a in arms} | (more or {})}, DAY)
+    return R.again(stated({"before": "llm-v1", "unspent_usd": D(unspent), "fee": fee, "step": step,
+                           "arms": {a: {"runs": [f"R-{a}"]} for a in arms} | (more or {})}), DAY)
 
 
 def warning(before, unspent, step, last_step=None, more=None, **entries):
     """Models A and B. llm-A-practice has played nothing, so it stands at llm-A's cost."""
     arms = {"llm-A": {"runs": ["R-1"]}, "llm-B": {"runs": ["R-2"]}, "llm-A-practice": {}} | (more or {})
     given = {"before": before, "unspent_usd": D(unspent), "fee": 0, "step": step, "last_step": step if last_step is None else last_step, "arms": arms}
-    return R.again(given | entries, {"llm-A": D("0.09"), "llm-B": D("0.036"), "llm-A-practice": D("0.09")})
+    return R.again(stated(given | entries), {"llm-A": D("0.09"), "llm-B": D("0.036"), "llm-A-practice": D("0.09")})
 
 
 @pytest.mark.parametrize("start, arms, unspent, step, total", [
@@ -396,7 +404,7 @@ def test_an_attempt_has_the_episodes_that_t4_3s_step_left_it_whatever_step_is_re
 
 
 def test_a_mean_that_no_decimal_holds_does_not_tip_the_limit():
-    given = {"before": "llm-v1", "fee": 0, "step": 1, "arms": {"llm-A": {"runs": ["R-1"]}}}
+    given = stated({"before": "llm-v1", "fee": 0, "step": 1, "arms": {"llm-A": {"runs": ["R-1"]}}})
     assert R.again(given | {"unspent_usd": D("80.00")}, {"llm-A": F(1, 60)})["step"] == 1
     assert R.again(given | {"unspent_usd": D("79.99")}, {"llm-A": F(1, 60)})["step"] == 3
 
@@ -410,7 +418,7 @@ def test_a_mean_that_no_decimal_holds_does_not_tip_the_limit():
     ({"declined_at": 5}, "declined_at"),                         # he can decline only what a calculation at cut 7 asked of him
     ({"before": "guards", "declined_at": 5, "last_step": 7}, "exactly"), ({"before": "llm-v1"}, "exactly"), ({"score": D("0.4")}, "exactly"), ({"arms": {}}, "no arm")])
 def test_an_entry_that_the_second_use_does_not_know_or_that_cannot_be_is_refused(wrong, says):
-    given = {"before": 3, "unspent_usd": D(600), "fee": 0, "step": 3, "last_step": 3, "arms": {"llm-A": {"runs": ["R-1"]}}}
+    given = stated({"before": 3, "unspent_usd": D(600), "fee": 0, "step": 3, "last_step": 3, "arms": {"llm-A": {"runs": ["R-1"]}}})
     assert R.again(given, DAY)["step"] in (3, 6, 7)
     with pytest.raises(ValueError, match=says):
         R.again(given | wrong, DAY)
@@ -428,19 +436,19 @@ def test_an_entry_that_the_second_use_does_not_know_or_that_cannot_be_is_refused
 def test_an_arm_that_the_step_has_cut_or_that_states_something_else_is_refused(before, step, arms, says):
     given = {"before": before, "unspent_usd": D(600), "fee": 0, "step": step, "arms": {"llm-A": {"runs": ["R-1"]}} | arms}
     with pytest.raises(ValueError, match=says):
-        R.again(given | ({} if before == "llm-v1" else {"last_step": step}), DAY)
+        R.again(stated(given | ({} if before == "llm-v1" else {"last_step": step})), DAY)
 
 
 # ------------------------------------------------------------------ the cost of a day, from call logs (section 4)
 SET = {"model": "constructed/a", "max_tokens": 16000}
 
 
-def line(run, call, day, usd, *, world="w1", seed=1030, days=180, attempt=1, **more):
+def line(run, call, day, usd, *, world="w1", seed=1030, days=180, attempt=1, model="constructed/a", **more):
     """One line of a constructed call log, with the client's keys."""
     asked = f"{world}/{seed}/{day}"
     return dict.fromkeys(L.KEYS) | {
         "run_id": run, "mock": False, "call": call, "attempt": attempt, "context": {"purpose": "daily", "world_id": world, "seed": seed, "day": day, "days": days},
-        "request": SET, "prompt_sha256": f"prompt {asked}", "reply_sha256": f"reply {asked}", "event": "ok", "counted_as": "ok", "served_mismatch": False,
+        "model": model, "request": SET | {"model": model}, "reserve_usd": 0.36, "prompt_sha256": f"prompt {asked}", "reply_sha256": f"reply {asked}", "event": "ok", "counted_as": "ok", "served_mismatch": False,
         "charged_usd": usd, "cost_usd": usd} | more
 
 
@@ -450,6 +458,10 @@ def booked(day):
 
 def played(run, first=1, days=range(180), usd=booked, **more):
     return [line(run, first + i, day, usd(day), **more) for i, day in enumerate(days)]
+
+
+def mean(found):
+    return {k: found[k] for k in ("usd_per_day", "from", "episodes", "days")}
 
 
 def from_file(lines):
@@ -479,17 +491,17 @@ FURTHER = from_file(GUARD_RUN[:280]) + played("R-2", 300, range(100, 180), world
 
 
 def test_the_mean_is_what_was_booked_over_the_number_of_days(cost):
-    assert cost({"R-1": GUARD_RUN}, ["R-1"]) == {"usd_per_day": D("0.09"), "from": "guard", "episodes": 2, "days": 360}
+    assert mean(cost({"R-1": GUARD_RUN}, ["R-1"])) == {"usd_per_day": D("0.09"), "from": "guard", "episodes": 2, "days": 360}
 
 
 def test_a_day_with_a_second_try_is_one_day_and_both_tries_count(cost):
     tries = [line("R-1", 6, 5, 0.36, event="transport", counted_as=None), GUARD_RUN[5] | {"attempt": 2}]
-    assert cost({"R-1": GUARD_RUN[:5] + tries + GUARD_RUN[6:]}, ["R-1"]) == {"usd_per_day": D("0.091"), "from": "guard", "episodes": 2, "days": 360}
+    assert mean(cost({"R-1": GUARD_RUN[:5] + tries + GUARD_RUN[6:]}, ["R-1"])) == {"usd_per_day": D("0.091"), "from": "guard", "episodes": 2, "days": 360}
 
 
 def test_a_day_from_file_costs_what_the_run_that_asked_booked_for_it(cost):
     """Section 4, cases 3 and 4. READING S1 (D-0551): the 13.68 for the 19 days that were asked again is not in the mean (5.5)."""
-    assert cost({"R-1": BROKEN, "R-2": FURTHER}, ["R-2"]) == {"usd_per_day": D("0.09"), "from": "guard", "episodes": 2, "days": 360}
+    assert mean(cost({"R-1": BROKEN, "R-2": FURTHER}, ["R-2"])) == {"usd_per_day": D("0.09"), "from": "guard", "episodes": 2, "days": 360}
 
 
 def test_days_from_the_files_of_two_runs_are_priced_where_each_was_booked(cost):
@@ -500,7 +512,7 @@ def test_days_from_the_files_of_two_runs_are_priced_where_each_was_booked(cost):
 
 def test_a_paid_call_that_stands_in_two_named_logs_counts_once(cost):
     stop = line("R-1", 281, 100, 0.0, world="w2", event="budget_stop", counted_as=None)
-    assert cost({"R-1": GUARD_RUN[:280] + [stop], "R-2": FURTHER}, ["R-1", "R-2"]) == {"usd_per_day": D("0.09"), "from": "guard", "episodes": 2, "days": 360}
+    assert mean(cost({"R-1": GUARD_RUN[:280] + [stop], "R-2": FURTHER}, ["R-1", "R-2"])) == {"usd_per_day": D("0.09"), "from": "guard", "episodes": 2, "days": 360}
 
 
 def test_two_calls_for_one_day_are_refused(cost):
@@ -523,21 +535,83 @@ def practice(run):
 
 
 def test_a_reflection_is_no_day_of_the_practice_arm(cost):
-    assert cost({"R-1": practice("R-1")}, ["R-1"]) == {"usd_per_day": D("0.12"), "from": "practice", "episodes": 6, "days": 1080}
+    assert mean(cost({"R-1": practice("R-1")}, ["R-1"])) == {"usd_per_day": D("0.12"), "from": "practice", "episodes": 6, "days": 1080}
 
 
 def test_t4_3s_episode_of_30_days_gives_the_cost_of_a_model_without_a_version(cost):
     lines = [line("R-1", d + 1, d, booked(d), seed=7, days=30) for d in range(30)]
-    assert cost({"R-1": lines}, ["R-1"]) == {"usd_per_day": D("0.09"), "from": "T4.3", "episodes": 1, "days": 30}
+    assert mean(cost({"R-1": lines}, ["R-1"])) == {"usd_per_day": D("0.09"), "from": "30-day episode", "episodes": 1, "days": 30}
 
 
 def test_the_evaluators_episodes_are_told_from_the_guards_by_their_seed(cost):
     assert cost({"R-1": played("R-1", seed=1000)}, ["R-1"])["from"] == "evaluator"
 
 
-def test_an_episode_that_10_4_leaves_out_is_out_of_the_mean_if_the_input_names_it(cost):
-    lines = played("R-1") + played("R-1", 181, range(40), usd=lambda day: 5.0, world="w2")
-    assert cost({"R-1": lines}, ["R-1"], left_out=["w2/1030"]) == {"usd_per_day": D("0.09"), "from": "guard", "episodes": 1, "days": 180}
+OUT = [{"episode": "w2/1030", "decision": "D-0601"}]
+
+
+@pytest.mark.parametrize("days, usd, gone", [(40, 5.0, 200), (180, 0.27, D("48.60"))])
+def test_an_episode_that_10_4_leaves_out_is_out_of_the_mean_and_named_with_its_cost(cost, days, usd, gone):
+    """Round 1, case 4: broken off, and whole."""
+    found = cost({"R-1": played("R-1") + played("R-1", 181, range(days), usd=lambda day: usd, world="w2")}, ["R-1"], left_out=OUT)
+    assert mean(found) == {"usd_per_day": D("0.09"), "from": "guard", "episodes": 1, "days": 180}
+    assert found["left_out"] == [OUT[0] | {"days": days, "usd": gone}] and found["asked_again_usd"] == 0
+
+
+def test_the_largest_reserve_of_the_arms_calls_is_the_one_that_counts(cost):
+    assert cost({"R-1": GUARD_RUN[:5] + [GUARD_RUN[5] | {"reserve_usd": 0.5}] + GUARD_RUN[6:]}, ["R-1"])["reserve_usd"] == D("0.5")
+
+
+@pytest.mark.parametrize("wrong, says", [({"served_mismatch": True}, "another name"), ({"request": SET | {"max_tokens": 1}}, "two settings"), ({"call": 999}, "two calls")])
+def test_an_episode_that_is_left_out_is_checked_like_the_others(cost, wrong, says):
+    lines = GUARD_RUN + ([line("R-1", 999, 0, 0.06, world="w2")] if "call" in wrong else [])
+    lines[200] = lines[200] | {k: v for k, v in wrong.items() if k != "call"}
+    with pytest.raises(ValueError, match=says):
+        cost({"R-1": lines}, ["R-1"], left_out=OUT)
+
+
+def test_a_dear_whole_episode_counts_unless_the_input_names_it(cost):
+    assert cost({"R-1": played("R-1") + played("R-1", 181, usd=lambda day: 0.27, world="w2")}, ["R-1"])["usd_per_day"] == D("0.18")
+
+
+def test_a_left_out_episode_with_days_from_file_costs_what_was_booked_for_them(cost):
+    further = from_file(GUARD_RUN[:280]) + played("R-2", 300, range(100, 180), world="w2")
+    assert cost({"R-1": GUARD_RUN[:280], "R-2": further}, ["R-2"], left_out=OUT)["left_out"] == [OUT[0] | {"days": 180, "usd": D("16.20")}]
+
+
+@pytest.mark.parametrize("left_out, says", [
+    ("w2/1030", "left_out"), (["w2/1030"], "left_out"), ([], "left_out"), ({"episode": "w2/1030", "decision": "D-0601"}, "left_out"),
+    ([{"episode": "w2/1030"}], "left_out"), ([OUT[0] | {"decision": "10.4 says so"}], "left_out"), ([OUT[0] | {"decision": 601}], "left_out"),
+    ([OUT[0] | {"why": "dear"}], "left_out"), ([OUT[0] | {"episode": ["w2/1030"]}], "left_out"), (OUT * 2, "left_out"),
+    ([OUT[0] | {"episode": "w3/1030"}], "w3/1030 is in no log"), ([OUT[0] | {"episode": "w2/103"}], "w2/103 is in no log")])
+def test_what_left_out_cannot_say_is_refused(lab, left_out, says):
+    with pytest.raises(ValueError, match=says):
+        lab(second(arms={"llm-A": {"runs": ["R-1"], "left_out": left_out}}))
+    assert not (lab.dir / "result.json").exists()
+
+
+@pytest.mark.parametrize("seed, days", [(1000, 180), (7, 30), (1030, 30)])
+def test_only_a_pair_of_the_guard_or_a_practice_episode_can_be_left_out(cost, seed, days):
+    """10.4: an attempt at a prompt whose request is itself the cause is a crash, and stays in the mean."""
+    more = [line("R-1", 181 + day, day, 0.09, world="w2", seed=seed, days=days) for day in range(days)]
+    with pytest.raises(ValueError, match="10.4 leaves out"):
+        cost({"R-1": played("R-1", seed=seed) + more}, ["R-1"], left_out=[OUT[0] | {"episode": f"w2/{seed}"}])
+
+
+def test_a_practice_episode_can_be_left_out(cost):
+    found = cost({"R-1": practice("R-1")}, ["R-1"], left_out=[OUT[0] | {"episode": "p0/1020"}])
+    assert found["episodes"] == 5 and found["left_out"][0]["usd"] == D("21.60")
+
+
+def test_what_was_booked_for_calls_that_were_asked_again_stands_beside_the_mean(cost):
+    """Round 1, case 2: 38 tries at 0.36, and in a chain of three runs those of the first and of the second."""
+    assert cost({"R-1": BROKEN, "R-2": FURTHER}, ["R-2"])["asked_again_usd"] == D("13.68")
+    assert cost({"R-1": GUARD_RUN}, ["R-1"])["asked_again_usd"] == 0 == cost({"R-1": practice("R-1")}, ["R-1"])["asked_again_usd"]
+    first = GUARD_RUN[:50] + [line("R-1", 51, 50, 0.36, event="transport", counted_as=None)]
+    second_run = from_file(GUARD_RUN[:50]) + played("R-2", 51, range(50, 100)) + [line("R-2", 101, 100, 0.72, event="transport", counted_as=None)]
+    third_run = from_file(second_run[:100]) + played("R-3", 101, range(100, 180))
+    found = cost({"R-1": first, "R-2": second_run, "R-3": third_run}, ["R-3"])
+    assert found["usd_per_day"] == D("0.09") and found["asked_again_usd"] == D("1.08")
 
 
 @pytest.mark.parametrize("lines, says", [
@@ -545,6 +619,7 @@ def test_an_episode_that_10_4_leaves_out_is_out_of_the_mean_if_the_input_names_i
     (GUARD_RUN[:359] + [GUARD_RUN[359] | {"counted_as": None}], "w2/1030 lacks a day"),
     (GUARD_RUN[:359] + [GUARD_RUN[359] | {"served_mismatch": True}], "another name"),
     (GUARD_RUN[:359] + [GUARD_RUN[359] | {"request": SET | {"max_tokens": 32000}}], "two settings"),
+    (GUARD_RUN[:359] + [GUARD_RUN[359] | {"model": "constructed/b"}], "two models"),
     (GUARD_RUN[:180] + played("R-1", 181, world="w2", seed=1000), "evaluator.*guard"),
     (played("R-1", seed=0), "seed 0"), ([line("R-1", d + 1, d, 0.09, days=60) for d in range(60)], "60 days"),
     ([x | {"mock": True} for x in GUARD_RUN], "mock"), ([x | {"charged_usd": None} for x in GUARD_RUN], "booked"),
@@ -588,20 +663,20 @@ def test_the_clients_own_logs_of_an_outage_and_of_the_further_run_give_the_cost(
 
     broken = play("R-1", replies(range(20)) + [L.TransportError("constructed outage", sent=True)] * 4, [], 22)
     play("R-2", replies(range(20, 30)), L.on_file(iter(broken)), 30)
-    assert R.day_cost(["R-2"], R.logs(tmp_path, ["R-1", "R-2"])) == {"usd_per_day": D("0.09"), "from": "T4.3", "episodes": 1, "days": 30}
+    assert mean(R.day_cost(["R-2"], R.logs(tmp_path, ["R-1", "R-2"]))) == {"usd_per_day": D("0.09"), "from": "30-day episode", "episodes": 1, "days": 30}
 
 
 # ------------------------------------------------------------------ the run
 def second(before="llm-v1", unspent=590.4, step=4, arms=None, **more):
     all_arms = {"llm-A": {"runs": ["R-1"]}, "llm-B": {"runs": ["R-2"]}, "llm-A-practice": {"runs": ["R-3"]}}
-    return {"before": before, "unspent_usd": unspent, "fee": 0, "step": step, "arms": all_arms | (arms or {})} | more
+    return stated({"before": before, "unspent_usd": unspent, "fee": 0, "step": step, "arms": all_arms | (arms or {})} | more)
 
 
 @pytest.fixture
 def lab(run, monkeypatch):
     """The three arms' logs beside the run's folder, and other files of those runs, which nobody may open."""
     monkeypatch.setenv("HARNESS_INPUTS", "R-1,R-2,R-3")
-    write(run.dir.parent, {"R-1": GUARD_RUN, "R-2": played("R-2", usd=lambda day: 0.036, seed=1000), "R-3": practice("R-3")})
+    write(run.dir.parent, {"R-1": GUARD_RUN, "R-2": played("R-2", usd=lambda day: 0.036, seed=1000, model="constructed/b"), "R-3": practice("R-3")})
     for name in ("R-1", "R-2", "R-3"):
         for closed in ("result.json", "episodes.jsonl", "stdout.log"):
             (run.dir.parent / name / closed).write_text("a score stands here")
@@ -616,7 +691,7 @@ def test_the_second_decision_from_the_logs_to_the_step(lab, capsys, unspent, ste
     assert {a: (D(c["usd_per_day"]), c["from"], c["episodes"]) for a, c in out["second_use"]["costs"].items()} == {
         "llm-A": (D("0.09"), "guard", 2), "llm-B": (D("0.036"), "evaluator", 1), "llm-A-practice": (D("0.12"), "practice", 6)}
     said = capsys.readouterr().out
-    assert "| llm-B | 0.036000 | evaluator | 1 | 180 |" in said and R.CUTS[step] in said
+    assert "| llm-B | constructed/b | R-2 | 0.036000 | evaluator | 1 | 180 | 0.00 |" in said and R.CUTS[step] in said
     assert ("Nothing more is spent" in said) == (step == 7)
 
 
@@ -636,8 +711,9 @@ def test_the_warning_prices_practice_at_its_models_cost_and_says_what_changed(la
 
 def test_practice_needs_its_model_in_the_input_before_it_has_played(lab):
     given = second(1, 600, 3, last_step=3)
+    given = stated({k: v for k, v in given.items() if k != "absent"} | {"arms": {"llm-B": {"runs": ["R-2"]}, "llm-A-practice": {}}})
     with pytest.raises(ValueError, match="llm-A-practice"):
-        lab(given | {"arms": {"llm-B": {"runs": ["R-2"]}, "llm-A-practice": {}}})
+        lab(given)
 
 
 def test_before_a_round_the_number_of_attempts_is_among_the_metrics_and_printed(lab, capsys):
@@ -648,29 +724,149 @@ def test_before_a_round_the_number_of_attempts_is_among_the_metrics_and_printed(
     assert "Nothing more is spent" in said and "5 attempts" in said
 
 
-@pytest.mark.parametrize("arm, runs", [("llm-A", ["R-3"]), ("llm-B", ["R-3"]), ("llm-A-practice", ["R-1"]), ("llm-A-practice", ["R-2"])])
-def test_at_the_second_decision_a_cost_from_another_source_than_9_6_names_is_refused(lab, arm, runs):
-    with pytest.raises(ValueError, match=f"{arm}'s cost"):
-        lab(second(arms={arm: {"runs": runs}}))
+@pytest.mark.parametrize("arm, lines, says", [
+    ("llm-A", practice("R-4"), "practice"), ("llm-A-practice", played("R-4"), "guard"), ("llm-A-practice", played("R-4", seed=1000), "evaluator")])
+def test_at_the_second_decision_a_cost_from_another_source_than_9_6_names_is_refused(lab, monkeypatch, arm, lines, says):
+    monkeypatch.setenv("HARNESS_INPUTS", "R-1,R-2,R-3,R-4")
+    write(lab.dir.parent, {"R-4": lines})
+    with pytest.raises(ValueError, match=f"{arm}'s cost cannot come from {says}"):
+        lab(second(arms={arm: {"runs": ["R-4"]}}))
 
 
 def test_the_input_names_the_episode_that_10_4_leaves_out(lab):
     write(lab.dir.parent, {"R-1": played("R-1") + played("R-1", 181, range(40), usd=lambda day: 5.0, world="w2")})
     with pytest.raises(ValueError, match="w2/1030 lacks a day"):
         lab(second())
-    out = lab(second(arms={"llm-A": {"runs": ["R-1"], "left_out": ["w2/1030"]}}))
+    out = lab(second(arms={"llm-A": {"runs": ["R-1"], "left_out": OUT}}))
     assert out["metrics"]["step"] == 4 and out["second_use"]["costs"]["llm-A"]["episodes"] == 1
 
 
 def test_t4_3s_cost_is_open_to_the_warning_and_closed_to_the_second_decision(lab):
-    write(lab.dir.parent, {"R-2": [line("R-2", d + 1, d, 0.036, seed=7, days=30) for d in range(30)]})
+    write(lab.dir.parent, {"R-2": [line("R-2", d + 1, d, 0.036, seed=7, days=30, model="constructed/b") for d in range(30)]})
     assert lab(second("guards", 727.8, 3, {"llm-A-practice": {}}, last_step=3))["metrics"]["step"] == 3
     with pytest.raises(ValueError, match="llm-B's cost"):
         lab(second())
 
 
-@pytest.mark.parametrize("more", [{"score": 0.4}, {"prices": {}}, {"models": {}}, {"choices": []}, {"last_step": 4}])
+@pytest.mark.parametrize("more", [{"score": 0.4}, {"prices": {}}, {"choices": []}, {"last_step": 4}])
 def test_the_second_use_refuses_what_it_does_not_know_and_writes_nothing(lab, more):
     with pytest.raises(ValueError, match="exactly"):
         lab(second() | more)
     assert not (lab.dir / "result.json").exists()
+
+
+# ------------------------------------------------------------------ what the input states is seen or refused (round 1, section 9)
+def test_an_arm_that_is_open_and_not_in_the_input_needs_a_reason(lab, capsys):
+    """Case 1: a forgotten llm-B moves step 3 to step 1."""
+    whole = second(unspent=1008, step=1)
+    assert lab(whole)["metrics"] == {"step": 3, "pairs": 12}
+    arms = {a: x for a, x in whole["arms"].items() if a != "llm-B"}
+    (lab.dir / "result.json").unlink()
+    with pytest.raises(ValueError, match="llm-B is open"):
+        lab(whole | {"arms": arms})
+    assert not (lab.dir / "result.json").exists()
+    capsys.readouterr()
+    out = lab(whole | {"arms": arms, "absent": whole["absent"] | {"llm-B": "D-0602: not run"}})
+    assert out["metrics"] == {"step": 1, "pairs": 24} and out["second_use"]["input"]["absent"]["llm-B"] == "D-0602: not run"
+    assert "llm-B is not in the sum: D-0602: not run" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("step, models, opened", [
+    (0, 3, "llm-A llm-A-practice llm-B llm-C pac-A pac-B"), (1, 3, "llm-A llm-A-practice llm-B llm-C pac-A pac-B"), (2, 3, "llm-A llm-A-practice llm-B llm-C pac-A"),
+    (3, 3, "llm-A llm-A-practice llm-B llm-C pac-A"), (4, 3, "llm-A llm-A-practice llm-B pac-A"), (0, 2, "llm-A llm-A-practice llm-B pac-A pac-B"),
+    (0, 1, "llm-A llm-A-practice pac-A"), (6, 2, "llm-A llm-A-practice llm-B pac-A")])
+def test_the_arms_that_need_a_reason_are_those_open_at_t4_3s_step(step, models, opened):
+    opened = opened.split()
+    given = {"before": "llm-v1", "unspent_usd": D(600), "fee": 0, "step": step, "models": [f"constructed/{x}" for x in "abc"[:models]], "t4_3": "D-0600",
+             "arms": {"llm-A": {"runs": ["R-1"]}}, "absent": {a: "constructed" for a in opened if a != "llm-A"}}
+    R.check(given)
+    for arm in opened[1:]:
+        with pytest.raises(ValueError, match=f"{arm} is open"):
+            R.check(given | {"absent": {a: x for a, x in given["absent"].items() if a != arm}})
+    for arm in {"llm-B", "llm-C", "pac-B", "ppo"} - set(opened):
+        with pytest.raises(ValueError, match=arm):
+            R.check(given | {"absent": given["absent"] | {arm: "constructed"}})
+        with pytest.raises(ValueError, match=f"{arm} is no arm"):
+            R.check(given | {"arms": given["arms"] | {arm: {"runs": ["R-9"]}}})
+
+
+@pytest.mark.parametrize("wrong, says", [
+    ({"models": {}}, "models"), ({"models": []}, "models"), ({"models": "constructed/a"}, "models"), ({"models": ["constructed/a", "constructed/a"]}, "models"),
+    ({"models": ["constructed/a", ""]}, "models"), ({"models": ["constructed/a", 2]}, "models"), ({"models": [f"constructed/{x}" for x in "abcd"]}, "models"),
+    ({"t4_3": "T4.3"}, "t4_3"), ({"t4_3": None}, "t4_3"), ({"absent": ["pac-A"]}, "absent"), ({"absent": {"pac-A": " "}}, "absent"), ({"absent": {"pac-A": True}}, "absent"),
+    ({"absent": {"pac-A": "constructed", "llm-B": "constructed"}}, "llm-B")])
+def test_a_statement_that_cannot_be_one_is_refused(lab, wrong, says):
+    with pytest.raises(ValueError, match=says):
+        lab(second() | wrong)
+    assert not (lab.dir / "result.json").exists()
+
+
+@pytest.mark.parametrize("missing", ["models", "t4_3", "absent"])
+def test_what_the_input_has_to_state_cannot_be_left_away(lab, missing):
+    with pytest.raises(ValueError, match="exactly"):
+        lab({k: v for k, v in second().items() if k != missing})
+
+
+@pytest.mark.parametrize("arms, says", [
+    ({"llm-B": {"runs": ["R-1"]}}, "R-1 is named twice"), ({"llm-A-practice": {"runs": ["R-1"]}}, "R-1 is named twice"),
+    ({"llm-A": {"runs": ["R-1", "R-1"]}}, "R-1 is named twice"), ({"llm-A": {"runs": "R-1"}}, "list"), ({"llm-A": {"runs": [1]}}, "list")])
+def test_a_run_gives_the_cost_of_one_arm_and_once(lab, arms, says):
+    with pytest.raises(ValueError, match=says):
+        lab(second(arms=arms))
+
+
+@pytest.mark.parametrize("arm, name, lines", [
+    ("llm-A", "R-1", played("R-1", model="constructed/b")), ("llm-B", "R-2", played("R-2")),
+    ("llm-A-practice", "R-3", [x | {"model": "constructed/b"} for x in practice("R-3")])])
+def test_a_log_of_another_model_than_the_arms_is_refused(lab, arm, name, lines):
+    write(lab.dir.parent, {name: lines})
+    with pytest.raises(ValueError, match=f"{arm}'s model is .*{name}"):
+        lab(second())
+    assert not (lab.dir / "result.json").exists()
+
+
+def test_everything_that_the_input_states_is_printed_and_in_the_result(lab, capsys, monkeypatch):
+    monkeypatch.setenv("HARNESS_INPUTS", "R-1,R-2,R-4,R-5")
+    write(lab.dir.parent, {"R-1": played("R-1") + played("R-1", 181, usd=lambda day: 0.27, world="w2"),
+                           "R-4": played("R-4", usd=lambda day: 0.05, model="constructed/b")})
+    (lab.dir.parent / "R-5").mkdir()                             # a run that called no model
+    given = second(3, 1959.3, 3, {"llm-A": {"runs": ["R-1"], "left_out": OUT}, "llm-B": {"runs": ["R-2"], "passed_over": True}, "llm-A-practice": {},
+                                  "pac-A": {"iterations": 12, "usd_per_iteration": 0.45}}, last_step=7, declined_at=5, fee=0.055,
+                   models=["constructed/a", "constructed/b", "constructed/c"], absent={"llm-C": "D-0603: not run"})
+    out = lab(given)["second_use"]
+    assert json.loads(json.dumps(out["input"]), parse_float=str) == json.loads(json.dumps(given), parse_float=str)
+    assert out["inputs_not_in_the_sum"] == {"R-4": {"models": ["constructed/b"], "from": ["guard"], "booked_usd": "9"}, "R-5": None}
+    assert out["costs"]["llm-A"]["runs"] == ["R-1"] and out["costs"]["llm-B"]["model"] == "constructed/b"
+    said = capsys.readouterr().out
+    for words in ("before round 3", "T4.3's step 3 (D-0600)", "1,959.30 USD unspent", "fee 0.055", "models, A first: constructed/a, constructed/b, constructed/c", "step 7 in the calculation before", "declined at 5 attempts",
+                  "| llm-A | constructed/a | R-1 | 0.090000 | guard | 1 | 180 | 0.00 |", "| llm-B | constructed/b | R-2 | 0.036000 | evaluator | 1 | 180 | 0.00 |",
+                  "| llm-A-practice | constructed/a | at llm-A's cost |", "llm-B is passed over", "pac-A: 12 iterations at 0.45 USD each",
+                  "llm-A leaves out w2/1030: 180 days, 48.60 USD, D-0601", "llm-C is not in the sum: D-0603: not run",
+                  "R-4 gave nothing to the sum: constructed/b, guard, 9.00 USD", "R-5 gave nothing to the sum: no call log"):
+        assert words in said, words
+    assert len(said.splitlines()) < 60
+
+
+def test_an_outage_is_seen_beside_the_mean_with_the_number_that_the_free_tenth_holds(lab, capsys, monkeypatch):
+    """Cases 2 and 3: 13.68 booked, and 59.04 / 18.00."""
+    write(lab.dir.parent, {"R-0": [x | {"run_id": "R-0"} for x in BROKEN], "R-1": [x | {"run_id": "R-0"} for x in FURTHER[:280]] + [
+        x | {"run_id": "R-1"} for x in FURTHER[280:]]})
+    monkeypatch.setenv("HARNESS_INPUTS", "R-0,R-1,R-2,R-3")
+    out = lab(second())["second_use"]
+    assert D(out["costs"]["llm-A"]["asked_again_usd"]) == D("13.68") and out["costs"]["llm-A"]["outages_in_the_free_tenth"] == 3
+    assert "| llm-A | constructed/a | R-1 | 0.090000 | guard | 2 | 360 | 13.68 | 3 |" in capsys.readouterr().out
+    assert out["inputs_not_in_the_sum"] == {}                    # R-0 gave the price of 280 days
+
+
+@pytest.mark.parametrize("start, unspent, step, tell", [
+    (1, 1180.8, 1, False), (1, 1180.79, 3, True), (4, 590.4, 4, False), (4, 590.39, 6, True), (4, 295.19, 7, True)])
+def test_at_the_second_decision_hari_is_told_when_the_step_falls(lab, capsys, start, unspent, step, tell):
+    """Case 6: he may raise the cap in place of the cut (9.6)."""
+    out = lab(second(unspent=unspent, step=start))
+    assert out["metrics"]["step"] == step and out["second_use"]["tell_hari"] is tell
+    assert (f"Tell Hari: the step was {start} at T4.3's decision and is {step} now" in capsys.readouterr().out) is tell
+
+
+def test_a_fall_to_step_1_cuts_no_pair_and_hari_is_told():
+    p = decision("2275.19", 0)
+    assert (p["step"], p["pairs"], p["tell_hari"]) == (1, 24, True) and decision("2275.20", 0)["tell_hari"] is False
