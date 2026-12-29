@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T17:11:50Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 76/142 done. Ledger: 5290 events.
+== LAB BRIEF 2026-12-29T17:12:34Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 76/142 done. Ledger: 5291 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
@@ -20,19 +20,19 @@ Ready to start (dependencies met):
   T2.9e sim-engineer       The changed end value of D-0310, built ahead on a branch: the simulator and the reference planners, on constructed stores
   T2.10b stats-analyst      The later count on simulated sales whose weeks hang together
   T0.11 sim-engineer       The harness patch that lets a finished official run stand after a change that Hari has signed: prepared, tested and reviewed, for Hari to apply
-Last handover (2026-12-29T16:58:34Z by lead):
-  T2.10 is done (round 3 passed by prof-or and prof-stats; closed by stats-analyst). T3.6a round 1: both reviewers ask for changes and found the same blocking case, attempt 0 run again late; both reports with rulings are with stats-analyst aa412bd39481d5bb5. The sixth amendment: four notes on T2.9 (events 5254, 5256, 5258, 5264), nobody refuses an item in substance; protocol-author a2a2bf4cf076dbac4 writes the third version with a new item A11 (an official run ended by a fault of the lab's own). D-0589: no amendment and no lift of a shared freeze while a model's campaign runs or is unread. T3.7f is at 3f62772c9bfb9a8f7e9d231576ff99bfb6abfdea, not merged; stats-analyst a21f49a7f7e70c9db waits f
-  NEXT: (1) When R-20261229-163755-676dcb has ended: RUN_37 and OUT_37 in docs/review_packages/T3.7e.md with both runs, commit, request round 3, integrity-auditor affff3555a477e554; only then merge code. (2) T3.14a (a20211d23402b1712, last commit 4e803be3), then T4.4a (a2aa4af7513646c30, 2dd8a05e): wait for their final reports, joined copy mg-24, tests read before the merge, then T3.7f. (3) The third vers
-  RISKS: Two minor points on docs/realism_report.md go in with T2.6e's new report (event 5262). T2.8's new analysis and T2.6e's new records need the auditor's look before their first commit. Nothing after 3011c5cc is pushed. Load is about 20. Five run folders stay out of git: never git add -A.
+Last handover (2026-12-29T17:12:26Z by lead):
+  The hold on merging is over: R-20261229-162524-bd29e9 (353 passed) and R-20261229-163755-676dcb (1357 passed) cover all of analysis/tests on main. T3.7e round 3 is requested, with integrity-auditor affff3555a477e554. T2.6e: the repair is at a5ffeb2d06068f6e8f848882c0705d49488f12d6 on branch t26e, prof-stats confirmed D-0581's limit (event 5269), the integrity-auditor cleared text and program (5274, 5276, 5279); its tests run on the joined copy mg-24. The sixth amendment: second looks filed (5282, 5285, 5286 with 5287, 5288; 5281 clears the pages for main); protocol-author a2a2bf4cf076dbac4 writes the final version from my rulings. D-0593 supersedes D-0589: the harness that lets a finished ru
+  NEXT: (1) Read the result of tests/calibration on mg-24 (scratchpad/mg-24-cal), then merge a5ffeb2d into main and have run-operator a250b2c990fa84423 start analysis.draw_spread once, with nothing heavy beside it and never ended from outside; its record goes to integrity-auditor ad31f08be94e54aab before the first commit; then the calibration report's run, docs/calibration_report.md, docs/realism_report.m
+  RISKS: Hari has a real choice in the amendment (A11: does a model lose an episode to a bug in the lab's code around it) and may decline T0.11. The draw_spread run must not take clearly longer than its fixed wait; if it does, push nothing and ask the auditor. Load is about 30, so everything is slow. Five ru
 Reviews not yet passed:
   task:T2.8 test-engineer: revise (docs/reviews/task-T2.8__test-engineer__r1.md)
-  task:T2.6e prof-stats: revise (docs/reviews/task-T2.6e__prof-stats__r1.md)
-  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r2.md)
-  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
-  task:T3.14a prof-stats: revise (docs/reviews/task-T3.14a__prof-stats__r1.md)
-  task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r1.md)
   task:T3.6a prof-rl: revise (docs/reviews/task-T3.6a__prof-rl__r1.md)
   task:T3.6a test-engineer: revise (docs/reviews/task-T3.6a__test-engineer__r1.md)
+  task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
+  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
+  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r2.md)
+  task:T3.14a prof-stats: revise (docs/reviews/task-T3.14a__prof-stats__r1.md)
+  task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r1.md)
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
