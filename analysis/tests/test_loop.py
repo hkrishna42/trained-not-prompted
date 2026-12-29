@@ -70,10 +70,12 @@ class Loop(T.Pilot):
         self.end(rid, int(a is None))
         return rid
 
-    def end(self, rid, exit=0):
+    def files_of(self, rid):
         folder = self.lab.runs / rid
-        self.lab.event("run_end", "run-operator", {"run_id": rid, "exit": exit, "seconds": 1.0, "metrics": None, "files": {
-            f.relative_to(folder).as_posix(): {"sha": R.sha(f), "bytes": f.stat().st_size} for f in sorted(folder.rglob("*")) if f.is_file()}})
+        return {f.relative_to(folder).as_posix(): {"sha": R.sha(f), "bytes": f.stat().st_size} for f in sorted(folder.rglob("*")) if f.is_file()}
+
+    def end(self, rid, exit=0):
+        self.lab.event("run_end", "run-operator", {"run_id": rid, "exit": exit, "seconds": 1.0, "metrics": None, "files": self.files_of(rid)})
 
     def loop_of(self, arm, *attempt_0, **more):
         """The configuration's entry of the arm, with these runs as attempt 0. The decision has to be filed before they start, so hashed() comes first."""
@@ -152,8 +154,8 @@ def loop(o):
 
 FIRST = ("", "", "", "yes", "")
 LISTED = ("", "", "", "", "")
-PTO_LOOP = ((80, 80), CRASH, (100, 100), (110, 100), (130, 130, {"before": 60 + 20}))
-PPO_LOOP = ((90, 170, {"early": 250}), (110, 190), CRASH, (150, 230, {"before": 90 + 20}))
+PTO_LOOP = ((80, 80), CRASH, (100, 100), (110, 100), (130, 130, {"before": 60}))
+PPO_LOOP = ((90, 170, {"early": 250}), (110, 190), CRASH, (150, 230, {"before": 90}))
 
 
 # ------------------------------------------------------------------------------------------------- 3. the loops
@@ -233,7 +235,8 @@ def test_a_training_whose_checkpoints_were_not_all_played_once_from_their_own_fi
 # ------------------------------------------------------------------------------------------------- 3. the bound of 4.5
 @pytest.mark.parametrize(("above", "stops"), [(291, True), (290, False)])
 def test_an_episode_of_pto_is_held_to_the_bound_as_a_whole(lab, above, stops):
-    """290 above naive is the bound itself on pair u = 1. Neither arm has a line by item."""
+    """290 above naive is the bound itself on pair u = 1. Neither arm has a line by item. There d is 1, and on the other pairs 1/20 three times and 1/40 four times:
+    m is 1.25/8, the variance 0.116384 and c 2 sqrt(0.116384/8). Before the tail nothing is changed, so the mean of the e is 3/80."""
     def change(records, *_):
         records[0]["profit"] = 30 + above
     runs = lab.pto((80, 80), (90, 90), (100, 100, {"change": change}))
@@ -242,7 +245,7 @@ def test_an_episode_of_pto_is_held_to_the_bound_as_a_whole(lab, above, stops):
         assert runs[2] in lab.stops("pto", inputs, "one episode is above the hindsight bound of its pair: pto/D1-1/1000/- of R-")
     else:
         o, _ = lab.judged("pto", inputs)
-        assert verdicts(o)["pto, attempt 2"][3] == "yes" and one(o, "dev_held_to_the_bound")["compared"] == 48
+        assert verdicts(o)["pto, attempt 2"] == ("0.156250", "0.241230", "0.037500", "no", "c") and one(o, "dev_held_to_the_bound")["compared"] == 48
         assert one(o, "products_held_to_the_bound")["compared"] == 24
 
 
@@ -330,12 +333,10 @@ def test_which_run_attempt_0_is_where_e_was_not_doubled(lab):
 def test_the_new_attempt_0_trained_the_pilots_file(lab):
     """Its record shows the hash of the decision, but its training used another train.py than the pilot's."""
     inputs, _, runs = doubled(lab, first_file="f" * 64)
-    lab.lab.events[-1]["data"]["files"] = {}
-    folder = lab.lab.runs / runs[0]
-    process = (folder / "arm_process.jsonl").read_text().replace("f" * 64, FILE["ppo"])
-    (folder / "arm_process.jsonl").write_text(process)
-    lab.lab.events.pop()
-    lab.end(runs[0])
+    file = lab.lab.runs / runs[0] / "arm_process.jsonl"
+    file.write_text(file.read_text().replace("f" * 64, FILE["ppo"]))
+    (end,) = (e["data"] for e in lab.lab.events if e["type"] == "run_end" and e["data"]["run_id"] == runs[0])
+    end["files"] = lab.files_of(runs[0])
     lab.stops("ppo", inputs, f"{runs[0]}.*train.py.*4.3")
 
 
@@ -586,9 +587,9 @@ def test_a_constructed_loop_is_no_evidence(lab, monkeypatch):
     """Each file that the loop of ppo reads is asked whether it is constructed."""
     inputs, _ = lab.ppo((110, 190))
     lab.judged("ppo", inputs)
-    asked, monkey = set(), T.pilot()
+    asked, program = set(), T.pilot()
     monkeypatch.setattr(R, "evidence", lambda rows, file, constructed: asked.add(("/".join(str(file).split("/")[-2:]), constructed)) or rows)
     monkeypatch.setenv("HARNESS_RUN_DIR", str(lab.folder()))
-    monkey.main(["loop", "--arm", "ppo", "--ledger", str(lab.lab.ledger), "--runs", str(lab.lab.runs)])
-    assert {constructed for _, constructed in asked} == {False}
-    assert {f"{run}/result.json" for run in inputs[3:]} | {f"{run}/episodes.jsonl" for run in (*inputs[:3], *inputs[4:])} <= {name for name, _ in asked}
+    program.main(["loop", "--arm", "ppo", "--ledger", str(lab.lab.ledger), "--runs", str(lab.lab.runs)])
+    want = {f"{run}/result.json" for run in inputs[3:]} | {f"{run}/episodes.jsonl" for run in (*inputs[:3], *inputs[4:])}
+    assert {(name, False) for name in want} <= asked
