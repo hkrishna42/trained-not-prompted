@@ -11,6 +11,11 @@ from analysis.calibration import rules
 A = rules.LIMITS["elasticity"]
 
 
+@pytest.fixture(autouse=True)
+def no_wait(monkeypatch):
+    monkeypatch.setattr(d, "WAIT", 0)
+
+
 def skus(n, s, loading, dept="FOODS_3"):
     return [{"dept": dept, "source": "data", "s": s, "loading": loading} for _ in range(n)]
 
@@ -26,9 +31,9 @@ def test_independent_uniform_draws_at_the_limit():
 
 
 def test_loadings_between_0_and_1():
-    """Invented: 8 SKUs, s = 0.05 far inside the limit, loadings 0.6. The mean is s (0.6 z + 0.8 mean of e), so the
-    figure is s sqrt(0.36 + 0.64 / 8) = 0.05 sqrt(0.44) = 0.033166."""
-    assert d.expected(skus(8, 0.05, 0.6), sets=4000)[0] == pytest.approx(0.033166, rel=0.01)
+    """Invented: 20 SKUs, s = 0.05 far inside the limit, loadings 0.6. The mean is s (0.6 z + 0.8 mean of e), so the
+    figure is s sqrt(0.36 + 0.64 / 20) = 0.05 sqrt(0.392) = 0.031305."""
+    assert d.expected(skus(20, 0.05, 0.6), sets=4000)[0] == pytest.approx(0.031305, rel=0.01)
 
 
 def test_only_the_drawn_skus_of_the_one_department_count():
@@ -55,13 +60,12 @@ def test_without_a_registered_run_it_refuses(monkeypatch, tmp_path):
         d.main([str(tmp_path), str(tmp_path)])
 
 
-@pytest.mark.parametrize("spread_of_the_worlds,within", [(0.01, True), (0.02, False)])
-def test_the_whole_run_on_a_constructed_lab(monkeypatch, tmp_path, spread_of_the_worlds, within):
-    """A ledger and two run folders of its own, with all loadings 1 and s = 0.01, so that step 4 gives 0.01."""
+def a_lab(monkeypatch, tmp_path, rows, spread_of_the_worlds):
+    """A ledger and two run folders of its own."""
     fitted, check, out = (tmp_path / "results" / name for name in ("R-fit", "R-check", "R-out"))
     for folder in (fitted / "blobs", check, out):
         folder.mkdir(parents=True)
-    (fitted / "blobs" / "parameters.json").write_text(json.dumps({"fitted": {"skus": skus(8, 0.01, 1.0)}}))
+    (fitted / "blobs" / "parameters.json").write_text(json.dumps({"fitted": {"skus": rows}}))
     (fitted / "result.json").write_text(json.dumps({"data_origin": "simulated"}))
     (check / "result.json").write_text(json.dumps({"fit": "results/R-fit", "departments": [{"dept": "FOODS_3", "drawn": {"sd_of_mean_log_r": spread_of_the_worlds}}]}))
     sha = lambda f: {"sha": hashlib.sha256(f.read_bytes()).hexdigest()}
@@ -72,6 +76,13 @@ def test_the_whole_run_on_a_constructed_lab(monkeypatch, tmp_path, spread_of_the
     (tmp_path / "harness" / "ledger").mkdir(parents=True)
     (tmp_path / "harness" / "ledger" / "events.jsonl").write_text("".join(json.dumps(e) + "\n" for e in events))
     monkeypatch.setenv("HARNESS_RUN_DIR", str(out))
+    return fitted, check, out
+
+
+@pytest.mark.parametrize("spread_of_the_worlds,within", [(0.01, True), (0.02, False)])
+def test_the_whole_run_on_a_constructed_lab(monkeypatch, tmp_path, spread_of_the_worlds, within):
+    """All loadings 1 and s = 0.01, so that step 4 gives 0.01."""
+    fitted, check, out = a_lab(monkeypatch, tmp_path, skus(8, 0.01, 1.0), spread_of_the_worlds)
     monkeypatch.setattr(d, "SETS", 400)
     d.main([str(fitted), str(check)])
     record = json.loads((out / "result.json").read_text())
@@ -86,3 +97,26 @@ def test_a_failure_inside_the_calculation_says_nothing_of_the_inputs(monkeypatch
     with pytest.raises(SystemExit) as told:
         d.quietly([])
     assert str(told.value) == "the calculation stopped; nothing of the closed file is printed" and told.value.__context__ is not None and told.value.__suppress_context__
+
+
+def faulty(*_):
+    raise ValueError("a fault of numpy")
+
+
+@pytest.mark.parametrize("rows,found,fault,out_by", [(skus(8, 0.01, 1.0), 0.01, False, None), (skus(8, 0.01, 1.0), 0.02, False, None), (skus(8, 0.01, 1.0), 0.01, True, SystemExit),
+                                                     (skus(4, 0.01, 1.0), 0.01, False, ValueError), (skus(8, 0.01, 1.0), None, False, ValueError)],
+                         ids=["yes", "no", "a fault in the calculation", "under five", "a fault outside it"])
+def test_every_way_out_after_the_closed_file_waits_until_the_fixed_time(monkeypatch, tmp_path, rows, found, fault, out_by):
+    fitted, check, _ = a_lab(monkeypatch, tmp_path, rows, found)
+    slept = []
+    monkeypatch.setattr(d, "SETS", 100)
+    monkeypatch.setattr(d, "WAIT", 1000)
+    monkeypatch.setattr(d.time, "sleep", slept.append)
+    if fault:
+        monkeypatch.setattr(d, "expected", faulty)
+    if out_by:
+        with pytest.raises(out_by):
+            d.main([str(fitted), str(check)])
+    else:
+        d.main([str(fitted), str(check)])
+    assert len(slept) == 1 and 900 < slept[0] <= 1000

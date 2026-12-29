@@ -626,7 +626,7 @@ def test_a_failed_check_of_the_draws_is_said_and_gives_no_figure(home):
     records["spread"] = {"code": CODE, "fit": f"results/{MAIN}", "metrics": {"worlds": 36}, "dept": "FOODS_3", "within": False}
     nine = part(home.write("--deviation", "D-0538", fit=f, **records)[0], "## 9.", "## 10.")
     assert "It does not: **the check failed.**" in nine and "Step 4 gives" not in nine
-    assert "A right draw would fail it once in 20 times." in nine and "it cannot show whether the small loadings were applied. It uses the function that also drew the worlds" in nine
+    assert "A right draw would fail it once in 20 times." in nine and "it cannot show whether loadings as small as most of those in the table above were applied. It uses the function that also drew the worlds" in nine
 
 
 def places(x, path=()):
