@@ -809,7 +809,7 @@ def on_the_worlds(r: dict) -> list[str]:
             f"**Beside what D-0270 assumed,** `s_i` = 0.5 and loadings of 0. A loading is what an item's draw shares with its department. One that comes out below 0 is set to 0, as {c['loadings_floored_at_0']} were:",
             table(("Of the SKUs", "SKUs", *QUANTILES), [("`s_i`", c["s"]["items"], *quantiles(c["s"], dec(3))), ("loadings above 0", c["loading"]["items"], *quantiles(c["loading"], dec(3)))]),
             f"**The draws themselves.** The standard deviation, over the {w['train']} train worlds, of the mean log ratio of a department's drawn SKUs:",
-            table(("Department", "Drawn SKUs", "In the draws", "`s_d`"), [(d["dept"], inside(d, "drawn").get("items", NOT_SHOWN), cell(inside(d, "drawn"), "sd_of_mean_log_r", dec(3)), cell(d, "s_d", dec(3))) for d in c["departments"]]),
+            table(("Department", "In the draws", "`s_d`"), [(d["dept"], cell(inside(d, "drawn"), "sd_of_mean_log_r", dec(3)), cell(d, "s_d", dec(3))) for d in c["departments"]]),
             "The two come close only where the SKUs rest on their department. Estimates that rest on their own prices err nearly independently, so their mean spreads less."]
 
 

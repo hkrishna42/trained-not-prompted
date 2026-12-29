@@ -579,6 +579,14 @@ def test_the_check_is_read_from_the_open_record_only(home):
         home.write(fit=f, **checked(f))
 
 
+def test_the_draws_table_has_no_number_of_skus_for_a_department_closed_as_a_whole(home):
+    f = fitted(of(30, 4, 9, 5, 2))
+    records = checked(f, corners=(0, 0, 30))
+    records["check"]["departments"][1] = {"dept": "FOODS_2", "items": 4, "says": fit.TOO_FEW}
+    nine = part(home.write(fit=f, **records)[0], "## 9.", "## 10.")
+    assert "| Department | In the draws | `s_d` |\n" in nine and "| FOODS_2 | not shown | not shown |\n" in nine and "Drawn SKUs" not in nine
+
+
 def places(x, path=()):
     """Every closed place of a record, found without the program's own search."""
     if isinstance(x, dict) and x.get("says") == fit.TOO_FEW:
