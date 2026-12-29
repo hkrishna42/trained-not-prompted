@@ -1,0 +1,378 @@
+{
+ "short_cover": {
+  "medium": {
+   "items_at_least": 1
+  },
+  "non_perishable": {
+   "items_at_least": 1
+  },
+  "short": {
+   "items_at_least": 1
+  },
+  "all": {
+   "items_at_least": 2
+  }
+ },
+ "metrics": {
+  "replayed": 180,
+  "ladder_holds": true,
+  "worlds": 36,
+  "worlds_in_order": 36,
+  "pairs": 180,
+  "pairs_random_below_naive": 1.0,
+  "pairs_naive_below_basestock": 0.9944444444444445,
+  "basestock_capacity_clip_share": 0.00010925925925925926,
+  "capacity_clip_above_limit": false
+ },
+ "world_families": [
+  "train"
+ ],
+ "inputs": [
+  "R-20261229-143020-5a4d0d",
+  "R-20261229-150810-e748ed",
+  "R-20261229-153217-934c2a"
+ ],
+ "per_world": {
+  "CA_2-1166-1": {
+   "mean_profit": {
+    "random": -15478.565056164382,
+    "naive": 9684.210319178083,
+    "basestock": 16424.108108219178
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "CA_2-266-1": {
+   "mean_profit": {
+    "random": -27487.906513698625,
+    "naive": 18479.539906849317,
+    "basestock": 23752.34331232877
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "CA_2-446-1": {
+   "mean_profit": {
+    "random": -20213.91451643836,
+    "naive": 18574.725265753423,
+    "basestock": 22601.598909589044
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "CA_2-626-1": {
+   "mean_profit": {
+    "random": -22288.379730136985,
+    "naive": 12244.072739726027,
+    "basestock": 19738.585519178083
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "CA_2-806-1": {
+   "mean_profit": {
+    "random": -18765.526624657534,
+    "naive": 13983.870656164383,
+    "basestock": 18997.509597260272
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "CA_2-986-1": {
+   "mean_profit": {
+    "random": -22150.429783561645,
+    "naive": 11278.228375342465,
+    "basestock": 17115.783728767125
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "CA_3-1166-1": {
+   "mean_profit": {
+    "random": -39530.205127397254,
+    "naive": 23617.62648219178,
+    "basestock": 28853.12901643836
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "CA_3-266-1": {
+   "mean_profit": {
+    "random": -62924.84547671232,
+    "naive": 34743.00902054795,
+    "basestock": 38551.344479452055
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "CA_3-446-1": {
+   "mean_profit": {
+    "random": -45881.54898082191,
+    "naive": 33460.24055479453,
+    "basestock": 36903.13999452055
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "CA_3-626-1": {
+   "mean_profit": {
+    "random": -59845.68526849315,
+    "naive": 27568.812457534244,
+    "basestock": 32668.859484931505
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "CA_3-806-1": {
+   "mean_profit": {
+    "random": -42222.45203561644,
+    "naive": 26788.606924657535,
+    "basestock": 31950.074961643833
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "CA_3-986-1": {
+   "mean_profit": {
+    "random": -47445.62455342465,
+    "naive": 25290.250405479455,
+    "basestock": 28804.879483561643
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "TX_1-1166-1": {
+   "mean_profit": {
+    "random": -16219.603265753423,
+    "naive": 9242.051516438356,
+    "basestock": 15350.65381917808
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "TX_1-266-1": {
+   "mean_profit": {
+    "random": -22485.826599999993,
+    "naive": 13066.190687671233,
+    "basestock": 17440.308164383565
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "TX_1-446-1": {
+   "mean_profit": {
+    "random": -16044.897220547946,
+    "naive": 12814.242469863013,
+    "basestock": 17304.335619178084
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "TX_1-626-1": {
+   "mean_profit": {
+    "random": -20246.71271506849,
+    "naive": 8634.59547671233,
+    "basestock": 15309.667680821916
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "TX_1-806-1": {
+   "mean_profit": {
+    "random": -17919.53906712329,
+    "naive": 10831.89718219178,
+    "basestock": 16012.92324109589
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "TX_1-986-1": {
+   "mean_profit": {
+    "random": -23397.129999999997,
+    "naive": 8763.18624109589,
+    "basestock": 14502.815043835615
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "TX_3-1166-1": {
+   "mean_profit": {
+    "random": -12822.215171232876,
+    "naive": 15359.609676712327,
+    "basestock": 20201.026930136988
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "TX_3-266-1": {
+   "mean_profit": {
+    "random": -28173.337194520544,
+    "naive": 17462.389227397263,
+    "basestock": 21344.631450684934
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "TX_3-446-1": {
+   "mean_profit": {
+    "random": -20680.146016438357,
+    "naive": 16083.543749315073,
+    "basestock": 20873.8246369863
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "TX_3-626-1": {
+   "mean_profit": {
+    "random": -24716.727652054793,
+    "naive": 13525.079623287675,
+    "basestock": 19969.1063
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "TX_3-806-1": {
+   "mean_profit": {
+    "random": -18565.718826027398,
+    "naive": 15676.13271780822,
+    "basestock": 20071.235117808217
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "TX_3-986-1": {
+   "mean_profit": {
+    "random": -21451.103813698624,
+    "naive": 12312.820206849316,
+    "basestock": 19957.882664383556
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "WI_1-1166-1": {
+   "mean_profit": {
+    "random": -17407.734909589046,
+    "naive": 13281.027208219177,
+    "basestock": 19179.4923739726
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "WI_1-266-1": {
+   "mean_profit": {
+    "random": -15238.716227397259,
+    "naive": 9657.620354794522,
+    "basestock": 15012.718320547947
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "WI_1-446-1": {
+   "mean_profit": {
+    "random": -11359.82533561644,
+    "naive": 10928.693728767124,
+    "basestock": 15770.441356164383
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "WI_1-626-1": {
+   "mean_profit": {
+    "random": -16854.42032054795,
+    "naive": 7448.09896849315,
+    "basestock": 15467.522358904109
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "WI_1-806-1": {
+   "mean_profit": {
+    "random": -13478.757082191782,
+    "naive": 11483.554436986302,
+    "basestock": 17218.269598630137
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "WI_1-986-1": {
+   "mean_profit": {
+    "random": -19605.869813698628,
+    "naive": 11070.476984931509,
+    "basestock": 17302.78416027397
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "WI_2-1166-1": {
+   "mean_profit": {
+    "random": -11072.42458630137,
+    "naive": 23672.116887671233,
+    "basestock": 28784.546927397263
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "WI_2-266-1": {
+   "mean_profit": {
+    "random": -16021.48187945205,
+    "naive": 19604.1935,
+    "basestock": 24806.695123287675
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "WI_2-446-1": {
+   "mean_profit": {
+    "random": -12916.132746575342,
+    "naive": 19804.164028767125,
+    "basestock": 25154.9137630137
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "WI_2-626-1": {
+   "mean_profit": {
+    "random": -15436.01311506849,
+    "naive": 17980.771738356165,
+    "basestock": 25356.68308493151
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "WI_2-806-1": {
+   "mean_profit": {
+    "random": -10030.242624657534,
+    "naive": 21295.514830136988,
+    "basestock": 26766.183827397257
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "WI_2-986-1": {
+   "mean_profit": {
+    "random": -17064.64415890411,
+    "naive": 18553.15943150685,
+    "basestock": 27108.076071232877
+   },
+   "seeds": 5,
+   "in_order": true
+  }
+ },
+ "basestock_capacity_clip_by_class": {
+  "short": {
+   "clipped": 0,
+   "sku_days": 486000,
+   "share": 0.0
+  },
+  "medium": {
+   "clipped": 6,
+   "sku_days": 486000,
+   "share": 1.2345679012345678e-05
+  },
+  "non_perishable": {
+   "clipped": 171,
+   "sku_days": 648000,
+   "share": 0.00026388888888888886
+  }
+ }
+}
