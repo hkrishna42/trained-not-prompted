@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T16:30:34Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 75/141 done. Ledger: 5210 events.
+== LAB BRIEF 2026-12-29T16:31:32Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 75/141 done. Ledger: 5214 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T2.10 [in_progress] stats-analyst: Realism report: simulated against held-out data
@@ -19,16 +19,17 @@ Ready to start (dependencies met):
   T2.6f calibration-analyst The six dev worlds a second time, with the other fit's demand for slow sellers: D-0445's exploratory comparison
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it
   T2.9e sim-engineer       The changed end value of D-0310, built ahead on a branch: the simulator and the reference planners, on constructed stores
-Last handover (2026-12-29T16:22:23Z by lead):
-  Round 1 is filed by all reviewers of T3.14a (prof-rl, prof-stats) and T4.4a (integrity-auditor, prof-rl); findings and the lead's rulings went to the authors (stats-analyst a20211d23402b1712, llm-engineer a2aa4af7513646c30), who repair and answer in docs/review_responses/<task>-round1.md. T2.9d: prof-stats has filed, red-team not yet; nothing goes to the author before that. T2.8: test-engineer at work. origin/main is 3011c5cc. The integrity-auditor cleared R-20261229-160821-9bf361 beside the public weekday rows; R-20261229-161143-2f5e48 (calibration report) stays out of git because of one wrong column. Two small branches are ready and tested together in the scratch copy mg-23 (a32e9dc1): T2.
-  NEXT: (1) When run-operator a250b2c990fa84423 says that run 9 (compare_t36a, R-20261229-161822-c6e12c) has ended: merge 17d608dc and 2472ca6d one at a time, compare main with mg-23, ./h check, freeze verify, send run-operator the new commit. It then makes the calibration report's run again first and goes on with run 10 (breaks_t36a) and run 11 (analysis/tests for T3.7e); lane b is suspended until then. 
-  RISKS: Reviewers' limits (scratchpad, rec/review-limits.md) were corrected twice; three reviewers opened the tracker entry before they had read them, and each says so in the report: it held no verdict. The T3.14a sentences change before any curve exists and need both reviewers' word. Seasonal, event and SN
+Last handover (2026-12-29T16:31:24Z by lead):
+  Merged into main: T2.6e's removed column and T2.10's page and test (2a613090; equal to the tested copy mg-23). The calibration report was made again, R-20261229-162503-6037e9, cleared by the integrity-auditor and committed; docs/calibration_report.md links to it. T3.6a's runs from main: 406 passed R-20261229-161126-919aa6, old modes unchanged R-20261229-161822-c6e12c, 66 of 66 faults R-20261229-162521-36c9aa. D-0577 adds prof-or to T2.10, because prof-stats' role had a hand in T2.10a's rules. Five tasks are under review: T2.8 (test-engineer a3f634ce39e841df7), T2.9d (red-team a2716f39d530674a4; prof-stats has filed), T2.10 and then T2.6e (prof-or a04f7e4df83277b5a, prof-stats ad54cd327b526fb
+  NEXT: (1) When run-operator a250b2c990fa84423 reports runs 11a (R-20261229-162524-bd29e9) and 11b: fill in RUN_37 and OUT_37 in docs/review_packages/T3.7e.md with both runs, commit, request T3.7e round 3 and send it to integrity-auditor affff3555a477e554. (2) When red-team has filed T2.9d: both reports to test-engineer aaa03ae7abceca77b. (3) Nothing is merged under src, experiments, analysis, tests, scr
+  RISKS: The report's run names commit 2a613090 in the ledger and 56c79d31 in result.json, because the lead committed while it started; no code differs. Do not commit in the main checkout while a run starts. Open for Hari later in one signature: the amendment, and T2.9e's change if the end-game probe fires. 
 Reviews not yet passed:
-  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
-  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r2.md)
   task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
+  task:T2.10 prof-or: revise (docs/reviews/task-T2.10__prof-or__r1.md)
+  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r2.md)
   task:T3.14a prof-stats: revise (docs/reviews/task-T3.14a__prof-stats__r1.md)
   task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r1.md)
+  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
