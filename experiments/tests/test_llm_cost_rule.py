@@ -517,7 +517,8 @@ def practice(run):
     lines = []
     for e in range(6):
         lines += played(run, len(lines) + 1, usd=lambda day: 0.12, world=f"p{e}", seed=1020)
-        lines.append(line(run, len(lines) + 1, 0, 1.00, context={"purpose": "reflection"}, request=SET | {"max_tokens": 4000}))
+        at = {"purpose": "reflection", "world_id": f"p{e}", "seed": 1020, "day": 180, "days": 180}  # only its purpose tells it from a day
+        lines.append(line(run, len(lines) + 1, 0, 1.00, context=at, request=SET | {"max_tokens": 4000}))
     return lines
 
 
@@ -651,6 +652,14 @@ def test_before_a_round_the_number_of_attempts_is_among_the_metrics_and_printed(
 def test_at_the_second_decision_a_cost_from_another_source_than_9_6_names_is_refused(lab, arm, runs):
     with pytest.raises(ValueError, match=f"{arm}'s cost"):
         lab(second(arms={arm: {"runs": runs}}))
+
+
+def test_the_input_names_the_episode_that_10_4_leaves_out(lab):
+    write(lab.dir.parent, {"R-1": played("R-1") + played("R-1", 181, range(40), usd=lambda day: 5.0, world="w2")})
+    with pytest.raises(ValueError, match="w2/1030 lacks a day"):
+        lab(second())
+    out = lab(second(arms={"llm-A": {"runs": ["R-1"], "left_out": ["w2/1030"]}}))
+    assert out["metrics"]["step"] == 4 and out["second_use"]["costs"]["llm-A"]["episodes"] == 1
 
 
 def test_t4_3s_cost_is_open_to_the_warning_and_closed_to_the_second_decision(lab):
