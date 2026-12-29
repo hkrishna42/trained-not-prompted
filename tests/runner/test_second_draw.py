@@ -113,6 +113,38 @@ def test_an_ended_run_with_no_file_of_days_and_no_record_is_no_attempt(tmp_path,
     assert (run.result["note_seq"], run.result["from_file"]) == (None, [])
 
 
+@pytest.mark.parametrize("noted", [False, True], ids=["no note", "a note"])
+@pytest.mark.parametrize("arm", ARMS)
+def test_an_ended_run_whose_own_files_show_a_played_day_is_an_attempt(tmp_path, arm, noted):
+    """By llm-engineer, before the line that it holds (D-0544). The call log or the file of the days, and episodes.jsonl, were gone before the end
+    was recorded, so none is on record. But result.json has six calls, or the episode has its trajectory. A note that says files=lost opens it."""
+    lab = lab_of(tmp_path, arm)
+    left = {"result.json": json.dumps({"api_calls": 6})} if arm == "llm-A" else {f"trajectories/{lab.days_file(1).stem}.npz": "a day was played"}
+    lab.earlier(1, arm=arm, extra=("--cap-usd", "1000") if arm == "llm-A" else (), left=left, code=None, **getattr(lab, "sha", {}))
+    (lab.folder(1) / "episodes.jsonl").unlink()
+    lab.ends(1, 1)
+    note = lab.note(1, arm=arm, files="lost") if noted else None
+    run = play(lab, 2, arm)
+    if not noted:
+        assert refused(run, rid(1)), run.said
+        return
+    assert run.exit == 0, run.said
+    assert lab.orders(2) == "2" * (CALL_DAYS if arm == "llm-A" else T)
+    assert (run.result["note_seq"], run.result["from_file"]) == (note, [])
+
+
+def test_an_ended_run_whose_result_shows_no_call_is_no_attempt(tmp_path):
+    """[holds today] D-0544's other side, by test-engineer: the sign is api_calls above 0, not a result.json. A run that died before its first
+    call, and left no file of days and no record, asks for no note."""
+    lab = Calls(tmp_path)
+    lab.earlier(1, arm="llm-A", extra=("--cap-usd", "1000"), left={"result.json": json.dumps({"api_calls": 0})}, code=None, **lab.sha)
+    (lab.folder(1) / "episodes.jsonl").unlink()
+    lab.ends(1, 1)
+    run = lab.plays(2)
+    assert run.exit == 0, run.said
+    assert (run.result["note_seq"], len(run.asked)) == (None, CALL_DAYS)
+
+
 # ------------------------------------------------------------------ 2: a file lost from a day on, and an earlier one that has those days
 def two_runs(lab, arm, first, copy, lost):
     """Run 1 left `first`, the lines of its file. Run 2, a retry of it, left `copy` and no end, and a second note calls it lost from day
@@ -194,6 +226,24 @@ def test_a_day_that_was_asked_again_after_a_transport_fallback_is_no_difference(
     run = lab.plays(3)
     assert run.exit == 0, run.said
     assert (lab.orders(3), len(run.asked)) == ("1" * 7 + "3" * (CALL_DAYS - 7), CALL_DAYS - 7)
+
+
+@pytest.mark.parametrize("arm", ARMS)
+def test_a_note_on_the_earlier_run_opens_the_refusal_over_its_file_that_is_gone(tmp_path, seven, arm):
+    """By llm-engineer, after the code that it holds (D-0542 c, D-0544). Run 2's file is lost from day 3 on, and run 1's, which had the later days,
+    is gone. The note on run 1 serves no run and says only that its file is lost. The refused run 3 played nothing and is no attempt."""
+    lab = lab_of(tmp_path, arm)
+    first = seven if arm == "llm-A" else planned_lines("1" * 7)
+    two_runs(lab, arm, first, [zeros(copied(seven) if arm == "llm-A" else first, 3, 6)], 3)
+    name = LOG if arm == "llm-A" else f"blobs/{lab.days_file(1).name}"
+    (lab.folder(1) / name).unlink()
+    run = play(lab, 3, arm)
+    assert refused(run, f"{name} of {rid(1)} is gone"), run.said
+    lab.note(1, arm=arm, files="lost")
+    run = play(lab, 4, arm)
+    assert run.exit == 0, run.said
+    assert lab.orders(4) == "111" + ("4" * (CALL_DAYS - 3) if arm == "llm-A" else "2" * (T - 3))
+    assert [(x["first_attempt"], x["days"], x["not_played"]) for x in run.result["from_file"]] == [(rid(2), 3, 0)]
 
 
 # ------------------------------------------------------------------ 3: --anew

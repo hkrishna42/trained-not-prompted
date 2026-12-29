@@ -396,6 +396,8 @@ TO_COME = [
      [f"{UNNOTED}[llm-A-{x}]" for x in ("exit 1", "no exit")]),
     ("a file of the days alone makes an ended run no attempt", [(RUNNER, "LOG, *(days_name(*e.rsplit", "LOG, *(e or days_name(*e.rsplit")],
      [f"{UNNOTED}[planned-{x}]" for x in ("exit 1", "no exit")]),
+    ("an ended run is no attempt though its own files show a played day", [(RUNNER, " or any(self.shows(run, f) for f in files)", "")],
+     [f"{SECOND}an_ended_run_whose_own_files_show_a_played_day_is_an_attempt[{arm}-{x}]" for arm in ("planned", "llm-A") for x in ("no note", "a note")]),
     ("every ended run is an attempt", [(RUNNER, "return run.ended is None or not files.isdisjoint(run.files) or", "return True or")],
      [f"{SECOND}an_ended_run_with_no_file_of_days_and_no_record_is_no_attempt[{arm}-{x}]" for arm in ("planned", "llm-A") for x in ("ok", "exit 1", "no exit")]),
     ("a run that ended ok without its record is followed by another", [(RUNNER, 'and (a.arm in MODEL_ARMS or "episodes.jsonl" not in done.files)', "and a.arm in MODEL_ARMS")],
@@ -423,7 +425,7 @@ TO_COME = [
     # 5: a file that is gone without a word
     ("a file that is gone counts as never made, though the run's own files show a played day", [(RUNNER, " or not folder.is_dir() or self.shows(run, name)", " or not folder.is_dir()")],
      [f"{GONE_DAYS}[llm-A-api_calls]", f"{GONE_DAYS}[planned-a trajectory]"]),
-    ("a run that made no call has lost its call log", [(RUNNER, '.get("api_calls", 0) > 0', '.get("api_calls", 0) >= 0')], [f"{NO_SIGN}[a model, api_calls 0]"]),
+    ("a run that made no call has lost its call log", [(RUNNER, '.get("api_calls", 0) > 0', '.get("api_calls", 0) >= 0')], [f"{NO_SIGN}[a model, api_calls 0]", f"{SECOND}an_ended_run_whose_result_shows_no_call_is_no_attempt"]),
     ("a run without a result.json has lost its call log", [(RUNNER, 'return (folder / "result.json").is_file() and', 'return not (folder / "result.json").is_file() or')],
      [f"{NO_SIGN}[a model, no result.json]"]),
     ("a run without a trajectory has lost its file of the days", [(RUNNER, 'Path(name).with_suffix(".npz").name).exists()', 'Path(name).with_suffix(".npz").name).name')],
