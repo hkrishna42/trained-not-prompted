@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T17:34:48Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 77/142 done. Ledger: 5342 events.
+== LAB BRIEF 2026-12-29T17:42:14Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 77/142 done. Ledger: 5345 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
@@ -24,14 +24,14 @@ Last handover (2026-12-29T17:33:21Z by lead):
   NEXT: Take the auditor's line on the added sentence and the author's final hashes; check them, bring the pages to main as files (never merge that branch), and put the one signing command before Hari. When mg-25's tests have ended, compare the counts with ids.txt and merge 0b035595, then 2dd8a05e.
   RISKS: No version of the words for Hari so far may be signed: the hashes change with the final commit. T2.8's run waits for the auditor's look at the changed lines. Never git add -A: kept-out run folders lie in results.
 Reviews not yet passed:
+  task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
+  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r3.md)
   task:T3.6a prof-rl: revise (docs/reviews/task-T3.6a__prof-rl__r1.md)
   task:T3.6a test-engineer: revise (docs/reviews/task-T3.6a__test-engineer__r1.md)
-  task:T2.8 test-engineer: revise (docs/reviews/task-T2.8__test-engineer__r1.md)
-  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
-  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r3.md)
   task:T3.14a prof-stats: revise (docs/reviews/task-T3.14a__prof-stats__r1.md)
   task:T3.14a prof-rl: revise (docs/reviews/task-T3.14a__prof-rl__r1.md)
-  task:T2.9d prof-stats: revise (docs/reviews/task-T2.9d__prof-stats__r1.md)
+  task:T2.8 test-engineer: revise (docs/reviews/task-T2.8__test-engineer__r1.md)
+  task:T4.4a integrity-auditor: revise (docs/reviews/task-T4.4a__integrity-auditor__r1.md)
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
