@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-29T14:40:30Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 75/140 done. Ledger: 5123 events.
+== LAB BRIEF 2026-12-29T14:41:10Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 75/140 done. Ledger: 5124 events.
 In flight:
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T2.10 [in_progress] stats-analyst: Realism report: simulated against held-out data
@@ -19,10 +19,10 @@ Ready to start (dependencies met):
   T4.2e llm-engineer       A reply under another model's name: the client and the runner follow protocol v1.11.0
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it
   T2.9e sim-engineer       The changed end value of D-0310, built ahead on a branch: the simulator and the reference planners, on constructed stores
-Last handover (2026-12-29T14:27:56Z by lead):
-  Hari lifted the sparing rule in chat on 29 December; no signature came with it. T2.9d's programs are merged (11f9efd2; 143 tests on a joined copy, review still to come). T2.9a: the red team held every finding against main (event 5082), prof-or passes it (event 5089) with two major findings, answered in docs/review_responses/T2.9a-round1.md. D-0555 withdraws D-0310's sentence on the lean and adds T2.9e, the changed end value built ahead on a branch. D-0556: the pilot T3.3a waits for T2.9 and T2.12, against what earlier handovers said. D-0552: T3.7a names S15 and 8.6's check, and the reading of an arm lists file opens. prof-or's rough figure for basestock's end-game, 0.032 to 0.034 against the
-  NEXT: (1) Agents at work, each in a worktree of its own, briefs in the lead's scratch folder rec/ (common.md and brief-*.md): T3.7e round 3 (a84fa220c349acb5d), T3.7f (a21f49a7f7e70c9db), T3.6a (aa412bd39481d5bb5), T3.14a (a20211d23402b1712), T4.2e's tests (ae3a604d75c6a2839), T4.4a (a2aa4af7513646c30); red-team a2716f39d530674a4 closes T2.9a. For each that reports: read, gitleaks and trip words, joined
-  RISKS: D-0538 waits for Hari: no run on the study's worlds until then. No official run of an arm that calls a model before T4.2e is closed, and none played on from file before the integrity-auditor's check of its note is filed; code enforces neither, the task list holds the first through T4.3 and T5.5. Nev
+Last handover (2026-12-29T14:41:00Z by lead):
+  Hari's approval (event 5098) is recorded, Q-044 answered, the hold on the study's worlds lifted. T2.10's one read of the recorded sales is made under D-0558: R-20261229-143456-038866, exit 0, clean; integrity-auditor's looks before and after say yes (events 5107, 5108, 5122), also on single items; its open files are committed. Held out: 4 rows unlike the data (daily sales in volume groups 1, 4 and 5; price response of the items set at the low edge), 10 within the limit, 5 not settled. The cause of the four is not known. T2.6b passed (event 5112) and is closed (event 5120); its major finding is answered in docs/review_responses/T2.6b-round1.md, and D-0561 orders a count that splits the short 
+  NEXT: (1) T2.8: run-operator a5895b9336367dbd1 has runs 1 to 3 going (first: R-20261229-143020-5a4d0d), then run 4; until they have ended nothing is merged under src, experiments, tests, scripts or configs. Then the lead looks at run 4's result.json, the integrity-auditor at the capacity groups before the commit, and test-engineer reviews. (2) When the joined copy's tests have passed and T2.8's runs hav
+  RISKS: The simulator is not changed because of T2.10: a change after this look is a deviation. No text says that demand tripled in the SKUs with a short cover before D-0561's count. The decision on train-v1 has to name exactly one official run of naive and one of oracle, or T3.14a's program stops (note on 
 Reviews not yet passed:
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r2.md)
 Budget: api $0/$600, gpu $0/$150
