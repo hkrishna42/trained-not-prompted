@@ -1,0 +1,635 @@
+diff -ruN a/CLAUDE.md b/CLAUDE.md
+--- a/CLAUDE.md	2026-12-29 12:12:48
++++ b/CLAUDE.md	2026-12-29 12:25:09
+@@ -61,6 +61,8 @@
+   uses has changed: any that is not an arm's, or its own arm's. No episode reads the freezes
+   `analysis`, `realism` and `fit`. An official run that plays no episode, such as the calibration,
+   does, and goes stale with them. If one of them changes, the analyses are made again as well.
++  A run of a model or of policy-as-code stands after a change only if Hari signs that with
++  `./h run stand`, before any new run of the arm.
+ - Test worlds: only `--kind official` runs touch them, once per arm. Tune on dev worlds.
+ - Another agent's signature. Hari's signature. Git history.
+ 
+diff -ruN a/docs/INTEGRITY.md b/docs/INTEGRITY.md
+--- a/docs/INTEGRITY.md	2026-12-29 12:12:48
++++ b/docs/INTEGRITY.md	2026-12-29 12:41:51
+@@ -41,7 +41,7 @@
+ | Data manifest | 1 | Every data file is registered as public-real, derived or simulated, each kind in its own folder; unregistered or changed files fail C5 |
+ | Claims ledger | 2 | Numbers reach the paper only as `\claim{...}` generated from analysis runs whose inputs are official runs (C7). A design figure, such as the smallest difference that the design can find, names the decision that defined it, and that decision names the figure. It may rest on runs of every kind but `smoke`. All of them started in the main checkout's top folder with committed code, name no test, shift or variant world, and ended before the first official run on such a world. It is printed only with its label, "design figure, from dev runs" (C7). Hand-typed decimals and percentages fail C8 |
+ | Mock flag and call logs | 3 | Mock runs cannot be official or cited. The harness counts the calls in `llm_calls.jsonl` when a run ends. An official run of a language-model arm fails C4 if that number is not the run's own `api_calls` (in a run that failed, one more call may have been under way), or if a finished run has none |
+-| Freezes | 4, 5 | Protocol, simulator, test worlds and each tuned arm are hash-frozen. Edits are blocked; lifting a freeze needs a decision, and an official run is stale once a freeze that its arm uses has changed: any that is not an arm's, or its own arm's. No episode reads the freezes `analysis`, `realism` and `fit`. An official run that plays no episode, such as the calibration, does, and goes stale with them. When one of them has changed, the analyses made under it are stale too, and so is every analysis of a stale run (C6, C7) |
++| Freezes | 4, 5 | Protocol, simulator, test worlds and each tuned arm are hash-frozen. Edits are blocked; lifting a freeze needs a decision, and an official run is stale once a freeze that its arm uses has changed: any that is not an arm's, or its own arm's. No episode reads the freezes `analysis`, `realism` and `fit`. An official run that plays no episode, such as the calibration, does, and goes stale with them. When one of them has changed, the analyses made under it are stale too, and so is every analysis of a stale run. One exception: a run of an arm that calls a model, or of policy-as-code, stands by an event that Hari signed for the old and the new version of the freeze (`./h run stand`). The harness works out which runs that concerns and refuses any other list. It reads from git what has changed, and refuses if that is the arm's own file, the simulator's or a world's, or a reference arm's outside protocol 4.5. The three reviews come first, and no new run of the arm may have started. C4 names every run that stands in this way (C4, C6, C7) |
+ | Sealed worlds: test, shift and variant | 5 | Only official runs may touch them, one campaign per arm and family of worlds; a further one needs a decision that names the arm; any other touch is refused and logged (C14) |
+ | Equal, logged tuning budgets | 5, 6 | Every tuning attempt is a registered run; budgets are fixed in the protocol and printed in the paper |
+ | Independent tests and red team | 7, 8 | Tests written before the code by a different agent; exploit audits at G2 and G3; no-peek tests |
+@@ -67,7 +67,7 @@
+   Provenance is not correctness. The board, the red team and the reproduction audit are for that.
+ - Reviews by agents of agents share blind spots. The external reviewers see only the paper to reduce
+   this, and Hari's own reading at G1 and G8 is the final check.
+-- The harness was tested with 81 self-tests, including tamper tests, in a throwaway repository. Its
++- The harness was tested with 96 self-tests, including tamper tests, in a throwaway repository. Its
+   wiring into a live Claude Code session is verified in task T0.2, not before.
+ 
+ ## 5. Hari's ten-minute audit (at G1, G5 and G8, or any time)
+diff -ruN a/harness/policy.json b/harness/policy.json
+--- a/harness/policy.json	2026-12-29 12:12:48
++++ b/harness/policy.json	2026-12-29 12:25:02
+@@ -33,6 +33,15 @@
+  "max_test_campaigns_per_arm": 1,
+  "llm_arm_prefixes": ["llm-", "sft-"],
+  "freezes_no_arm_reads": ["analysis", "realism", "fit"],
++ "stand": {
++  "arms": ["llm-", "sft-", "pac-"],
++  "reviewers": ["prof-stats", "prof-rl", "integrity-auditor"],
++  "lab_code": ["docs/RESEARCH_PROTOCOL.md", "docs/env_spec.md", "experiments/__init__.py", "experiments/evaluate.py", "experiments/llm_client.py",
++               "experiments/arms/llm.py", "src/storegym/text.py"],
++  "reference_code": ["experiments/arms/naive.py", "experiments/arms/oracle.py", "experiments/arms/oracle_list.py", "experiments/arms/hindsight.py",
++                     "experiments/refmodel.py", "experiments/refdp.py", "experiments/refmip.py", "experiments/refmip_t33.py"],
++  "never": {"the arm's own": ["prompts/", "configs/", "agents/", "checkpoints/"], "the simulator's": ["src/"], "a world's": ["worlds/", "results/"]}
++ },
+  "blob_bytes": 20000000,
+  "kept_out_of_git": ["*/blobs/*", "*/trajectories/*", "*/llm_calls.jsonl", "*/by_sku.jsonl", "*.pt", "*.safetensors", "*.ckpt"],
+  "handover_after_events": 6,
+diff -ruN a/tests/harness/test_harness.py b/tests/harness/test_harness.py
+--- a/tests/harness/test_harness.py	2026-12-29 12:12:48
++++ b/tests/harness/test_harness.py	2026-12-29 12:37:16
+@@ -1691,6 +1691,293 @@
+         self.assertIn("PASS", self.found("C1-ledger"))
+         self.assertIn("FAIL", self.found("C15-hari-sig"))
+ 
++    # ---------------- a finished run that stands after a change that Hari has signed (T0.11, D-0593; the seven points of event 5288)
++    PLAYED = ("import json,os,sys;d=os.environ['HARNESS_RUN_DIR'];json.dump({'api_calls':1},open(d+'/result.json','w'));json.dump({'gap':'0.73'},open(d+'/claims.json','w'));"
++              "open(d+'/llm_calls.jsonl','w').write('{}\\n');sys.exit(%d)")
++    FROZEN = {"protocol": ("docs/RESEARCH_PROTOCOL.md",), "sim": ("src",), "test-worlds": ("worlds",), "reference": ("experiments/arms/oracle.py",),
++              "arm:llm-A": ("experiments/evaluate.py", "experiments/arms/llm.py", "src/storegym/text.py", "prompts/llm.md", "configs/llm/llm-A.json"),
++              "arm:pac-A": ("experiments/evaluate.py", "experiments/box.py", "agents/pac/policy.py")}
++
++    def played(self, arm, code=0):
++        """An official run of the arm on dev worlds that ends with this exit code. Returns its ID."""
++        self.h(*self.OFFICIAL[:5], arm, *self.OFFICIAL[6:], "--worlds", "dev", "--", sys.executable, "-c", self.PLAYED % code)
++        return self.events("run_end")[-1]["data"]["run_id"]
++
++    def stand_lab(self):
++        """A lab with one finished run of a prompted arm, one that broke off, and one each of policy-as-code and of ppo."""
++        for path in sorted({p for paths in self.FROZEN.values() for p in paths} - {"src", "worlds"}) + ["src/storegym/env.py", "worlds/w.json"]:
++            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
++            (self.root / path).write_text(f"{path}, version 1\n")
++        for name, paths in self.FROZEN.items():
++            self.ok("freeze", "add", name, "--actor", "lead", "--paths", *paths)
++        self.ok("task", "add", "--id", "T9", "--title", "the change", "--phase", "0", "--owner", "llm-engineer", "--accept", "x", "--reason", "a change",
++                "--review", "prof-stats,prof-rl,integrity-auditor", "--actor", "lead")
++        self.decide()  # D-0001, under which the freezes are lifted
++        self.commit()
++        self.runs = {"llm": self.played("llm-A"), "broken": self.played("llm-A", 1), "pac": self.played("pac-A"), "ppo": self.played("ppo")}
++
++    def change(self, name, path, commit=True):
++        """Lifts a freeze, changes one of its files and freezes it again. Returns what a decision has to say of it: both trees."""
++        old = self.tree(name)
++        self.ok("freeze", "lift", name, "--actor", "lead", "--decision", "D-0001")
++        with open(self.root / path, "a") as f:
++            f.write("one line more\n")
++        self.ok("freeze", "add", name, "--actor", "lead", "--paths", *self.FROZEN[name])
++        if commit:
++            self.commit()
++        return f"{name} goes from {old[:12]} to {self.tree(name)[:12]}. "
++
++    def tree(self, name):
++        return [e["data"]["tree"] for e in self.events("freeze") if e["data"]["name"] == name][-1]
++
++    def ruled(self, text, *runs, reviewers=("prof-stats", "prof-rl", "integrity-auditor")):
++        """A decision with this text that names these runs, passed by these reviewers. Returns its ID."""
++        did = self.decide("--task", "T9", "--wrong-if", text + " ".join(runs))
++        for who in reviewers:
++            self.assertEqual(self.review("T9", who, "pass", extra=f"This is about {did}.\n")[0], 0)
++        return did
++
++    def stand(self, did, *extra, actor=("--actor", "hari")):
++        return ("run", "stand", "--decision", did, *extra, *actor)
++
++    def stale(self):
++        """Which of the lab's runs are stale, asked as experiments/evaluate.py asks the harness for its rules."""
++        code = "import json,runpy,sys;h=runpy.run_path(sys.argv[1]);print(json.dumps(sorted(h['stale_runs'](h['build_state'](h['read_events']())))))"
++        r = subprocess.run([sys.executable, "-c", code, str(self.root / "tools" / "harness.py")], env=self.env, capture_output=True, text=True)
++        self.assertEqual(r.returncode, 0, r.stderr)
++        return {name for name, rid in self.runs.items() if rid in json.loads(r.stdout)}
++
++    def test_s1_a_run_stands_only_by_haris_event_and_only_for_its_pair_of_trees(self):
++        self.stand_lab()
++        self.ok("claim", "add", "--actor", "stats-analyst", "--id", "C-llm", "--run", self.runs["llm"], "--key", "gap", "--text", "gap")
++        trees = self.change("protocol", "docs/RESEARCH_PROTOCOL.md")
++        self.assertEqual(self.stale(), {"llm", "broken", "pac", "ppo"})
++        models = [self.runs[x] for x in ("llm", "broken", "pac")]
++        did = self.ruled(trees, *models)
++        self.assertIn("may not do this", self.no(*self.stand(did, actor=("--actor", "lead"))))
++        self.ok(*self.stand(did, actor=()))  # without --actor it shows what Hari would sign, and records nothing
++        self.assertEqual(self.events("run_stand"), [])
++        self.assertIn("C-llm: rests on", self.found("C7-claims"))
++        self.ok(*self.stand(did))
++        self.assertEqual(self.stale(), {"ppo"})
++        self.assertIn("PASS", self.found("C7-claims"))
++        signed = self.events("run_stand")[0]
++        self.assertEqual((signed["actor"], signed["data"]["decision"], signed["data"]["runs"]), ("hari", did, sorted(models)))
++        self.assertEqual([(c["freeze"], c["files"]) for c in signed["data"]["changes"]], [("protocol", ["docs/RESEARCH_PROTOCOL.md"])])
++        trees = self.change("protocol", "docs/RESEARCH_PROTOCOL.md")  # the next change is another pair
++        self.assertEqual(self.stale(), {"llm", "broken", "pac", "ppo"})
++        # somebody else's line, one of Hari's without his signature, and one with the signature of his earlier event
++        data = json.loads(json.dumps(signed["data"]))
++        data["changes"][0]["new"] = self.tree("protocol")
++        led = self.root / "harness" / "ledger" / "events.jsonl"
++        good = led.read_text()
++        for actor, borrowed in (("lead", {}), ("hari", {}), ("hari", {"sshsig": signed["sshsig"]}), ("hari", {"sshsig": signed["sshsig"], "hash": signed["hash"]})):
++            self.forge(actor, "run_stand", data)
++            lines = led.read_text().splitlines()
++            led.write_text("\n".join(lines[:-1] + [json.dumps(dict(json.loads(lines[-1]), **borrowed), sort_keys=True, separators=(",", ":"))]) + "\n")
++            self.assertEqual(self.stale(), {"llm", "broken", "pac", "ppo"}, (actor, borrowed.keys()))
++            led.write_text(good)
++        self.ok(*self.stand(self.ruled(f"{trees}The first version is {data['changes'][0]['old'][:12]}. ", *models)))  # and it can be signed in turn
++        self.assertEqual(self.stale(), {"ppo"})
++
++    def test_s1_every_freeze_that_has_changed_needs_its_pair(self):
++        self.stand_lab()
++        one = self.change("protocol", "docs/RESEARCH_PROTOCOL.md")
++        self.ok(*self.stand(self.ruled(one, *(self.runs[x] for x in ("llm", "broken", "pac")))))
++        two = self.change("arm:llm-A", "experiments/evaluate.py")  # the file is in the freeze of policy-as-code too, which still has to follow
++        self.assertEqual(self.stale(), {"llm", "broken", "ppo"})
++        did = self.ruled(two, self.runs["llm"], self.runs["broken"])
++        self.ok(*self.stand(did, actor=()))
++        led = self.root / "harness" / "ledger" / "events.jsonl"
++        good = led.read_text()
++        self.ok("freeze", "lift", "arm:llm-A", "--actor", "lead", "--decision", "D-0001")
++        self.assertIn("'arm:llm-A' is not in force", self.no(*self.stand(did, actor=())))
++        led.write_text(good)
++        self.ok(*self.stand(did))
++        self.assertEqual(self.stale(), {"ppo"})
++
++    def test_s2_the_harness_works_out_the_runs_and_refuses_another_list(self):
++        self.stand_lab()
++        trees = self.change("protocol", "docs/RESEARCH_PROTOCOL.md")
++        llm, broken, pac, ppo = (self.runs[x] for x in ("llm", "broken", "pac", "ppo"))
++        dev = self.run_ok("dev")
++        for named, says in (((llm, pac), f"does not name {broken}"), ((llm, broken), f"does not name {pac}"), ((llm, broken, pac, ppo), f"names {ppo}"),
++                            ((llm, broken, pac, "R-20261229-000000-abcdef"), "names R-20261229-000000-abcdef")):
++            self.assertIn(says, self.no(*self.stand(self.ruled(trees, *named), actor=())))
++        did = self.ruled(trees, llm, broken, pac, dev)  # the proof on dev worlds may be named
++        for run in (ppo, "R-x"):
++            self.assertIn(f"--stale names {run}", self.no(*self.stand(did, "--stale", run)))
++        self.assertIn("no run is left that could stand", self.no(*self.stand(did, "--stale", f"{llm},{broken},{pac}")))
++        self.ok(*self.stand(did, "--stale", pac))  # an episode that the change alters is made again, and that is on record too
++        self.assertEqual(self.stale(), {"pac", "ppo"})
++        self.assertEqual(self.events("run_stand")[0]["data"]["stale"], [pac])
++        self.assertIn(f"names {pac}", self.no(*self.stand(self.ruled(trees, pac), actor=())))  # it is settled: no later score brings it back
++
++    def test_s2_a_run_without_an_end_is_closed_first(self):
++        self.stand_lab()
++        self.forge("run-operator", "run_start", dict(self.show("run", self.runs["llm"]), run_id="R-20261201-000000-abcdef"))
++        did = self.ruled(self.change("protocol", "docs/RESEARCH_PROTOCOL.md"), *(self.runs[x] for x in ("llm", "broken", "pac")), "R-20261201-000000-abcdef")
++        self.assertIn("R-20261201-000000-abcdef has no end on record", self.no(*self.stand(did, actor=())))
++
++    def test_s3_the_files_come_from_git_and_only_the_labs_code_may_differ(self):
++        self.stand_lab()
++        models = [self.runs[x] for x in ("llm", "broken", "pac")]
++        for name, path, runs, says in (("arm:llm-A", "prompts/llm.md", models[:2], "prompts/llm.md is the arm's own"),
++                                       ("arm:llm-A", "configs/llm/llm-A.json", models[:2], "configs/llm/llm-A.json is the arm's own"),
++                                       ("arm:pac-A", "agents/pac/policy.py", models[2:], "agents/pac/policy.py is the arm's own"),
++                                       ("sim", "src/storegym/env.py", models, "src/storegym/env.py is the simulator's"),
++                                       ("test-worlds", "worlds/w.json", models, "worlds/w.json is a world's"),
++                                       ("reference", "experiments/arms/oracle.py", models, "experiments/arms/oracle.py is a reference arm's")):
++            before = {p: (self.root / p).read_text() for p in (path, "harness/ledger/events.jsonl")}
++            did = self.ruled(self.change(name, path), *runs)
++            self.assertIn(says, self.no(*self.stand(did, actor=())), name)
++            for p, text in before.items():
++                (self.root / p).write_text(text)
++            self.commit()
++
++    def test_s3_the_labs_code_around_a_model_may_differ(self):  # the final wording of A7 and A11: its own files are what a model wrote and what an attempt may change
++        self.stand_lab()
++        models = [self.runs[x] for x in ("llm", "broken", "pac")]
++        trees = self.change("sim", "src/storegym/text.py") + self.change("arm:llm-A", "experiments/arms/llm.py")
++        out = self.ok(*self.stand(self.ruled(trees, *models)))
++        self.assertIn("src/storegym/text.py", out)
++        self.assertEqual({c["freeze"]: c["files"] for c in self.events("run_stand")[0]["data"]["changes"]},
++                         {"sim": ["src/storegym/text.py"], "arm:llm-A": ["experiments/arms/llm.py", "src/storegym/text.py"]})
++        self.assertEqual(self.stale(), {"ppo"})
++        # protocol 4.5: a repaired reference arm, only under a decision that names that section
++        trees = self.change("reference", "experiments/arms/oracle.py")
++        self.assertIn("4.5", self.no(*self.stand(self.ruled(trees, *models), actor=())))
++        self.ok(*self.stand(self.ruled(trees + "This is the case of protocol 4.5. ", *models)))
++        self.assertEqual(self.stale(), {"ppo"})
++
++    def test_s3_a_file_on_no_list_needs_the_arms_own_files_named(self):
++        self.stand_lab()
++        trees = self.change("arm:pac-A", "experiments/box.py")
++        silent, did = self.ruled(trees, self.runs["pac"]), self.ruled(trees + "experiments/box.py is the lab's. ", self.runs["pac"])
++        own = ("--own", "agents/pac/policy.py")
++        for given, says in ((self.stand(did), "experiments/box.py is on no list"), (self.stand(silent, *own), "the decision does not name experiments/box.py"),
++                            (self.stand(did, "--own", "experiments/box.py"), "experiments/box.py is the arm's own"),
++                            (self.stand(did, "--own", "agents/pac/other.py"), "agents/pac/other.py")):
++            self.assertIn(says, self.no(*given[:-2]))
++        self.ok(*self.stand(did, *own))
++        self.assertEqual(self.events("run_stand")[0]["data"]["own"], ["agents/pac/policy.py"])
++        self.assertEqual(self.stale(), set())
++
++    def test_s3_what_git_does_not_hold_cannot_be_compared(self):
++        self.stand_lab()
++        did = self.ruled(self.change("protocol", "docs/RESEARCH_PROTOCOL.md", commit=False), *(self.runs[x] for x in ("llm", "broken", "pac")))
++        self.assertIn("no commit holds 'protocol' as", self.no(*self.stand(did, actor=())))
++        self.commit()
++        self.ok(*self.stand(did, actor=()))
++        with open(self.root / "docs" / "RESEARCH_PROTOCOL.md", "a") as f:
++            f.write("not frozen\n")
++        self.assertIn("'protocol' is not in force", self.no(*self.stand(did, actor=())))
++        without = self.ruled("", *(self.runs[x] for x in ("llm", "broken", "pac")))
++        self.assertIn(f"{without} does not name the trees", self.no(*self.stand(without, actor=())))
++
++    def test_s4_three_reviews_of_the_decision_come_first(self):
++        self.stand_lab()
++        trees, models = self.change("protocol", "docs/RESEARCH_PROTOCOL.md"), [self.runs[x] for x in ("llm", "broken", "pac")]
++        three = ("prof-stats", "prof-rl", "integrity-auditor")
++        for i, who in enumerate(three):
++            self.assertIn(f"no pass of {who} ", self.no(*self.stand(self.ruled(trees, *models, reviewers=three[:i] + three[i + 1:]), actor=())))
++        did = self.ruled(trees, *models)
++        self.ok(*self.stand(did, actor=()))
++        self.review("T9", "prof-rl", "revise", extra=f"{did} again\n")
++        self.assertIn("no pass of prof-rl ", self.no(*self.stand(did, actor=())))
++        self.review("T9", "prof-rl", "pass")  # it passes the task, and does not say that it read this decision
++        self.assertIn("no pass of prof-rl ", self.no(*self.stand(did, actor=())))
++        untold = self.decide("--wrong-if", trees + " ".join(models))
++        self.assertIn(f"{untold} names no task", self.no(*self.stand(untold, actor=())))
++
++    def test_s4_no_new_run_of_the_arm_comes_first(self):
++        self.stand_lab()
++        trees, models = self.change("protocol", "docs/RESEARCH_PROTOCOL.md"), [self.runs[x] for x in ("llm", "broken", "pac")]
++        did = self.ruled(trees, *models)
++        self.ok(*self.stand(did, actor=()))
++        new = self.played("llm-A")
++        self.assertIn(f"{new} of the same arm started", self.no(*self.stand(did, actor=())))
++        self.ok(*self.stand(did, "--stale", ",".join(models[:2])))  # the other arm has none
++        self.assertEqual(self.stale(), {"llm", "broken", "ppo"})
++        # what was broken off goes on under the new version after the event, and both stand after the next change
++        self.runs["further"] = self.played("pac-A")
++        trees = self.change("protocol", "docs/RESEARCH_PROTOCOL.md")
++        self.assertEqual(self.stale(), {"llm", "broken", "pac", "further", "ppo"})
++        first = self.events("run_stand")[0]["data"]["changes"][0]["old"][:12]
++        self.ok(*self.stand(self.ruled(f"{trees}{first} ", self.runs["pac"], self.runs["further"], new)))
++        self.assertEqual(self.stale(), {"llm", "broken", "ppo"})
++
++    def test_s4_a_new_run_that_was_made_elsewhere_before_the_event_ends_it(self):
++        self.stand_lab()
++        models = [self.runs[x] for x in ("llm", "broken", "pac")]
++        did = self.ruled(self.change("protocol", "docs/RESEARCH_PROTOCOL.md"), *models)
++        self.ok(*self.stand(did))
++        start = dict(self.show("run", self.runs["pac"]), imported=True, freezes={"protocol": self.tree("protocol")})
++        signed = dt.datetime.strptime(self.events("run_stand")[0]["ts"], "%Y-%m-%dT%H:%M:%SZ")
++        for seconds, stale in ((1, {"ppo"}), (-1, {"pac", "ppo"})):  # by the time in its ID, it started this long after the signature
++            rid = f"R-{signed + dt.timedelta(seconds=seconds):%Y%m%d-%H%M%S}-abcdef"
++            self.forge("run-operator", "run_start", dict(start, run_id=rid), ts="2099-01-01T00:00:00Z")
++            self.assertEqual(self.stale(), stale)
++
++    def test_s5_every_file_has_its_hash_and_a_broken_run_backs_no_claim(self):
++        self.stand_lab()
++        llm, broken, pac = (self.runs[x] for x in ("llm", "broken", "pac"))
++        did = self.ruled(self.change("protocol", "docs/RESEARCH_PROTOCOL.md"), llm, broken, pac)
++        for rid in (llm, broken):
++            f = self.root / "results" / rid / "llm_calls.jsonl"
++            text = f.read_text()
++            f.write_text("{ }\n")
++            self.assertIn(f"{rid}/llm_calls.jsonl changed after the run", self.no(*self.stand(did, actor=())))
++            f.unlink()
++            self.assertIn(f"{rid}/llm_calls.jsonl missing", self.no(*self.stand(did, actor=())))
++            f.write_text(text)
++        self.ok(*self.stand(did))
++        self.assertEqual(self.stale(), {"ppo"})  # the broken-off one can go on from its file
++        claim = lambda run: ("claim", "add", "--actor", "stats-analyst", "--id", "C-1", "--run", run, "--key", "gap", "--text", "gap")
++        self.assertIn("status is failed", self.no(*claim(broken)))
++        self.assertIn("status is failed", self.no(*claim(self.analysis(broken))))
++        self.ok(*claim(self.analysis(llm)))
++        self.assertIn("PASS", self.found("C7-claims"))
++        (self.root / "results" / llm / "llm_calls.jsonl").write_text("{ }\n")
++        self.assertIn(f"FAIL {llm}/llm_calls.jsonl changed after the run", self.found("C4-runs"))
++
++    def test_s6_one_function_says_what_is_stale(self):
++        self.stand_lab()
++        reads = self.analysis(self.runs["ppo"])
++        self.ok("claim", "add", "--actor", "stats-analyst", "--id", "C-1", "--run", reads, "--key", "gap", "--text", "gap")
++        self.assertEqual(self.stale(), set())
++        self.change("arm:llm-A", "experiments/arms/llm.py")
++        self.assertEqual(self.stale(), {"llm", "broken"})
++        self.assertIn("WARN 2 official runs predate", self.found("C4-runs"))
++        self.assertIn("PASS", self.found("C7-claims"))
++        # C4 and C7 have no answer of their own: they repeat what the function says, also when it calls every run stale
++        tool = self.root / "tools" / "harness.py"
++        tool.write_text(tool.read_text().replace("\ndef run_checks(", "\ndef stale_runs(S):\n    return dict.fromkeys(S['runs'], ['x'])\n\n\ndef run_checks(", 1))
++        self.assertIn("C-1: rests on", self.found("C7-claims"))
++        self.assertIn("WARN 4 official runs predate", self.found("C4-runs"))
++
++    def test_s7_the_check_names_every_run_that_stands(self):
++        self.stand_lab()
++        self.runs |= {f"more{i}": self.played("llm-A") for i in range(4)}
++        self.assertNotIn("stand", self.found("C4-runs"))
++        models = [rid for name, rid in self.runs.items() if name != "ppo"]
++        did = self.ruled(self.change("protocol", "docs/RESEARCH_PROTOCOL.md"), *models)
++        self.ok(*self.stand(did))
++        line = next(x for x in self.found("C4-runs").splitlines() if " stand under " in x)
++        self.assertTrue(line.startswith("WARN 7 official runs stand under " + did), line)
++        for rid in models:
++            self.assertIn(rid, line)
++        self.assertIn(f"{self.runs['broken']} (failed)", line)
++        self.assertNotIn(self.runs["ppo"], line)
++        self.change("protocol", "docs/RESEARCH_PROTOCOL.md")
++        self.assertNotIn("stand under", self.found("C4-runs"))
++
++    def test_s_the_rules_and_the_policy_say_what_the_harness_does(self):
++        for f, says in (("docs/INTEGRITY.md", "stands by an event that Hari signed"), ("CLAUDE.md", "./h run stand")):
++            self.assertIn(says, " ".join((KIT / f).read_text().split()), f)
++        lists = json.loads((KIT / "harness" / "policy.json").read_text())["stand"]
++        self.assertEqual(lists["reviewers"], ["prof-stats", "prof-rl", "integrity-auditor"])
++
+ 
+ if __name__ == "__main__":
+     unittest.main(verbosity=1)
+diff -ruN a/tools/harness.py b/tools/harness.py
+--- a/tools/harness.py	2026-12-29 12:12:48
++++ b/tools/harness.py	2026-12-29 12:37:14
+@@ -11,6 +11,7 @@
+ import datetime as dt
+ import fcntl
+ import fnmatch
++import functools
+ import hashlib
+ import hmac
+ import json
+@@ -32,11 +33,11 @@
+ 
+ 
+ # ---------------------------------------------------------------- paths
+-def _git(args, cwd=None, stdin=None):
++def _git(args, cwd=None, stdin=None, raw=False):
+     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}  # GIT_DIR would let another checkout answer for this one
+     try:
+-        r = subprocess.run(["git", *args], cwd=cwd, env=env, input=stdin, capture_output=True, text=True, timeout=60)
+-        return r.stdout.strip() if r.returncode == 0 else None
++        r = subprocess.run(["git", *args], cwd=cwd, env=env, input=stdin, capture_output=True, text=not raw, timeout=60)
++        return None if r.returncode else r.stdout if raw else r.stdout.strip()
+     except Exception:
+         return None
+ 
+@@ -298,6 +299,11 @@
+     return sig
+ 
+ 
++def signed_by_hari(e: dict) -> bool:
++    return e.get("actor") == "hari" and e["hash"] == event_hash(e["prev"], {x: e[x] for x in HASHED}) and hari_verify(
++        e["hash"], e.get("sshsig", ""), e["data"].get("signer", ""))
++
++
+ def need_actor(actor: str, kinds=None, names=None):
+     actors = policy().get("actors", {})
+     if actor not in actors:
+@@ -329,6 +335,9 @@
+         "run_end": lambda: (f"run {d['run_id']} ended" + (f" exit={d['exit']} in {d['seconds']}s" if d["seconds"] is not None else "")
+                             + (f" ({d['stopped']})" if d.get("stopped") else "")),
+         "run_start": lambda: f"run {d['run_id']} started: arm={d['arm']} kind={d['kind']} worlds={d.get('worlds')} seed={d.get('seed')}",
++        "run_stand": lambda: (f"{cnt(len(d['runs']), 'official run')} stand under {d['decision']} although "
++                              + "; ".join(f"'{c['freeze']}' went from {c['old'][:12]} to {c['new'][:12]} ({', '.join(c['files'])})" for c in d["changes"])
++                              + (f"; {', '.join(d['stale'])} stay stale" if d["stale"] else "") + (f"; the arm's own files are {', '.join(d['own'])}" if d.get("own") else "")),
+         "data_add": lambda: f"data registered: {d['path']} ({d['origin']})",
+         "freeze": lambda: f"froze '{d['name']}' v{d['version']} ({d['files']} files)",
+         "freeze_lift": lambda: f"lifted freeze '{d['name']}' under {d['decision']}",
+@@ -353,7 +362,7 @@
+         "tasks": {t["id"]: dict(t, status="todo") for t in (load_json(TASKS, {}) or {}).get("tasks", [])},
+         "gates": {g["id"]: dict(g, status="open") for g in (load_json(GATES, {}) or {}).get("gates", [])},
+         "decisions": [], "reviews": [], "runs": {}, "data": {}, "freezes": {}, "claims": {}, "refs": {},
+-        "questions": {}, "sessions": {}, "notes": [], "assets": [], "waivers": {}, "review_requests": [],
++        "questions": {}, "sessions": {}, "notes": [], "assets": [], "stands": [], "waivers": {}, "review_requests": [],
+         "budget": {"caps": dict(pol.get("budget_caps_usd", {})), "spend": {}, "entries": []},
+         "events": len(evs), "head": evs[-1].get("hash") if evs else GENESIS,
+     }
+@@ -396,7 +405,7 @@
+                 if "accept" in d["new"]:
+                     k["accept_seq"] = e["seq"]
+         elif t == "decision":
+-            S["decisions"].append(dict(d, actor=a, ts=ts, session=e["session"]))
++            S["decisions"].append(dict(d, actor=a, ts=ts, session=e["session"], seq=e["seq"]))
+         elif t == "note":
+             S["notes"].append(dict(d, actor=a, ts=ts))
+         elif t == "question":
+@@ -428,10 +437,13 @@
+                          api_calls=d.get("api_calls"), logged_calls=d.get("logged_calls"), cost_usd=d.get("cost_usd"), stopped=d.get("stopped"))
+             else:  # the first end stands, and C4 reports the second; the files are as the second one left them
+                 r.update(second_end=how, files=d["files"])
++        elif t == "run_stand" and signed_by_hari(e):  # nobody else's line lets a run stand
++            S["stands"].append(dict(d, ts=ts))
+         elif t == "data_add":
+             S["data"][d["path"]] = dict(d, actor=a, ts=ts)
+         elif t == "freeze":
+-            S["freezes"][d["name"]] = dict(d, active=True, ts=ts, actor=a)
++            versions = S["freezes"].get(d["name"], {}).get("versions", {})  # the paths of each tree that the freeze has had
++            S["freezes"][d["name"]] = dict(d, active=True, ts=ts, actor=a, versions={**versions, d["tree"]: d["paths"]})
+         elif t == "freeze_lift" and d["name"] in S["freezes"]:
+             S["freezes"][d["name"]].update(active=False, lifted=d["decision"])
+         elif t == "claim":
+@@ -535,7 +547,7 @@
+     e = next((e for e in read_events() if e.get("seq") == seq), {})
+     if e.get("actor") != "hari" or e["type"] not in ("kit_update", "note"):  # his answer to one question may name another that he left open
+         return f"event {seq} is no kit approval or note of Hari's"
+-    if e["hash"] != event_hash(e["prev"], {x: e[x] for x in HASHED}) or not hari_verify(e["hash"], e.get("sshsig", ""), e["data"].get("signer", "")):
++    if not signed_by_hari(e):
+         return f"event {seq} carries no valid signature of Hari's"
+     said = f"{e['data'].get('text', '')} {e['data'].get('reason', '')}"
+     return "" if mentions(said, qid) else f"event {seq} does not name {qid}"
+@@ -1075,6 +1087,159 @@
+     sys.exit(0 if end["exit"] == 0 else 3)
+ 
+ 
++# ---------------------------------------------------------------- which runs are stale, and which stand after a change that Hari has signed (D-0593)
++def moved(S, r: dict) -> list[str]:
++    """The freezes that a run rests on and that have another tree now. An arm's own freeze concerns no other arm's episodes (Q-038), and
++    some freezes concern no episode, only the analyses and the official runs that play none: whoever plays one names its worlds, and the
++    calibration is known by its campaign, since it may name worlds too."""
++    names = {n for n, t in (r.get("freezes") or {}).items() if S["freezes"].get(n, {}).get("tree") != t}
++    beside = set(policy().get("freezes_no_arm_reads", []))
++    if r["kind"] == "analysis":
++        return sorted(names & beside)
++    if r["kind"] != "official":
++        return []
++    spared = beside if r.get("worlds") and not (r.get("campaign") or "").startswith("calibration-") else set()
++    return sorted(n for n in names - spared if not n.startswith("arm:") or n == f"arm:{r['arm']}")
++
++
++def covers(e: dict, r: dict, name: str, tree) -> bool:
++    """Whether Hari's event e lets run r stand although this freeze went from the run's tree to this one."""
++    return r["run_id"] in e["runs"] and any((c["freeze"], c["old"], c["new"]) == (name, r["freezes"][name], tree) for c in e["changes"])
++
++
++def drawn_anew(S, r: dict, name: str, until="9999") -> list[str]:
++    """The official runs of the same arm that started after run r and before `until`, under a tree of this freeze under which r did not
++    stand at that time. Then a second draw was there before the yes to the first one. An imported run started when its ID says."""
++    def began(q):
++        return re.sub(r"R-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-.*", r"\1-\2-\3T\4:\5:\6Z", q["run_id"]) if q.get("imported") else q["started"]
++    others = [q for q in S["runs"].values() if q["kind"] == "official" and q["arm"] == r["arm"] and (q.get("freezes") or {}).get(name) != r["freezes"][name]]
++    return [q["run_id"] for q in others if began(r) <= began(q) < until
++            and not any(covers(e, r, name, (q.get("freezes") or {}).get(name)) and e["ts"] <= began(q) for e in S["stands"])]
++
++
++def stands(S, r: dict, name: str) -> dict | None:
++    """Hari's event by which run r stands although this freeze has changed, or None. It holds for the two trees that it names: after
++    the next change the run is stale again."""
++    tree = S["freezes"].get(name, {}).get("tree")
++    return next((e for e in S["stands"] if covers(e, r, name, tree) and not drawn_anew(S, r, name, e["ts"])), None)
++
++
++def stale_runs(S) -> dict:
++    """Every stale run, with the freezes or the stale inputs that make it so. This is the one answer to "is this run stale", for the
++    checks C4 and C7, the runner and the counting code. An input is on record before the run that reads it, so one pass finds all that
++    rests on a stale run."""
++    out = {}
++    for rid, r in S["runs"].items():
++        why = [n for n in moved(S, r) if not stands(S, r, n)] + [i for i in r.get("inputs") or [] if i in out and r["kind"] == "analysis"]
++        if why:
++            out[rid] = why
++    return out
++
++
++@functools.lru_cache(None)
++def sha_blob(blob: str) -> str:
++    return sha_bytes(_git(["cat-file", "blob", blob], cwd=ROOT, raw=True) or b"")
++
++
++def in_git(tree: str, paths: list) -> dict | None:
++    """{path: sha256} of the frozen files under these paths as the commit holds them whose files have this tree (tree_hash); None if none does.
++    shortcut: looks at the commits of the main checkout's branch, and a path with a * finds nothing; then nothing stands."""
++    for commit in (_git(["log", "--format=%H", "--", *paths], cwd=ROOT) or "").split():
++        listed = (x.partition("\t") for x in (_git(["ls-tree", "-r", "-z", commit, "--", *paths], cwd=ROOT) or "").split("\0"))
++        files = {name: sha_blob(meta[-40:]) for meta, _, name in listed if name and "__pycache__" not in name.split("/")}
++        if sha_bytes("".join(f"{n}\0{files[n]}\n" for n in sorted(files, key=Path)).encode()) == tree:
++            return files
++    return None
++
++
++def file_that_may_not_differ(f: str, freeze: str, text: str, own: list, files: dict) -> str:
++    """Why no run stands if this frozen file has changed, or ''. text is the decision; own, the arm's own files that Hari names, is
++    needed for a file of an arm's freeze that the policy file does not place; files are those of the new tree."""
++    lists = policy()["stand"]
++    if f in lists["lab_code"]:
++        return ""
++    if f in lists["reference_code"]:
++        return "" if mentions(text, "4.5") else f"{f} is a reference arm's, and the decision does not name protocol 4.5"
++    whose = "the arm's own" if f in own else next((w for w, starts in lists["never"].items() if f.startswith(tuple(starts))), None)
++    if whose:
++        return f"{f} is {whose}"
++    if not freeze.startswith("arm:") or not any(x in files for x in own):
++        return f"{f} is on no list in harness/policy.json" + (f"; name the own files of '{freeze}' with --own" if freeze.startswith("arm:") else "")
++    return "" if mentions(text, f) else f"the decision does not name {f}, which is on no list in harness/policy.json"
++
++
++def c_stand(a):
++    """./h run stand: the official runs of models and of policy-as-code that a change of frozen files has made stale, what has changed, and
++    what is against letting them stand. With --actor hari it asks for his signature. The harness works the runs out from the ledger and the
++    files from git; the decision has to name them all."""
++    if a.actor:
++        need_actor(a.actor, names=["hari"])
++    lists = policy().get("stand") or die("harness/policy.json does not say which files may differ")
++    keep, own = ([x for x in (text or "").split(",") if x] for text in (a.stale, a.own))
++
++    def weigh(S):
++        bad, changes, held = [], [], set()
++        settled = {x for e in S["stands"] for x in e["stale"]}  # made again after an earlier change; no later score brings such a run back
++        reached = {x: S["runs"][x] for x in sorted(stale_runs(S)) if x not in settled and S["runs"][x]["kind"] == "official"
++                   and S["runs"][x]["arm"].startswith(tuple(lists["arms"]))}
++        runs = {x: r for x, r in reached.items() if x not in keep}
++        d = next((d for d in S["decisions"] if d["id"] == a.decision), None) or {"id": "the decision", "seq": 0, "task": None}
++        file = ROOT / d.get("file", "")
++        text = file.read_text(encoding="utf-8") if file.is_file() else ""
++        if not text:
++            bad.append(f"decision {a.decision} does not exist" if a.decision else "no decision is given")
++        named = set(re.findall(r"(?<![\w.-])R-\d{8}-\d{6}-[0-9a-f]{6}(?!\w)", text))
++        bad += [f"{d['id']} does not name {x}, which the change makes stale" for x in reached if x not in named]
++        bad += [f"{d['id']} names {x}, which is no official run of a model or of policy-as-code that waits for this" for x in sorted(named - set(reached))
++                if S["runs"].get(x, {"kind": "official"})["kind"] == "official"]
++        bad += [f"--stale names {x}, which is none of these runs" for x in keep if x not in reached]
++        if not runs:
++            bad.append("no run is left that could stand")
++        gaps = {x: [n for n in moved(S, r) if not stands(S, r, n)] for x, r in runs.items()}
++        for name, old in sorted({(n, runs[x]["freezes"][n]) for x in runs for n in gaps[x]}):
++            f = S["freezes"].get(name) or {"tree": "", "paths": [], "versions": {}, "active": False}
++            if not f["active"] or tree_hash(f["paths"])[0] != f["tree"]:
++                bad.append(f"the freeze '{name}' is not in force, or its files have changed")
++            if text and not (old[:12] in text and f["tree"][:12] in text):
++                bad.append(f"{d['id']} does not name the trees of '{name}', {old[:12]} and {f['tree'][:12]}")
++            was, now_ = in_git(old, f["versions"].get(old, [])), in_git(f["tree"], f["paths"])
++            bad += [f"no commit holds '{name}' as its tree {t[:12]} has it" for t, x in ((old, was), (f["tree"], now_)) if x is None]
++            files = sorted(p for p in {**(was or {}), **(now_ or {})} if (was or {}).get(p) != (now_ or {}).get(p))
++            changes.append({"freeze": name, "old": old, "new": f["tree"], "files": files})
++            bad += filter(None, (file_that_may_not_differ(p, name, text, own, now_ or {}) for p in files))
++            held |= {*(now_ or {})}
++        bad += [f"--own names {p}, which none of the changed freezes holds" for p in own if p not in held]
++        for who in lists["reviewers"]:
++            r = latest_reviews(S, f"task:{d['task']}").get(who)
++            if not (is_pass(S["tasks"].get(d["task"], {}), r) and r["seq"] > d["seq"] and mentions((ROOT / r["file"]).read_text(encoding="utf-8"), d["id"])):
++                bad.append(f"no pass of {who} that names {d['id']} is on file since then for its task" if d["task"] else f"{d['id']} names no task, so {who} cannot have passed it")
++        for x, r in runs.items():
++            if r["status"] == "running":
++                bad.append(f"{x} has no end on record, so its files have no hash; ./h run close ends it")
++                continue
++            gone = []
++            bad += file_faults(x, r, True, gone, gone) + gone + [f"{x} {y}" for y in run_faults(r)]
++            bad += [f"{y} of the same arm started before {x} may stand" for y in sorted({y for n in gaps[x] for y in drawn_anew(S, r, n)})]
++        return {"decision": a.decision, "changes": changes, "runs": sorted(runs), "stale": sorted(set(keep)), **({"own": own} if own else {})}, bad
++
++    def show(S):
++        data, bad = weigh(S)
++        for c in data["changes"]:
++            print(f"'{c['freeze']}' went from {c['old']} to {c['new']}. Files that differ: {', '.join(c['files']) or 'none found'}")
++        for x in data["runs"] + data["stale"]:
++            r = S["runs"].get(x, {})
++            print(f"  {x} {r.get('arm')} {r.get('status')}: {'would stand' if x in data['runs'] else 'stays stale'}")
++        if bad:
++            die("these runs cannot stand:\n  - " + "\n  - ".join(dict.fromkeys(bad)))
++        return data
++    if a.actor:
++        append("run_stand", a.actor, show)
++        save_state()
++        print("signed: these runs stand until one of these freezes changes again")
++    else:
++        show(build_state())
++
++
+ # ---------------------------------------------------------------- commands: data, freezes, claims, refs, budget
+ def c_data(a):
+     S = build_state()
+@@ -1471,20 +1636,16 @@
+     fetched = [m.parent.relative_to(ROOT).as_posix() for m in sorted((ROOT / "ops" / "incoming").rglob("run_manifest.json")) if m.parent.name not in S["runs"]]
+     if fetched:
+         R.append(("WARN", "C4-runs", f"{cnt(len(fetched), 'fetched run')} not imported (./h run import): {', '.join(fetched[:4])}"))
+-    # an arm's own freeze concerns no other arm's episodes (Q-038), and some freezes concern no episode, only the analyses and the official
+-    # runs that play none: whoever plays one names its worlds, and the calibration is known by its campaign, since it may name worlds too.
+-    # An input is on record before the run that reads it, so one pass finds all that rests on a stale run
+-    beside, stale = set(pol.get("freezes_no_arm_reads", [])), []
+-    for rid, r in S["runs"].items():
+-        moved = {n for n, t in (r.get("freezes") or {}).items() if S["freezes"].get(n, {}).get("tree") != t}
+-        others = {n for n in moved if n.startswith("arm:") and n != f"arm:{r['arm']}"}
+-        spared = beside if r.get("worlds") and not (r.get("campaign") or "").startswith("calibration-") else set()
+-        if (r["kind"] == "official" and moved - spared - others
+-                or r["kind"] == "analysis" and (moved & beside or any(i in stale for i in r.get("inputs") or []))):
+-            stale.append(rid)
++    stale = stale_runs(S)
+     old = [x for x in stale if S["runs"][x]["kind"] == "official"]
+     if old:
+         R.append(("WARN", "C4-runs", f"{len(old)} official runs predate the current freezes and cannot back claims: {', '.join(old[:4])}"))
++    kept = {}  # the runs that stand although a freeze has changed, all by name, for as long as they do (D-0593)
++    for rid, r in S["runs"].items():
++        for n in moved(S, r) if rid not in stale else ():
++            kept.setdefault((stands(S, r, n)["decision"], n, r["freezes"][n], S["freezes"][n]["tree"]), []).append(rid + ("" if r["status"] == "ok" else f" ({r['status']})"))
++    R += [("WARN", "C4-runs", f"{cnt(len(rids), 'official run')} stand under {did} although '{n}' went from {old[:12]} to {new[:12]}: {', '.join(rids)}")
++          for (did, n, old, new), rids in kept.items()]
+     # C5 data
+     bad, absent = [], []
+     for p, d in S["data"].items():
+@@ -1825,6 +1986,7 @@
+         A("--config"), A("--seed", type=int), A("--worlds", choices=["train", "dev", "test", "shift"]), A("--task"), A("--campaign"),
+         A("--inputs"), A("--decision"), A("--remote", action="store_true"), A("--mock", action="store_true"), A("cmdline", nargs=argparse.REMAINDER), actor=True)
+     add("run close", c_run, A("id"), A("--reason", required=True), A("--process-gone", dest="process_gone", action="store_true"), actor=True)
++    add("run stand", c_stand, A("--decision"), A("--stale", metavar="R-..,R-.."), A("--own", metavar="FILE,FILE"), A("--actor"))
+     add("data add", c_data, A("--path", required=True), A("--origin", required=True, choices=["public-real", "derived", "simulated"]), A("--source-url", dest="source_url"),
+         A("--license"), A("--parents"), A("--script"), A("--generator"), A("--seed", type=int), A("--note"), actor=True)
+     add("data verify", c_data)
