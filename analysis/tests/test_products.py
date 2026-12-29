@@ -1935,6 +1935,16 @@ def test_what_moved_in_one_store_alone_is_a_figure_of_that_store(shop, monkeypat
     assert held == {("data", f) for f in ("slope_own", "outermost_own", "H4b outermost_own")}, "against the gap without shift nothing moved"
 
 
+def test_a_closed_level_0_holds_nothing_back(shop, monkeypatch):
+    """A curve with one level that lost a pair of each store, u = 3 and 7, and SKU 0 earns 5 less there in W2. Against the test pairs both stores differ, so the rows stand:
+    345 of 1785. Against level 0, on the same six pairs, W2 alone would, and level 0 is in no open file."""
+    one, two = (a_curve_that_lost(f"{w}.f_S.up1") for w in (W1, W2))
+    references_earn(shop, monkeypatch, {(f"{W2}.f_S.up1", 0): -5})
+    shop.play(study={"f_S": (1.5,)}, later=lambda *of: one["later"](*of) or two["later"](*of), excused={4: f"{one['excused'][4]},{two['excused'][4]}"})
+    shown = shares_of(added(shop, ("H2", "H4")).tables, "f_S up, level 1")
+    assert (shown["s_loss"]["pairs"], shown["s_loss"]["share_of_gap"], shown["s_3"]["note"]) == (6, "0.193", f"{ROUNDED}; {MEAN_IN_WORDS}")
+
+
 SPOILS = [3, 0, 5, 14, 9, 0]  # SKUs 1 and 5 never spoil
 
 
@@ -1977,6 +1987,42 @@ def test_beside_the_class_naives_losses_are_as_open_as_what_is_left_of_the_peris
     assert shown["non_perishable"]["share_of_gap"] == "0.600" and full["s_loss"]["share_of_gap"] == about(880 / 2400 if both else 920 / 2400)
     assert shown["s_loss"]["note"] == (f"{ROUNDED}; {MEAN_IN_WORDS}" if both else ONE_STORE) and shown["naive's losses alone"]["note"] == TOO_FEW
     assert shown["s_3"]["share_of_gap"] == "0.800"
+
+
+@pytest.mark.parametrize("ten, also, share", [(2, (1,), 2040 / 2400), (3, (), 920 / 2400)], ids=["one of them never spoils", "the class has no row"])
+def test_naives_losses_stand_where_nobody_can_tell_what_is_left_of_the_perishables(tmp_path, monkeypatch, ten, also, share):
+    """The test before, with SKU 1 among the losses, so that what is left is no part of the perishables; or with three in the place of ten, so that the class is closed."""
+    monkeypatch.setattr(P, "TEN", ten)
+    shop = S.Shop(tmp_path, monkeypatch, {w: {"shelf_life": SPOILS} for w in (W1, W2)})
+    shop.add |= {(arm, u, i): -200 if i == 1 else -20 for arm in ("naive", "oracle") for u in range(1, 9) for i in (2, 3, *also, *([4] if u <= 4 else []))}
+    shop.play()
+    r = shares_of(added(shop).tables, "test pairs")["s_loss"]
+    assert (r["share_of_gap"], r["note"]) == (f"{share:.3f}", "") and "mean_of_pairs" in r
+
+
+def test_what_is_closed_among_the_kinds_stays_closed_beside_the_class(tmp_path, monkeypatch):
+    """With two in the place of ten. `age-blind` is on SKU 4 of W1 alone, and `restricted`, the smallest open kind, on SKU 0 and SKU 4 of W2, closes with it. Without the class
+    `exact` has SKUs 2 and 3, as many items, and would close in the place of `restricted` if it were asked anew."""
+    monkeypatch.setattr(P, "TEN", 2)
+    shop = S.Shop(tmp_path, monkeypatch, {w: {"shelf_life": SPOILS} for w in (W1, W2)})
+    shop.plans |= {("oracle", w): ("restricted", "exact", "exact", "exact", last, "exact") for w, last in ((W1, "age-blind-3"), (W2, "restricted"))}
+    shop.play()
+    shown = shares_of(added(shop).tables, "test pairs")
+    assert (shown["exact"]["share_of_gap"], shown["exact"]["note"]) == ("0.767", "") and shown["restricted"]["note"] == shown["age-blind"]["note"] == ONE_STORE
+
+
+def test_the_plans_exact_are_held_against_each_other_without_the_class(tmp_path, monkeypatch):
+    """With two in the place of ten, along the level of demand, which moves the class too: SKUs 1 and 5 earn 4 more a level. SKU 4, planned exactly in both stores, earns 3 more in W2
+    alone. The class is open, so 0.644588 less 0.607431 of 2476 is 92, and 0.633333 less 0.600000 of 2400 is 80: 12 is what the shift does to SKU 4 in that store."""
+    monkeypatch.setattr(P, "TEN", 2)
+    shop = S.Shop(tmp_path, monkeypatch, {w: {"shelf_life": SPOILS} for w in (W1, W2)})
+    shop.plans |= {("oracle", u): plans(fourth="exact") for u in range(1, 9)}
+    references_earn(shop, monkeypatch, {(f".s_D.up{j}", i): 4 * j for j in (1, 2) for i in (1, 5)} | {(f"{W2}.s_D.up{j}", 4): 3 * j for j in (1, 2)})
+    shop.play(study={"s_D": (0.26, 0.59)})
+    res = added(shop, ("H2", "H4"))
+    shown, full = (shares_of(x, "s_D up, level 1") for x in (res.tables, res.closed))
+    assert [full[k]["share_of_gap"] for k in ("exact", "non_perishable")] == about(0.644588, 0.607431) and shown["non_perishable"]["share_of_gap"] == "0.607"
+    assert shares_of(res.tables, "test pairs")["exact"]["share_of_gap"] == "0.633" and shown["exact"]["note"] == shown["restricted"]["note"] == ONE_STORE
 
 
 def test_the_plans_exact_without_a_shift_and_at_a_level_of_the_shelf_life(tmp_path, monkeypatch):
