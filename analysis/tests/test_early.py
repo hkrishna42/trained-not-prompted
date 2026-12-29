@@ -90,10 +90,20 @@ def test_the_review_has_to_be_on_file_too(tmp_path, steps, expected):
     assert (1 in stops(repaired(tmp_path, steps)[0])) is expected
 
 
-def test_a_repair_whose_review_is_not_named_is_printed(tmp_path):
+def test_a_repair_whose_review_is_not_named_gives_no_result(tmp_path):
+    """The checks print it, and the analysis says what to add."""
+    lab, _ = repaired(tmp_path, "D V L")
+    assert h2(lab)[1].main.lead == "ahead"
+    (d, seq), = lab.config["reviewed"].items()
+    lab.config["reviewed"] = {lab.decision("Another repair (10.6)."): seq}  # a review is named, and not this one's
+    assert checked(lab).open == [] and R.report(checked(lab), {})["repairs"] == [{"decision": d, "reviewed": "the configuration's `reviewed` does not name its review"}]
+    with pytest.raises(R.Refused, match=f"`reviewed` does not name the review of {d}.*Add {d} with the number of the ledger event"):
+        h2(lab)
+
+
+def test_a_review_has_to_be_one(tmp_path):
     lab, _ = repaired(tmp_path, "D L")
     d, = lab.config["stale"].values()
-    assert R.report(checked(lab), {})["repairs"] == [{"decision": d, "reviewed": "the configuration's `reviewed` does not name its review"}]
     lab.config["reviewed"] = {d: 1}
     with pytest.raises(R.Refused, match="no review"):
         checked(lab)

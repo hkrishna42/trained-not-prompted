@@ -24,7 +24,7 @@ The configuration is one JSON object:
                  what covers a missing episode is in 7.1's own list
   stale          {run: the decision of 10.6}, read in the mode sensitivity too
   standing       {old run of episodes that a decision of 10.6 makes stale: the decision by which it stays an attempt (7.1)}
-  reviewed       {10.6's decision: the number of the ledger event that is the last of its reviews}. The checks print a repair that is not named
+  reviewed       {10.6's decision: the number of the ledger event that is the last of its reviews}. A repair that is not named gives no result
   early          {new run that started before 10.6's decision or its review: {decision, seen: whether any of its scores or profits had been seen}} (7.1)
   set_aside      {official run whose file is gone or changed, or that is under a waiver of the harness: the decision by which 10.4 sets it aside}
   lost_remote    [{run_id, arm, campaign, worlds, cmd, decision}], remote runs that left no manifest

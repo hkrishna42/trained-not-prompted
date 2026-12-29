@@ -435,7 +435,7 @@ def test_the_outcomes_under_the_first_closing_note_stand_beside_the_result(tmp_p
     lab = C.base(tmp_path / "stale")
     old = runs_of(lab)
     d = lab.decision("A fault in the simulator; both runs of the heuristic are stale (10.6).")
-    lab.config["stale"] = dict.fromkeys(old, d)
+    lab.config["stale"] = dict.fromkeys(old, lab.reviewed(d))
     for w in C.WORLDS:
         lab.run("heuristic", w, change=richer, freezes={"arm:heuristic": "tree-heuristic", "test-worlds": C.TREE, "sim": "tree-new"})
     lab.close(1, after=d)

@@ -2020,6 +2020,9 @@ def results(c, families, sens=None):
     for b in blocks(families):
         if c.closed.get(b, "it was not checked"):
             raise R.Refused(f"block {b} is not closed: {c.closed.get(b, 'it was not checked')} (10.3)")
+    if unnamed := [d for d in dict.fromkeys(c.log.config["stale"].values()) if d not in c.log.config.get("reviewed", {})]:
+        raise R.Refused(f"the configuration's `reviewed` does not name the review of {', '.join(unnamed)}, so nothing shows whether a new run started before it (7.1, 10.6). "
+                        f"Add {', '.join(unnamed)} with the number of the ledger event that is the last of its reviews")
     as_listed(c, families)
     config, late, sens = c.log.config, before_the_raise(c.log), figures_of_7_8(c.log, families, sens or {})
     res = Results(sens=sens)

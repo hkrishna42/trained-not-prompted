@@ -142,7 +142,7 @@ def test_an_own_error_in_a_run_that_a_repair_made_stale_does_not_count(tmp_path)
     lab = C.base(tmp_path, swap={(103, W1): lambda lab: crashed(lab, again=False)}, close=(3,))
     old = [e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and e["data"]["arm"] == "ppo"]
     d, new = lab.decision("A fault in the feature map; every run of ppo is stale (10.6)."), {"arm:ppo": "tree-new", "test-worlds": C.TREE}
-    lab.config["stale"] = dict.fromkeys(old, d)
+    lab.config["stale"] = dict.fromkeys(old, lab.reviewed(d))
     for w in C.WORLDS:
         for k in C.PPO:
             if (k, w) == (103, W1):
@@ -281,7 +281,7 @@ def test_what_binds_of_a_note_before_a_repair(tmp_path, ppo_too, binds):
     lab = notes.lab
     notes.close(3, {})
     first, _ = notes.close(1, {("ppo", 3): OWN})
-    d, arms = lab.decision("A fault that the repair removes (10.6)."), ("heuristic", *(("ppo",) if ppo_too else ()))
+    d, arms = lab.reviewed(lab.decision("A fault that the repair removes (10.6).")), ("heuristic", *(("ppo",) if ppo_too else ()))
     lab.config["stale"] = {e["data"]["run_id"]: d for e in lab.events if e["type"] == "run_start" and e["data"]["arm"] in arms}
     for w in C.WORLDS:
         lab.run("heuristic", w, freezes={"arm:heuristic": "tree-new", "test-worlds": C.TREE})

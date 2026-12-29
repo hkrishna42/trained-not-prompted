@@ -89,7 +89,7 @@ def played_again(lab, arm, d, **kw):
     """The one run of this arm on W1 is stale by d, and it is played again with the repaired simulator. The old run."""
     old, = (e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and e["data"]["arm"] == arm and W1 in " ".join(e["data"]["cmd"])
             and (kw.get("tseed") is None or e["data"]["cmd"][-1] == str(kw["tseed"])))
-    lab.config["stale"] |= {old: d}
+    lab.config["stale"] |= {old: lab.reviewed(d)}
     lab.run(arm, W1, freezes={f"arm:{arm}": f"tree-{arm}", "test-worlds": C.TREE, "sim": "tree-new"}, **kw)
     return old
 

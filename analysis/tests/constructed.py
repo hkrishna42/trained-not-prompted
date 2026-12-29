@@ -152,6 +152,12 @@ class Lab:
         self.config["decisions"].append({"id": d, "stop": "10.4", "runs": [], "episode": episode, "outcome": "the episode is missing", "known": False})
         return d
 
+    def reviewed(self, decision):
+        """10.6: the review of a repair's decision, which has to be on file before the first new run. Its decision, for `stale`."""
+        if decision not in self.config.setdefault("reviewed", {}):
+            self.config["reviewed"][decision] = self.note("The repair is right. Constructed.", "prof-stats")["seq"]
+        return decision
+
     def close(self, block, excused="none",actor="integrity-auditor", listed=None, after=None, read=False):
         """read: whether the decision in `after` says that a score or a profit of the block had been read. An episode that leave_out() left out gets its decision
         if `excused` names none, as 10.3 asks."""
