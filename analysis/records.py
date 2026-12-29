@@ -40,6 +40,9 @@ The configuration is one JSON object:
   its figures of 7.8, if no such run does}), p_llm (the pairs of P_LLM by T4.3's decision), cut ({family-direction that did not run:
   the decision}), markdowns (false if no perishable SKU has a price below list, 13.5), and counts {levels: [{family-direction: how
   many}, the decision of 8.2], shift_seeds: [how many, the decision of 8.7]}
+  late_raise     {raise: Hari's decision to raise the cap once a test score was known, step: the second cost decision, pairs: those of the step that it gives with the
+                 cap before the raise (0: cut 7), worlds: that step's worlds, subset: the decision that names them if they are not all on the lists, kept: the models
+                 of h1 and h3: the comparisons of H3 that only the raise kept} (9.6). p_llm then stays the pairs that are played, and the list h3 above the old cap's
   above_bound    {episode whose profit is above the hindsight bound of its pair: the decision on it} (D-0345). One on a development world is "<episode> of <run>"
   above_bound_first_note  {episode that was above its bound on an item alone at a first closing note, and is not now: the decision on it}, for that note's copy (T3.7e, E47)
   fallback       the decision by which that bound takes the reference planner's place (4.5, 5.4), with fallback_words {words of a fixed sentence: what

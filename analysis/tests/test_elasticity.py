@@ -5,6 +5,7 @@ import json
 import constructed as C
 import pytest
 import stores as S
+from arms import data
 from test_products import row, said
 
 from analysis import confirm as A
@@ -82,11 +83,12 @@ def test_every_sentence_is_in_the_protocol():
 
 
 # ------------------------------------------------------------------------------------------------- in the result
-def store(root, monkeypatch, weak=True, levels=(0.7, 0.5), cut=False):
+def store(root, monkeypatch, weak=True, levels=(0.7, 0.5), cut=False, less=0):
     """T3.7e's constructed store, in which ppo earns 7.5 or more above the heuristic on every pair, and pto 12 less than that. weak: 4 of its 6 items are not `data`,
     else none. The kit's shift study goes up, so its two entries of the configuration are turned round."""
     sources = {} if weak else {w: {"source": ["data"] * 6} for w in C.WORLDS}
     shop = S.Shop(root, monkeypatch, sources)
+    shop.add = {("ppo", u, 0): -less for u in range(1, 9)} if less else {}
     lab = shop.play(study={"d_L": (2, 4)} if cut else {"s_b": levels})
     if not cut:
         (_, d), config = lab.config["counts"]["levels"], lab.config
@@ -135,6 +137,20 @@ def test_the_figures_beside_h2_are_those_of_the_curves(tmp_path, monkeypatch):
             there = [r for r in res.tables["by_source"] if r["comparison"] == comparison and r["figure"] in ("difference", "outermost_own", "outermost_nominal")]
             assert mine and [(r["group"], r["figure"], r["estimate"]) for r in mine] == [(r["group"], r["figure"], r.get("estimate", "")) for r in there]
     assert "T6.3" in row(rows, what="ppo-ref's transfer gap at the outermost level")["note"]
+
+
+def test_the_level_has_its_own_scale_first_and_the_nominal_one_second():
+    """At the second level the gap is twice as large: the lead is 0.10 of it, and 0.20 of the gap without shift."""
+    d = data([[0.6, 0.6]] * 8, [[0.5, 0.5]] * 8, x=(0.0, 0.5), gap=[[1.0, 2.0]] * 8)
+    x = A.curve(d, A.compare(data([0.6] * 8, [0.5] * 8), 0.0125), "s_b", "down")
+    assert [[round(p[1], 9) for p in scale] for scale in E.points(x)] == [[0.1, 0.1], [0.1, 0.2]]
+
+
+def test_no_sentence_on_a_lead_that_is_not_there(tmp_path, monkeypatch):
+    shop = store(tmp_path, monkeypatch, less=40)
+    res = added(shop)
+    assert "ahead" not in (res.studies["C2.1"].main.lead, res.studies["C2.2"].main.lead)
+    assert not any("lead" in t or "not above zero" in t for t in said(res, "H2 elasticity")[1:])
 
 
 def test_nothing_of_it_where_the_rule_does_not_apply(tmp_path, monkeypatch):

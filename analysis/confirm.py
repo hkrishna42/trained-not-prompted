@@ -287,7 +287,7 @@ def extremes(data, way):
         gap = data.oracle - data.naive
         for arm, p in data.profit.items():
             ns, there = (p - data.naive[..., None]) / gap[..., None], ~np.isnan(p) & (gap > 0)[..., None]
-            low[arm], high[arm] = np.where(there, ns, np.inf).min((0, 2)), np.where(there, ns, -np.inf).max((0, 2))
+            low[arm], high[arm] = np.where(there, ns, np.inf).min((0, 2), initial=np.inf), np.where(there, ns, -np.inf).max((0, 2), initial=-np.inf)
             for (i, j, k), profit in data.known.get(arm, ()):
                 if gap[i, j] > 0 and (way.files if data.removed[arm][i, j, k] else way.known):
                     x = (profit - data.naive[i, j]) / gap[i, j]
@@ -1317,6 +1317,14 @@ WORDS = {
     "fewer than six": "with {pairs} left, this test could not have rejected, whatever the differences were",
     "six": "with six pairs, the test could establish a lead only if all six differences went the same way (7.8)",
     "H1 none": "There is no result against {model}, because {reasons}.",
+    # 9.6 and 13.2, after a raise of the cap that came with test results known
+    "H1 unconfirmed": "There is no confirmatory result against {model}, because {reasons}.",
+    "H1 untested": "There is no confirmatory result against {model}: by the plan's cost rule, six pairs no longer fitted into the budget as it stood before it was raised with "
+                   "test results known, after what had been spent by then on the arms that this budget had kept ({decision}).",
+    "H1 all pairs": "In a secondary comparison on the pairs that were played, {model} closed more of the gap than these policies ({figures}; secondary, unadjusted, one of {N} "
+                    "secondary intervals).",  # N is T7.2's count: until then the letter stands there, as in describe.py
+    "H1 kept": "{model} stayed in this comparison only because the budget was raised with test results known ({decision}). That can only make H1 harder to support. A finding "
+               "that {model} is ahead of these policies was made possible by that decision, and should be read with that in mind.",
     # 7.6 (W9 and event 2917) and 7.1 (W20)
     "unstable": "This result is Monte Carlo-unstable: a second set of sign vectors gives {other}.",
     "depends": "This depends on {what}: {results}.",
@@ -1513,6 +1521,10 @@ def figures_of_7_8(log, families, sens):
                 raise R.Refused(f"7.8's figures for {family} stand in no run that is an input, and the configuration's `sensitivity` names no decision "
                                 "that records them (7.8, 13.2)")
             out |= {name: sens.get(name, recorded) for name in names}
+    if log.config.get("late_raise"):
+        for m in log.config["h1"]:
+            if isinstance(out.get(m), dict) and out[m]["n"] != tested_step(log.config):
+                raise R.Refused(f"7.8's figure for {m} was worked out for {out[m]['n']} pairs, and H1 is tested on {tested_step(log.config)} (7.8, 9.6)")
     return out
 
 
@@ -1561,10 +1573,18 @@ def h2_sentences(heuristic, pto, sens, markdowns=True, abstract=False):
     return once(out) + could_not_check([i for s, _ in arms.values() for i in s.unchecked()], among=2)
 
 
-def h1_sentences(studies, models, sens, why, gap_named, abstract=False):
+def h1_sentences(studies, models, sens, why, gap_named, abstract=False, wide=None, untested=None):
     """13.2's sentences for H1 (W12), after those for H2. studies: {model: Study}, in the list's order; why: the reasons of a model
     without a pair; gap_named: whether the sentence before names the gap. If H1 is not supported, a model that the policies lead has no
-    sentence, and what follows its result stands in the results alone."""
+    sentence, and what follows its result stands in the results alone. wide: {model: the comparison on all pairs played}, if a late raise of the cap brought
+    pairs that are not tested; untested: the decision by whose step H1 is not tested (9.6)."""
+    def nothing(m):
+        """The sentence on a model without a tested pair."""
+        if not (wide and wide[m].main.n):
+            return WORDS["H1 none"].format(model=models[m]["name"], reasons=join(why[m]))
+        if untested:
+            return WORDS["H1 untested"].format(model=models[m]["name"], decision=untested)
+        return WORDS["H1 unconfirmed"].format(model=models[m]["name"], reasons=join(why[m]))
     out = []
     empty = {m for m, s in studies.items() if s is None or not s.main.n}
     by = {kind: [m for m in studies if m not in empty and studies[m].main.lead == kind] for kind in ("ahead", "behind", "neither")}
@@ -1585,7 +1605,11 @@ def h1_sentences(studies, models, sens, why, gap_named, abstract=False):
             for m in by["ahead"]:
                 out += remarks(studies[m])
             named = [m for m in studies if m not in empty]
-        out += [WORDS["H1 none"].format(model=models[m]["name"], reasons=join(why[m])) for m in studies if m in empty]
+        out += [nothing(m) for m in studies if m in empty]
+    for m, s in (wide or {}).items():
+        theirs = next((x for x in states(s) if x.main.n and x.main.ends[1] is not None and x.main.ends[1] < 0), None)  # 7.2's interval, wholly on the model's side
+        if theirs and m not in by["behind"]:
+            out.append(WORDS["H1 all pairs"].format(model=models[m]["name"], figures=theirs.figures(turned=True), N="N"))
     out += could_not_check([i for m in studies if m in named for i in studies[m].unchecked()], among=len(named))
     if not gap_named:
         i = next((i for i, s in enumerate(out) if "more of the gap" in s), None)
@@ -1769,6 +1793,7 @@ def dev_differences(rows, other):
 @dataclass
 class Results:
     studies: dict = field(default_factory=dict)    # comparison: Study
+    wide: dict = field(default_factory=dict)       # the same on all pairs played, secondary, where a late raise of the cap brought pairs that are not tested (9.6)
     curves: dict = field(default_factory=dict)     # other arm: {family and direction: Curve}
     verdicts: dict = field(default_factory=dict)   # family: supported, or not and why
     sentences: list = field(default_factory=list)  # {place, where, text}; where: results, or abstract for the wording it has there
@@ -1908,7 +1933,7 @@ def gather(c, a, b, pairs, worlds, used, names):
         cause, by = (np.array([[[str(k[i] or "") for k in cell] for cell in row] for row in said], object) for i in (0, 1))
         found = np.array([[[c.records[k][what] if k in c.records else np.nan for k in cell] for cell in row] for row in keys], float)
         known = [((i, j, s), x[what]) for i, row in enumerate(keys) for j, cell in enumerate(row) for s, k in enumerate(cell) for x in c.on_file.get(k, ())]
-        return *(x.reshape(len(pairs), len(worlds), -1) for x in (found, cause, by)), known
+        return *(x.reshape(len(pairs), len(worlds), len(seeds)) for x in (found, cause, by)), known
 
     profit, cause, by, known = zip(*(values(arm) for arm in (a, b)), strict=True)
     naive, oracle, bound = (values(arm)[0][..., 0] for arm in ("naive", "oracle", "hindsight"))
@@ -1918,14 +1943,49 @@ def gather(c, a, b, pairs, worlds, used, names):
                 "hindsight" if c.log.config.get("fallback") else "oracle", dict(zip((a, b), by, strict=True)), dict(zip((a, b), known, strict=True)))
 
 
+def tested_step(config):
+    """The number of pairs on which H1, H3 and H5 are tested: those that are played or, after a late raise of the cap, those of the step without it (9.6)."""
+    return config["late_raise"]["pairs"] if config.get("late_raise") else config.get("p_llm")
+
+
+def before_the_raise(log):
+    """9.6: `late_raise`, held against its decisions, or None."""
+    if not (late := log.config.get("late_raise")):
+        return None
+    n, played, step, by = late["pairs"], log.config.get("p_llm"), log.decision(late["step"]), log.decision(late["raise"])
+    if played is None or n > played:
+        raise R.Refused(f"`late_raise` has more than the {played} pairs that are played (9.6)")
+    for words, where in (("cut 7" if not n else f"{n} pairs", (step,)), (f"{played} pairs", (step, by))):
+        if not any(re.search(rf"\b{words}\b", e["data"]["choice"]) for e in where):
+            raise R.Refused(f"`late_raise`: «{words}» does not stand in {' or '.join(e['data']['id'] for e in where)} (9.6)")
+    if odd := set(late["kept"]) - set(log.config["h1"]):
+        raise R.Refused(f"`late_raise` says that the raise kept {', '.join(sorted(odd))}, which is not on H1's list (9.6)")
+    return late
+
+
+def of_the_step(name, pairs, late, log):
+    """The pairs of a list that are tested: those of the step that the cap before the raise gives, its worlds with the seeds from 0 on (6, 9.6)."""
+    if not late or not late["pairs"]:
+        return [] if late else pairs
+    worlds, n = set(late["worlds"]), late["pairs"]
+    found = [(w, seed) for w, seed in pairs if w in worlds and seed < n / len(worlds)]
+    if len(found) != n:
+        raise R.Refused(f"{name} has {len(found)} of the {n} pairs of `late_raise` on its worlds with the seeds from 0 on (6, 9.6)")
+    if worlds != {w for w, _ in pairs}:
+        said = log.decision(late["subset"])["data"]["choice"] if late.get("subset") else ""
+        if gone := [w for w in sorted(worlds) if w not in said]:
+            raise R.Refused(f"`late_raise`: the decision on the subset of the test worlds does not name {', '.join(gone)} (6)")
+    return found
+
+
 def as_listed(c, families):
     """7.5: the models and comparisons of H1, H3 and C5.2 are those that T4.3's decision keeps, so those on the lists of blocks 2 and 3."""
     on = {b: {x["arm"] for x in c.log.lines.get(b, [])} for b in (2, 3)}
     for name, needs, what, of, kept in (
             ("h1", {"H1", "H5"}, "the prompted models on the list of block 3", (3,), [a for a in on[3] if a.startswith("llm-") and a != "llm-A-practice"]),
             ("h3", {"H3"}, "the comparisons whose two arms are on the lists of blocks 2 and 3", (2, 3), [n for n, two in H3.items() if {*two} <= on[2] | on[3]])):
-        named = Counter(c.log.config[name])
-        parts = [f"{words}{', '.join(sorted(x))}" for words, x in (("missing ", Counter(kept) - named), ("not there, or named twice, ", named - Counter(kept))) if x]
+        named = Counter(c.log.config[name]) + Counter((c.log.config.get("late_raise") or {}).get("h3", ()) if name == "h3" else ())  # 9.6: played, and secondary
+        parts =[f"{words}{', '.join(sorted(x))}" for words, x in (("missing ", Counter(kept) - named), ("not there, or named twice, ", named - Counter(kept))) if x]
         if parts and needs & {*families}:
             raise R.Refused(f"the configuration's {name} differs from {what} (sha256 {' and '.join(c.log.hashes[b][:12] for b in of)}): {'; '.join(parts)} (7.5)")
 
@@ -1961,7 +2021,7 @@ def results(c, families, sens=None):
         if c.closed.get(b, "it was not checked"):
             raise R.Refused(f"block {b} is not closed: {c.closed.get(b, 'it was not checked')} (10.3)")
     as_listed(c, families)
-    config, sens = c.log.config, figures_of_7_8(c.log, families, sens or {})
+    config, late, sens = c.log.config, before_the_raise(c.log), figures_of_7_8(c.log, families, sens or {})
     res = Results(sens=sens)
     hold_to_bound(res, c, set(held_to_the_bound(c)["above"]))
     notes = {b: R.binding(c, b) for b in blocks(families)}
@@ -2000,9 +2060,19 @@ def results(c, families, sens=None):
     models = config["models"]
     names = {arm: m["name"] for arm, m in models.items()}
 
+    def compared_on(name, a, b, pairs, alpha):
+        return under_all(f"H{name[1]}", lambda c, used: compare(gather(c, a, b, pairs, {0.0: {w: w for w, _ in pairs}}, used, names), alpha))
+
     def study(name, a, b, pairs, alpha):
-        as_designed(name, pairs, TEST_WORLDS * TEST_SEEDS if name.startswith("C2.") else config.get("p_llm"))
-        res.studies[name] = under_all(f"H{name[1]}", lambda c, used: compare(gather(c, a, b, pairs, {0.0: {w: w for w, _ in pairs}}, used, names), alpha))
+        if name.startswith("C2."):
+            as_designed(name, pairs, TEST_WORLDS * TEST_SEEDS)
+        else:
+            as_designed(name, pairs, config.get("p_llm"))
+            tested = of_the_step(name, pairs, late, c.log)
+            if tested != pairs:
+                res.wide[name] = compared_on(name, a, b, pairs, POINTS)
+            pairs = tested
+        res.studies[name] = compared_on(name, a, b, pairs, alpha)
         return res.studies[name]
 
     def say(place, texts, abstract=()):
@@ -2022,17 +2092,26 @@ def results(c, families, sens=None):
                                                   for s in (c21, c22) if not s.main.n})
     if "H1" in families:
         found = {m: study(f"C1 {m}", "ppo", m, base_pairs(c, 3, (m,)), ALPHA["H1"]) for m in config["h1"]}
-        why = {m: reasons(s.data, causes(c, m, s.data.pairs), told(config)) for m, s in found.items() if not s.main.n}
+        wide = {m: res.wide[f"C1 {m}"] for m in found if f"C1 {m}" in res.wide}
+        without = {m: (wide.get(m, s) if late and not late["pairs"] else s).data for m, s in found.items() if not s.main.n}  # after cut 7 no pair is tested
+        why = {m: reasons(d, causes(c, m, d.pairs), told(config)) for m, d in without.items()}
         first = res.sentences[0]["text"] if res.sentences else ""
         so_far = [x["text"] for x in res.sentences if x["where"] == "abstract"]  # the abstract is one text
-        say("H1", h1_sentences(found, models, sens, why, GAP in first), once(h1_sentences(found, models, sens, why, GAP in first, True), so_far))
-        res.verdicts["H1"] = verdict(found.values())
+        untested = late["step"] if late and not late["pairs"] else None
+        texts, abstract = (h1_sentences(found, models, sens, why, GAP in first, x, wide, untested) for x in (False, True))
+        say("H1", texts + [WORDS["H1 kept"].format(model=names[m], decision=late["raise"]) for m in (late["kept"] if late else ())], once(abstract, so_far))
+        res.verdicts["H1"] = (f"not supported: not tested, since six pairs no longer fitted into the budget as it stood before its raise (9.6, {untested})" if untested
+                              else verdict(found.values()))
         if "H2" in families:
             res.title = title(c21, c22, found)
     if "H3" in families:
         if config["h3_descriptive"]:
             c.log.decision(config["h3_descriptive"])  # 10.9: each cut is a decision
         rest("H3", {n: study(n, *H3[n], base_pairs(c, 3, (H3[n][1],)), alpha_h3(config["h3"])) for n in H3 if n in config["h3"]}, config["h3_descriptive"])
+        for n in late["h3"] if late else ():  # 9.6: what only the raise kept is played, and is secondary
+            pairs = base_pairs(c, 3, (H3[n][1],))
+            as_designed(n, pairs, config["p_llm"])
+            res.wide[n] = compared_on(n, *H3[n], pairs, POINTS)
     if "H4" in families:
         ran = {(f, d): found for f, d in DIRECTIONS if (found := shift_worlds(c, f, d))}
         cut = {f"{f} {d}": config.get("cut", {}).get(f"{f} {d}") for f, d in DIRECTIONS if (f, d) not in ran}
@@ -2305,7 +2384,9 @@ def tables_of(res, c):
     both = [(n, s) for n, s in res.studies.items()] + [(f"H4 {x.data.b} {x.key}", x) for x in curves]
     return dict(
         confirmatory=noted_rows(outcome_rows(res)),
-        detectable_h1=h1_table(c.log.config["p_llm"]) if "H1" in res.verdicts else [],
+        detectable_h1=h1_table(n) if "H1" in res.verdicts and (n := tested_step(c.log.config)) else [],
+        late_raise=[{"raise": late["raise"], "step": late["step"], "pairs_played": c.log.config["p_llm"], "pairs_tested": late["pairs"], "kept_by_the_raise": ", ".join(
+            [*late["kept"], *late["h3"]])}] if (late := c.log.config.get("late_raise")) else [],
         reruns=noted_rows(study_row(family, name, s, o, how, judged=is_judged(words)) for family, words in res.verdicts.items() for name, s in res.studies.items()
                      if home(res, name) == family for how, o in hows(s)) + [curve_row(x, o, how) for x in curves for how, o in hows(x)],
         curves=[curve_row(x, x.main) for x in curves],
@@ -2524,7 +2605,7 @@ def sensitivity_records(rows, families, config):
     if "H1" in families:
         for m in config["h1"]:
             d, gone = dev_differences([r for r in rows if r["arm"] in ("naive", "oracle", "ppo", m)], m)
-            out[m] = sensitivity(d, "H1", config["p_llm"]) | {"left_out": gone}
+            out[m] = sensitivity(d, "H1", tested_step(config)) | {"left_out": gone}
     return out
 
 

@@ -389,6 +389,7 @@ def two_arms(c, x, used):
 def seconds(res, c, f):
     """The rows of the second list: the confirmatory comparisons of this run, then S1 to S3 (D25)."""
     out = [second_list(name, s.data, own=s.alpha == A.POINTS) for name, s in res.studies.items()]
+    out += [second_list(f"{name}, all pairs (9.6)", s.data) for name, s in res.wide.items()]
     for x in comparisons(c):
         if why := shut(c, *x.blocks):
             f.wait(f"{x.lists}: {x.first} against {x.second}", why)
