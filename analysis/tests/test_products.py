@@ -482,16 +482,28 @@ def test_rows_that_are_asked_for_together_are_opened_together_or_not_at_all():
     assert page.beside({"b": [mean_of("ppo", "pto", SEVEN)]}) == P.LET_OUT, "of the two that were held back none is among the open ones"
 
 
+def test_the_check_holds_at_the_size_of_the_study():
+    """Twelve worlds of three stores, ten seeds, the test pairs and 30 shift levels, for a group of four items that moves at every level. Nothing follows, and with one pair less at
+    the last level its value there does. numpy's singular values of rows as alike as these were no numbers at all from the 24th list on, and the rank then 0."""
+    pairs = [(f"S{1 + w % 3}-100-{w}", s) for w in range(12) for s in range(10)]
+    page = P.Page(A.Results())
+
+    def rows(level, there):
+        return {"four": P.gaps_of([[(i, level + p / 1000) for i in range(4)] for p in range(len(there))], there)}
+    assert {page.beside(rows(level, pairs)) for level in range(31)} == {P.LET_OUT}
+    assert page.beside(rows(31, pairs[1:])) == P.ALONE
+
+
 @pytest.mark.parametrize("lost", [None, 2])
 def test_what_a_row_is_a_sum_of(lost):
     """weights() on its own, all eight pairs or without pair u = 3. A - B, B - C and C - A add up to nothing, so if the last one alone lost a pair, its value there
     follows. And a curve's level 0 is the comparison without shift: the outermost level less 4 times the slope is C2.1 on the pairs of the curve."""
     def rows(a, b, of, without=lost, days=(0, 4), moved=("naive", "oracle", "a", "b"), on=range(8)):
-        own = {x: np.zeros((8, len(days))) + (np.isin(np.arange(8), on)[:, None] * np.arange(len(days)) if x in moved else 0) for x in ("naive", "oracle", "a", "b")}
+        own = {x: np.isin(np.arange(8), on)[:, None] * np.arange(len(days)) * by * (x in moved) for x, by in (("naive", 1), ("oracle", 2), ("a", 4), ("b", 7))}  # no two alike
         data = SimpleNamespace(a=a, b=b, x=np.array(days, float), pairs=ALL, naive=own["naive"], oracle=own["oracle"], profit={a: own["a"][..., None], b: own["b"][..., None]})
         worlds = {d: {w: f"{w}.{d}" if d else w for w in (W1, W2)} for d in days}
         levels = [*range(len(days))] if of == "slope_own" else [len(days) - 1] if of == "outermost_own" else [0]
-        return P.weights(data, worlds, of, [i != without for i in range(8)], levels, [True] * 8)
+        return P.weights(data, own["oracle"] - own["naive"], worlds, of, [i != without for i in range(8)], levels, [True] * 8)
     ring = rows("A", "B", "difference", None, (0,)), rows("B", "C", "difference", None, (0,)), rows("C", "A", "difference", days=(0,))
     c21 = rows("ppo", "heuristic", "difference", None, (0,))
     for some in ring, (c21, rows("ppo", "heuristic", "slope_own"), rows("ppo", "heuristic", "outermost_own")):
@@ -1952,6 +1964,21 @@ def test_the_plans_exact_are_as_open_as_those_of_them_that_can_spoil(tmp_path, m
     assert {shares_of(copy.tables, "test pairs")[k]["note"] for k in ("exact", "restricted")} == {TOO_FEW}
 
 
+@pytest.mark.parametrize("both", [False, True], ids=["in one store", "in both"])
+def test_beside_the_class_naives_losses_are_as_open_as_what_is_left_of_the_perishables(tmp_path, monkeypatch, both):
+    """A way that no report names. `naive` buys again what it writes off, so nearly all that it loses money on can spoil. Where that is all of it, the store less the class that
+    never spoils and less `s_loss` is what else can spoil, here SKU 4 of W2: 1 - 0.600000 - 0.383333 of 2400 is its 40. Two in the place of ten."""
+    monkeypatch.setattr(P, "TEN", 2)
+    shop = S.Shop(tmp_path, monkeypatch, {w: {"shelf_life": SPOILS} for w in (W1, W2)})
+    shop.add |= {(arm, u, i): -20 for arm in ("naive", "oracle") for u in range(1, 9) for i in (2, 3, *([4] if u <= 4 and not both else []))}
+    shop.play()
+    res = added(shop)
+    shown, full = shares_of(res.tables, "test pairs"), shares_of(res.closed, "test pairs")
+    assert shown["non_perishable"]["share_of_gap"] == "0.600" and full["s_loss"]["share_of_gap"] == about(880 / 2400 if both else 920 / 2400)
+    assert shown["s_loss"]["note"] == (f"{ROUNDED}; {MEAN_IN_WORDS}" if both else ONE_STORE) and shown["naive's losses alone"]["note"] == TOO_FEW
+    assert shown["s_3"]["share_of_gap"] == "0.800"
+
+
 def test_the_plans_exact_without_a_shift_and_at_a_level_of_the_shelf_life(tmp_path, monkeypatch):
     """A way that no report names. What never spoils is planned exactly at every level of f_S and earns the same there. So `exact` without a shift less `exact` at level 1, where
     SKU 4 of W2 is planned otherwise, is that item's 40, whether the class has a row or not. Two in the place of ten."""
@@ -2379,7 +2406,8 @@ def test_no_open_row_with_cut_digits_has_an_interval_without_words(shop):
 def test_which_intervals_of_the_store_are_counted_here(shop):
     """Event 4047, finding 2, E52. `ppo` lost training seed 109 on pair u = 3 at +4 days to its own error, so each row of the curve has a second interval too. With
     zero: S10's 6 comparisons by source, 9 rows of the curve by source and the store's 2 slopes, 2 of S11 for the store, S12's 8, S14's 1, and of the second ones the
-    store's 3; in the closed file alone S11's 6 by source and 9 second ones. With 0.05: 8, and 2 and 6 second ones."""
+    store's 3; in the closed file alone S11's 6 by source and 9 second ones. With 0.05: 8, and 2 and 6 second ones. From round 3 on two rows of the edge items are held
+    back, the slope and H4b's outermost level on the nominal scale: nothing moved for them there but the lost seed, and that is pair u = 3 alone."""
     name, at = f"{W1}.d_L.up2", f"{W1}.d_L.up2/2/109"
 
     def later(lab, arm, world, k):
@@ -2394,7 +2422,8 @@ def test_which_intervals_of_the_store_are_counted_here(shop):
     r = row(res.tables["by_source"], comparison="H4 heuristic d_L up", figure="outermost_own", group="whole store")
     assert r["interval_95_own_errors"].startswith("ppo: ") and r["interval_lies_own_errors"] == "ppo: zero lies inside"
     counted = {r["null_value"]: (r["in_the_open_file"], r["in_the_closed_file_alone"]) for r in res.tables["intervals_of_products"]}
-    assert (counted["0"], counted["0.05"]) == ((6 + 9 + 2 + 2 + 8 + 1 + 3, 6 + 9), (8 + 2, 6))
+    assert [(r["group"], r["figure"]) for r in res.tables["by_source"] if r["note"] == ONE_STORE] == [("edge", "slope_nominal"), ("edge", "H4b outermost_nominal")]
+    assert (counted["0"], counted["0.05"]) == ((6 + 9 - 1 + 2 + 2 + 8 + 1 + 3, 6 + 9 + 1), (8 - 1 + 2, 6 + 1))
 
 
 def test_in_the_copy_for_the_first_closing_note_small_groups_are_closed(whole, found):
