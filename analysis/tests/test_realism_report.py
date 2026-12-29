@@ -521,7 +521,9 @@ def test_the_program_prints_nothing(tmp_path, monkeypatch, capfd):
     """The log is public too."""
     monkeypatch.setattr(compare, "RESAMPLES", 200)
     compare.draws.cache_clear()
-    call_report(monkeypatch, tmp_path / "out", report_inputs(False))
+    inputs = report_inputs(False)
+    capfd.readouterr()  # made on their first use, and that prints
+    call_report(monkeypatch, tmp_path / "out", inputs)
     compare.draws.cache_clear()
     assert capfd.readouterr() == ("", "")
 
