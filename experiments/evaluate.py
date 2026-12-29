@@ -861,9 +861,9 @@ class Past:
 
         def attempt(run):
             """7.1: a run that ended without an episodes.jsonl played nothing; one without an end or a folder counts as an attempt. So does one
-            that has a call log or a file of the days on record: a day was played (D-0539, stricter than 7.1's words)."""
+            that has a call log or a file of the days on record, or whose own files show a played day (D-0539, D-0544: stricter than 7.1's words)."""
             files = {"episodes.jsonl", LOG, *(days_name(*e.rsplit("/", 2)[:2]) for e in run.episodes)}
-            return run.ended is None or not files.isdisjoint(run.files) or not (self.results / run.id).is_dir()
+            return run.ended is None or not files.isdisjoint(run.files) or any(self.shows(run, f) for f in files) or not (self.results / run.id).is_dir()
 
         def work(d):
             return d.get("campaign"), (d.get("freezes") or {}).get(f"arm:{a.arm}") or d.get("config_sha")
