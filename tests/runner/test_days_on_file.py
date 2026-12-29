@@ -27,13 +27,16 @@ docs/review_responses/T3.5b-tests.md, which also says which test holds which poi
 4. An earlier run is stale if C4 of ./h check has it so: a freeze that its arm uses has another tree now. Today's C4 counts every
    freeze that the run recorded; T0.10's patch leaves out those of other arms and the freezes analysis, realism and fit. The builder
    took the patch's form (D-0460), and the tests hold what both have.
-5. --anew: nothing comes from file, and no note serves the run (10.8).
+5. --anew: nothing comes from file, and no note serves the run (10.8). Round 2 (D-0539, 3): an official run of an arm that calls a model
+   is refused with it, and the result.json of another has `anew`: true.
 6. result.json of every official run has `note_seq`, the sequence number of the note that serves it, or null, and `from_file`, a list
    with one object for each episode that has days from file: world_id, eval_seed, first_attempt (the ID of the run whose file was
    played), days (their number) and otherwise (on how many of them the arm now answered otherwise). (c) For an arm that calls a model
    otherwise is null: no action of the first attempt is on file there, and a prompt that has not the logged hash ends the run. Its
    result.json also has calls_from_file, the number of lines in its own call log that are from file. None of this goes into the
-   episode record, which 10.4 and 10.8 compare field by field.
+   episode record, which 10.4 and 10.8 compare field by field. Round 2 (D-0539): each object of `from_file` also has `not_played`, the number
+   of days with an answer in the episode's file, as far as it can be read, that did not come from file. An episode of which no day comes
+   from file has an object too, with days 0, if not_played is above 0.
 7. The runner refuses a file by ending with another exit status than 0 before it starts an arm's process. Its message names the file,
    and it leaves no episodes.jsonl, so that the refused run is no attempt (7.1). If it is an earlier run's episodes.jsonl that cannot be
    read, the message has that run's ID too, since every run has a file of that name. Of a file that counts as lost from some day on
@@ -41,7 +44,8 @@ docs/review_responses/T3.5b-tests.md, which also says which test holds which poi
    sha256 of the whole file has to be on record as ever.
 8. The builder's decisions, which the text allows, with tests that came after his code. The runner refuses a run in the same way if the
    latest earlier attempt at one of its episodes did not end ok, or has no end on record, and no note that counts serves the run
-   (D-0459). Its message has the ID of that earlier run. An earlier attempt that ended ok refuses nothing. On declared test and shift
+   (D-0459). Its message has the ID of that earlier run. An earlier attempt that ended ok refuses nothing for an arm that calls no model
+   (D-0539, 4: for one that calls a model it refuses, test_second_draw.py). On declared test and shift
    worlds the runs of every campaign are earlier attempts, elsewhere those of the same campaign and version of the arm: the tree of
    its freeze or, if a run records none, the hash of its configuration (D-0460). And if the harness cannot read a line of the
    ledger, no official run that asks it for earlier runs plays; the message has "line <n>" (event 4248).
@@ -142,7 +146,7 @@ def test_a_retry_plays_the_days_on_file_and_then_the_arms_answers(lab, ends):
     assert lab.orders(2) == "11111" + "2" * 7
     assert run.heard == lab.mornings(2)
     assert run.result["note_seq"] == note
-    assert run.result["from_file"] == [{"world_id": "dev-on-file", "eval_seed": 0, "first_attempt": rid(1), "days": 5, "otherwise": 5}]
+    assert run.result["from_file"] == [{"world_id": "dev-on-file", "eval_seed": 0, "first_attempt": rid(1), "days": 5, "otherwise": 5, "not_played": 0}]
     assert lab.played(2) == days("11111" + "2" * 7), "the retry's own file has the days from file too"
 
 

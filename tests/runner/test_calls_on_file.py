@@ -59,10 +59,10 @@ class Calls(Lab):
         self.freeze("arm:llm-A", OWN, "prompts/llm.md", *CODE)
         self.sha = {"config": OWN, "config_sha": hashlib.sha256((self.tree / OWN).read_bytes()).hexdigest()}
 
-    def plays(self, n, plan="", *, cap="1000", **other):
+    def plays(self, n, plan="", *, cap="1000", extra=(), **other):
         """Run n of llm-A with this plan; asked has for each request the replies that the arm had read before."""
         asked = self.notes / f"asked{n}"
-        run = self.run(n, arm="llm-A", extra=("--cap-usd", cap), how=("-c", WITH_DOUBLE, plan, str(n), str(asked)),
+        run = self.run(n, arm="llm-A", extra=("--cap-usd", cap, *extra), how=("-c", WITH_DOUBLE, plan, str(n), str(asked)),
                        env={"HARNESS_CONFIG": OWN, "HARNESS_MOCK": "0"} | dict(other.pop("env", {})), **self.sha, **other)
         run.asked, run.calls = lines(asked), lines(run.folder / LOG)
         return run
@@ -132,7 +132,9 @@ def test_the_calls_are_new_from_the_day_that_10_4_names(lab, outage, last):
     assert (lab.orders(2), len(run.asked)) == ("110010000"[:new] + "2" * (T - new), T - new)
     assert run.asked[0] == sum(x in "or" for x in "ortfoxpft"[:new]), "the arm had read the replies on file before its first new call"
     assert (run.result["note_seq"], run.result["calls_from_file"]) == (note, carried)
-    assert run.result["from_file"] == [{"world_id": "dev-calls", "eval_seed": 0, "first_attempt": rid(1), "days": new, "otherwise": None}]
+    held = sum(bool(json.loads(x)["counted_as"]) for x in log[:cut])     # days with an answer on file (round 2, D-0539)
+    assert run.result["from_file"] == [{"world_id": "dev-calls", "eval_seed": 0, "first_attempt": rid(1), "days": new, "otherwise": None,
+                                        "not_played": held - new}]
 
 
 def test_a_line_cut_off_in_the_middle_is_no_answer(lab, outage):
@@ -182,14 +184,16 @@ def test_what_stands_behind_the_day_from_which_a_log_is_lost_does_not_matter(lab
 
 
 def test_transport_fallbacks_from_the_first_day_on_are_all_asked_anew(lab):
-    """10.4: the calls "are new from the first of the last transport fallbacks", and here that is day 0. So no day is from file."""
+    """10.4: the calls "are new from the first of the last transport fallbacks", and here that is day 0. So no day is from file. (Corrected in
+    round 2: `from_file` was [] here. D-0539 has it say how many days with an answer on file were not played, and the two fallbacks are.)"""
     first = lab.plays(1, "ffk")
     assert [c["counted_as"] for c in first.calls] == [None, "transport"] * 2, first.said
     note = lab.note(1, arm="llm-A", shown="exit:-9")
     run = lab.plays(2)
     assert run.exit == 0, run.said
     assert (lab.orders(2), len(run.asked)) == ("2" * T, T)
-    assert (run.result["note_seq"], run.result["from_file"], run.result["calls_from_file"]) == (note, [], 0)
+    assert (run.result["note_seq"], run.result["calls_from_file"]) == (note, 0)
+    assert [(x["days"], x["not_played"]) for x in run.result["from_file"]] == [(0, 2)]
 
 
 @pytest.mark.parametrize("plan, orders, carried", [("ofm", "10", 3), ("m", "", 0)], ids=["on day 2", "on day 0"])
@@ -342,9 +346,9 @@ def whole(tmp_path_factory):
     return run
 
 
-def again(lab, whole, code=0, gone=()):
+def again(lab, whole, code=0, gone=(), **other):
     """The run in this lab, with this exit code and without these files."""
-    lab.starts(1, "llm-A", lab.argv("llm-A", (0,), "--cap-usd", "1000"), **lab.sha)
+    lab.starts(1, "llm-A", lab.argv("llm-A", (0,), "--cap-usd", "1000"), **lab.sha | other)
     for f in whole.folder.rglob("*"):
         if f.is_file():
             (lab.folder(1) / f.relative_to(whole.folder)).parent.mkdir(exist_ok=True)

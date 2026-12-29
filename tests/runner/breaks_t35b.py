@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNNER, CLIENT, REFDP, REFMIP = (f"experiments/{name}.py" for name in ("evaluate", "llm_client", "refdp", "refmip"))
 REPORTS, CHECKPOINTS, COMPILED, COUNTS, DAYS, CALLS = (f"tests/runner/test_{name}.py::test_" for name in (
     "reference_reports", "checkpoints", "bytecode", "arm_process", "days_on_file", "calls_on_file"))
+SECOND = "tests/runner/test_second_draw.py::test_"
 IN_ONE_THING = f"{COMPILED}a_run_is_refused_for_a_planted_file_that_differs_in_one_thing_alone"
 OUR_OWN_COUNTS = f"{COUNTS}counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run"
 AS_BEFORE = [f"{DAYS}a_dev_run_and_a_smoke_run_leave_what_they_left_before[{run}]" for run in ("naive-dev", "llm-A-smoke")]
@@ -40,7 +41,7 @@ LINES = 'enumerate(data.split(b"\\n")[:-1], 1)'
 GAP = '    if [c[-1]["context"]["day"] for c in calls] != list(range(len(calls))):\n'
 SAYS = '''                while "day" in msg:                              # an answer; the episode goes on once it is on the disk
                     print(encode(msg), file=days, flush=True)
-                    os.fsync(days.fileno())
+                    to_drive(days)
                     msg = ask({})
                 return msg
 '''
@@ -55,19 +56,21 @@ STEP = '''    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + "."
     with os.fdopen(fd, "w") as f:
         f.writelines(line + "\\n" for line in lines)
         f.flush()
-        os.fsync(fd)
+        to_drive(f)
     os.replace(tmp, path)
 '''
 NAME = "run_dir / days_name(ids[w], s) if ids and not client else None"
 THEIRS = '''        if self.arm in PRIVILEGED:                               # their planners know the parameters, and 10.8 checks that they repeat
             return None
 '''
-FINISHED = '''            if run.exit == 0 or not model and episode in finished(run, self.read(run, "episodes.jsonl") or b""):
-                return None                                      # finished there, so played anew
+FINISHED = '''            if lost != 0 and (run.exit == 0 or not model and episode in finished(run, self.read(run, "episodes.jsonl") or b"")):
+                break                                            # finished there, so played anew
 '''
-SKIPS = '''            if episode not in run.episodes or n and n.lost == 0:
+SKIPS = '''            if episode not in run.episodes:
                 continue
 '''
+ENDS = "        return (first or held[min(left)], what, len(left)) if what or left else None\n"
+READS = "            data = None if lost == 0 else self.read(run, name)\n"
 LATEST = "        if any(self.latest(e) is not run for e in mine):\n"
 SAME = "        if sorted([*mine, *n.but]) != sorted(run.episodes):\n"
 BOTH = "        for run in (self.this, *reversed(self.runs)):\n"
@@ -154,6 +157,22 @@ def theirs(what):
     """The test of the three reference arms, with their earlier file kept, absent or changed."""
     return [f"{DAYS}a_reference_arm_is_retried_from_day_0[{arm}-{what}]" for arm in ("oracle", "oracle-list", "hindsight")]
 
+UNNOTED, NOTED = f"{SECOND}an_ended_run_with_days_on_record_and_no_record_of_episodes_needs_a_note", f"{SECOND}with_a_note_the_days_of_such_a_run_come_from_file"
+ENDED_OK, LATER = f"{SECOND}a_run_that_ended_ok_and_lacks_its_record_is_not_followed_by_another", f"{SECOND}a_models_finished_episode_stays_finished_after_a_run_without_an_end"
+LACKS, DIFFER = f"{SECOND}the_days_that_a_lost_file_lacks_come_from_the_earlier_file_that_has_them", f"{SECOND}two_files_that_differ_on_a_day_that_both_have_are_refused"
+GONE_DAYS, NO_SIGN = f"{SECOND}a_file_of_days_that_is_gone_without_a_word_is_refused", f"{SECOND}without_a_sign_of_a_played_day_a_missing_file_stops_nothing"
+DAYS_LEFT, CALLS_LEFT = f"{SECOND}from_file_says_how_many_days_on_file_were_not_played", f"{SECOND}from_file_says_how_many_replies_on_file_were_not_played"
+
+
+def each(test, cases=("exit 1", "no exit")):
+    """The test for both arms of round 2, with each of these cases or, for None, without any."""
+    return [f"{test}[{arm}{'' if case is None else f'-{case}'}]" for arm in ("planned", "llm-A") for case in cases or [None]]
+
+# read()'s condition on the note that serves the run, and the tables of gone files
+OF_WHOSE = "(self.note.lost != 0 or self.arm in MODEL_ARMS) and "
+TABLE = "tests/runner/test_gone_files.py::test_every_set_of_gone_"
+ONE_OF_A_MODEL, TWO_OF_A_MODEL = f"{TABLE}files_of_one_earlier_run_of_a_model", f"{TABLE}logs_of_two_earlier_runs_of_a_model"
+
 
 # what T3.5b's code then does wrong, its replacements (None until the code exists), [the tests that must turn red]
 TO_COME = [
@@ -171,7 +190,7 @@ TO_COME = [
     ("a line of the file has the day's profit too", [(RUNNER, 'keep({"day": day, "action": a})', 'keep({"day": day, "action": a, "profit": env._reward[:day].sum()})')],
      [f"{DAYS}each_answer_is_on_disk_before_the_arm_hears_the_next_morning"]),
     ("the run has one file for all its episodes", [(RUNNER, NAME, 'run_dir / "blobs" / "days.jsonl" if ids and not client else None'), (RUNNER, OPENS, 'open(days_file, "a")')], [f"{DAYS}there_is_one_file_for_each_episode_and_it_stays_with_the_run"]),
-    ("the days are not flushed to the disk", [(RUNNER, "                    os.fsync(days.fileno())\n", "")], [f"{DAYS}each_day_is_flushed_to_the_disk"]),
+    ("the days are not flushed to the disk", [(RUNNER, "                    to_drive(days)\n", "")], [f"{DAYS}each_day_is_flushed_to_the_disk"]),
     ("episode() names the file itself, by the world and the seed", [(RUNNER, PLACE,
      '    days_file = days_file and run_dir / days_name(json.loads(world_path.read_bytes())["world_id"], seed)\n' + PLACE)], [f"{DAYS}the_caller_of_episode_says_where_the_file_goes"]),
     ("episode() writes a file though its caller gives no path", [(RUNNER, PLACE,
@@ -202,10 +221,10 @@ TO_COME = [
      (RUNNER, WALK, "        for run in reversed(self.all if self.note else []):\n")], [f"{THIRD}[the_one_before_is_stale]"]),
     ("a file's sha256 is looked for in the note that serves the run alone", [(RUNNER, "file, n = self.results / run.id / name, self.told(run)",
      'file, n = self.results / run.id / name, getattr(self, "note", None)')], [f"{THIRD}[whose_sha256_is_in_the_first_note]"]),
-    ("a run stops if no run before it has a file", [(RUNNER, "                return (run.id, what) if what else None\n        return None\n",
-     '                return (run.id, what) if what else None\n        if self.note:\n            raise Refused(f"no run before this one has {name}")\n        return None\n')], [f"{THIRD}[neither_has_a_file]"]),
-    ("a file that the note calls lost stops the run", [(RUNNER, SKIPS, "            if episode not in run.episodes:\n                continue\n"),
-     (RUNNER, "if data is None and self.note.lost != 0 and (on_record", "if data is None and (on_record")], [f"{THIRD}[its_folder_is_gone]", f"{THIRD}[no_file_is_left]"]),
+    ("a run stops if no run before it has a file", [(RUNNER, ENDS,
+     '        if self.note and not (what or left):\n            raise Refused(f"no run before this one has {name}")\n' + ENDS)], [f"{THIRD}[neither_has_a_file]"]),
+    ("a file that the note calls lost stops the run", [(RUNNER, READS, READS.replace("None if lost == 0 else ", "")),
+     (RUNNER, f"if data is None and {OF_WHOSE}(on_record", "if data is None and (on_record")], [f"{THIRD}[its_folder_is_gone]", f"{THIRD}[no_file_is_left]"]),
     ("the day in files=lost:<day> is not read", [(RUNNER, 'n.lost = 0 if n.files == "lost" else n.day and int(n.day)', 'n.lost = 0 if n.files == "lost" else None')], [f"{THIRD}[lost_from_day_4]", f"{CALLS}a_log_counts_as_lost_from_the_day_that_the_note_gives"]),
     ("the days are read behind the day from which the file counts as lost too", [
         (RUNNER, "return days_on_file(itertools.islice(lines, lost))", "return days_on_file(lines)[:lost]")], LOST),
@@ -225,13 +244,13 @@ TO_COME = [
     ("a record that cannot be read ends the run with no word on whose it is", [
         (RUNNER, 'raise Refused(f"line {i} of {name} of {run.id} cannot be read") from None', "raise")], [f"{DAYS}a_record_that_cannot_be_read_stops_the_run"]),
     ("a line that was cut off in the middle stops the run", [(RUNNER, LINES, "enumerate(data.splitlines(), 1)")], [f"{THIRD}[cut_in_the_middle]", f"{CALLS}a_line_cut_off_in_the_middle_is_no_answer"]),
-    ("a finished episode comes from file too", [(RUNNER, FINISHED, "            if run.exit == 0:\n                return None\n")],
+    ("a finished episode comes from file too", [(RUNNER, FINISHED, "            if lost != 0 and run.exit == 0:\n                break\n")],
      [f"{DAYS}a_finished_episode_is_played_anew_and_the_one_that_broke_off_is_not", f"{DAYS}after_a_programming_error_the_other_episodes_are_played_anew"]),
     ("an episode that an earlier run finished is played anew, though the latest run broke it off", [(RUNNER, WALK,
      '        if not model and any(episode in finished(r, self.intact(r, "episodes.jsonl") or b"") for r in self.runs):\n            return None\n' + WALK)],
      [f"{DAYS}the_days_of_an_episode_stand_when_a_further_run_breaks_off_in_an_earlier_one"]),
     ("an episode that the latest run finished is played from the file of an earlier run that broke it off", [(RUNNER, FINISHED,
-     FINISHED.replace("return None                                      # finished there, so played anew", "continue"))],
+     FINISHED.replace("break                                            # finished there, so played anew", "continue"))],
      [f"{DAYS}an_episode_that_the_latest_run_finished_is_played_anew"]),
     ("oracle, oracle-list and hindsight play from file too", [(RUNNER, THEIRS, "")], theirs("kept")),
     ("the runs of oracle, oracle-list and hindsight leave no file of the days", [(RUNNER, NAME, NAME.replace("not client", "not client and a.arm not in PRIVILEGED"))], theirs("kept")),
@@ -245,7 +264,14 @@ TO_COME = [
     ("no sha256 is compared", [(RUNNER, SHA, "return data")], [f"{REFUSED}[changed_after_the_harness_recorded_it]", f"{REFUSED}[changed_after_the_note]",
                                      f"{CALLS}a_log_that_is_not_what_the_first_attempt_left_is_refused[changed]"]),
     ("a file whose sha256 stands nowhere is played", [(RUNNER, SHA, "return data if data is not None and sha in (None, sha256(data)) else None")], [f"{REFUSED}[recorded_nowhere]"]),
-    ("a file that is gone counts as lost though the note does not say so", [(RUNNER, "if data is None and self.note.lost != 0 and (on_record or n and name in n.hashes):", "if False:")], [f"{REFUSED}[gone_and_not_noted_as_lost]"]),
+    ("a file that is gone counts as lost though the note does not say so", [(RUNNER, f"if data is None and {OF_WHOSE}(on_record or n and name in n.hashes):", "if False:")], [f"{REFUSED}[gone_and_not_noted_as_lost]"]),
+    # ---- files that are gone (round 2's last change; llm-engineer's proposals)
+    ("the serving note speaks for an earlier run of a model", [(RUNNER, OF_WHOSE, "self.note.lost != 0 and ")], [TWO_OF_A_MODEL]),
+    ("a file that is gone stops an arm that calls no model although the serving note says lost", [(RUNNER, OF_WHOSE, "")], [f"{THIRD}[no_file_is_left]"]),
+    ("a trajectory is no sign of a lost call log", [(RUNNER, 'any(folder.glob("trajectories/*.npz")) or ', "")], [ONE_OF_A_MODEL]),
+    ("a record is no sign of a lost call log", [(RUNNER, ' or (folder / "episodes.jsonl").is_file() and b"\\n" in (folder / "episodes.jsonl").read_bytes()', "")], [ONE_OF_A_MODEL]),
+    ("an empty episodes.jsonl is a sign", [(RUNNER, ' and b"\\n" in (folder / "episodes.jsonl").read_bytes()', "")],
+     [f"{NO_SIGN}[a model, {x}]" for x in ("api_calls 0", "no result.json")]),
     ("a gap in the days is passed over", [(RUNNER, 'if [d["day"] for d in days] != list(range(len(days))):', "if False:"),
      (CLIENT, 'if [c[-1]["context"]["day"] for c in calls] != list(range(len(calls))):', "if False:")], [f"{REFUSED}[without_the_line_of_day_2]", f"{CALLS}a_log_that_is_not_what_the_first_attempt_left_is_refused[a day missing]"]),
     ("a note of anybody counts", [(RUNNER, 'event["type"] == "note" and event["actor"] == "run-operator" and', 'event["type"] == "note" and')], [f"{NOTE}[of_somebody_else]"]),
@@ -267,11 +293,11 @@ TO_COME = [
      (RUNNER, LATEST, "        if any(r.seq > run.seq and {*r.episodes} & {*run.episodes} for r in self.runs):\n")], [SEED]),
     ("a note serves the arm's next run, whatever its training seed", [(RUNNER, LATEST, "        if any(r.seq > run.seq for r in self.runs):\n")], [SEED]),
     ("a run that was refused uses up the note", [(RUNNER, STALE, "not stale(r.start) and")], [f"{DAYS}a_run_that_was_refused_does_not_use_up_the_note"]),
-    ("an earlier file counts whatever training seed it is of", [(RUNNER, "            if episode not in run.episodes or n",
-     '            if episode.rsplit("/", 1)[0] not in [e.rsplit("/", 1)[0] for e in run.episodes] or n')], [f"{DAYS}only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"]),
+    ("an earlier file counts whatever training seed it is of", [(RUNNER, SKIPS,
+     SKIPS.replace("episode not in run.episodes", 'episode.rsplit("/", 1)[0] not in [e.rsplit("/", 1)[0] for e in run.episodes]'))], [f"{DAYS}only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"]),
     # The second edit takes the episode of an arm without a training seed for the same one, and no other training seed's.
     ("an earlier file counts whatever arm it is of", [(RUNNER, 'and d["kind"] == "official" and d["arm"] == a.arm:', 'and d["kind"] == "official":'),
-     (RUNNER, "            if episode not in run.episodes or n", '            if not {episode, episode.rsplit("/", 1)[0] + "/-"} & {*run.episodes} or n')], [f"{DAYS}only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"]),
+     (RUNNER, SKIPS, SKIPS.replace("episode not in run.episodes", 'not {episode, episode.rsplit("/", 1)[0] + "/-"} & {*run.episodes}'))], [f"{DAYS}only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"]),
     # Its command names no episode (7.1), so the fault reads them from its records.
     ("a training run counts as an attempt at the pairs of its curve", [(RUNNER, 'episodes=recorded(d.get("cmd") or [], paths),',
      'episodes=recorded(d.get("cmd") or [], paths) or sorted(finished(None, f.read_bytes() if (f := self.results / d["run_id"] / "episodes.jsonl").exists() else b"")),')], [f"{DAYS}only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"]),
@@ -288,7 +314,7 @@ TO_COME = [
         "that_served_a_run_before", "that_a_run_still_under_way_uses", "on_a_run_before_the_last", "filed_before_that_run_had_ended",
         "on_a_second_failure_without_a_decision", "whose_decision_was_filed_after_it", "whose_question_somebody_else_answered",
         "whose_question_hari_answered_after_it", "that_says_that_a_finished_episode_broke", "that_plays_what_a_programming_error_broke"))]),
-    ("a run that is still under way is no attempt", [(RUNNER, 'return run.ended is None or "episodes.jsonl" in run.files', 'return "episodes.jsonl" in run.files')],
+    ("a run that is still under way is no attempt", [(RUNNER, "return run.ended is None or not files", "return not files")],
      [f"{NOTE}[that_a_run_still_under_way_uses]"]),
     ("a run after one that ended ok is refused too", [(RUNNER, "(r := self.latest(e)) and r.exit != 0), None)", "(r := self.latest(e))), None)")],
      [f"{NO_NOTE}[before_a_run_that_ended_ok]"]),
@@ -350,7 +376,7 @@ TO_COME = [
     ("transport fallbacks from file do not count towards the outage", [(RUNNER, 'outages += rec["counted_as"] == "transport"',
      'outages += rec["counted_as"] == "transport" and rec["run_id"] == os.environ["HARNESS_RUN_ID"]')], [f"{CALLS}transport_fallbacks_from_file_count_towards_the_outage"]),
     ("the prompt is not compared with the logged one", [(CLIENT, 'if prompt_sha256(messages) != rec["prompt_sha256"]:', "if False:")], [f"{CALLS}the_runner_stops_at_a_prompt_that_is_not_the_logged_one"]),
-    ("otherwise is a number for an arm that calls a model", [(RUNNER, '"days": len(found[1]), "otherwise": None}', '"days": len(found[1]), "otherwise": 0}')], [f"{NEW}[a reply]"]),
+    ("otherwise is a number for an arm that calls a model", [(RUNNER, '"days": len(found[1]), "otherwise": None,', '"days": len(found[1]), "otherwise": 0,')], [f"{NEW}[a reply]"]),
     # ---- what a model's retry books
     ("the lines from file get the retry's ID", [(CLIENT, CARRY, CARRY.replace('{"cost_usd"', '{"run_id": os.environ.get("HARNESS_RUN_ID"), "cost_usd"'))], [f"{CALLS}a_retrys_log_has_the_lines_from_file_with_the_run_that_made_each_call"]),
     ("the lines from file keep their charge", [(CLIENT, CARRY, CARRY.replace(' "charged_usd": 0.0,', ""))], [f"{CALLS}a_retrys_log_has_the_lines_from_file_with_the_run_that_made_each_call"]),
@@ -374,6 +400,57 @@ TO_COME = [
      '\n            and all(same_code(x, y) for x, y in zip(a.co_consts, b.co_consts, strict=True) if hasattr(x, "co_code")))\n', ")\n")], [f"{IN_ONE_THING}[{x}]" for x in (
         "an instruction as Python stores it", "another stack size", "a plain name for a cell")]),
     ("experiments/ is no package of its own", [("experiments/__init__.py", None, None)], [f"{COMPILED}a_package_of_our_name_in_the_environment_does_not_play_in_place_of_ours"]),
+    # ---- no second draw (round 2, D-0539; llm-engineer's)
+    # 1: days on record without a record of the episode
+    ("an ended run without an episodes.jsonl is no attempt, whatever else is on record", [(RUNNER, 'files = {"episodes.jsonl", LOG, *', 'files = {"episodes.jsonl"} or {*')],
+     [*each(UNNOTED), *each(NOTED), *each(ENDED_OK, ("no note", "a note")), f"{SECOND}a_model_is_not_asked_anew_in_place_of_a_run_without_its_record_that_is_set_aside"]),
+    ("a call log alone makes an ended run no attempt", [(RUNNER, 'files = {"episodes.jsonl", LOG, *', 'files = {"episodes.jsonl", *')],
+     [f"{UNNOTED}[llm-A-{x}]" for x in ("exit 1", "no exit")]),
+    ("a file of the days alone makes an ended run no attempt", [(RUNNER, "LOG, *(days_name(*e.rsplit", "LOG, *(e or days_name(*e.rsplit")],
+     [f"{UNNOTED}[planned-{x}]" for x in ("exit 1", "no exit")]),
+    ("an ended run is no attempt though its own files show a played day", [(RUNNER, " or any(self.shows(run, f) for f in files)", "")],
+     [f"{SECOND}an_ended_run_whose_own_files_show_a_played_day_is_an_attempt[{arm}-{x}]" for arm in ("planned", "llm-A") for x in ("no note", "a note")]),
+    ("every ended run is an attempt", [(RUNNER, "return run.ended is None or not files.isdisjoint(run.files) or", "return True or")],
+     [f"{SECOND}an_ended_run_with_no_file_of_days_and_no_record_is_no_attempt[{arm}-{x}]" for arm in ("planned", "llm-A") for x in ("ok", "exit 1", "no exit")]),
+    ("a run that ended ok without its record is followed by another", [(RUNNER, 'and (a.arm in MODEL_ARMS or "episodes.jsonl" not in done.files)', "and a.arm in MODEL_ARMS")],
+     [f"{ENDED_OK}[planned-{x}]" for x in ("no note", "a note")]),
+    # 2: a file that is lost from a day on
+    ("the latest file decides, though it is lost from a day on", [(RUNNER, "            if lost is None: ", "            if True: ")], each(LACKS, None)),
+    ("an earlier file takes the place of the days that the later one has", [(RUNNER, "what + theirs[len(what):]", "theirs")],
+     [f"{SECOND}an_earlier_log_that_is_shorter_leaves_the_later_days_to_the_later_log", f"{THIRD}[lost_from_day_4]"]),
+    ("two files that differ are not compared", [(RUNNER, "enumerate(zip(what, theirs, strict=False)) if x != y]", "enumerate(zip(what, theirs, strict=False)) if False]")], each(DIFFER, None)),
+    ("a day that was asked again after a transport fallback is a difference", [
+        (CLIENT, POP, "")],
+     [f"{SECOND}a_day_that_was_asked_again_after_a_transport_fallback_is_no_difference"]),
+    # 3: --anew
+    ("a model takes --anew", [(RUNNER, "            if a.anew:\n                faults.append", "            if False:\n                faults.append")],
+     [f"{SECOND}anew_is_refused_for_an_arm_that_calls_a_model[{x}]" for x in ("no note", "a note")]),
+    ("the result does not say that --anew was used", [(RUNNER, '            said["anew"] = True\n', "            pass\n")], [f"{SECOND}the_result_says_that_anew_was_used"]),
+    # 4: a model's finished episode
+    ("a model's finished episode is played again", [(RUNNER, 'and (a.arm in MODEL_ARMS or "episodes.jsonl" not in done.files)', 'and "episodes.jsonl" not in done.files')],
+     [f"{SECOND}a_models_episode_that_ended_ok_is_not_played_again", LATER]),
+    ("only the latest attempt can have finished a model's episode", [(RUNNER, "and (r.exit == 0 or a.arm not in MODEL_ARMS)), None)", "), None)")], [LATER]),
+    ("a model's finished episode is refused though its run is stale", [(RUNNER, "done = next((r for r in reversed(self.runs) if", "done = next((r for r in reversed([*runs.values()]) if")],
+     [f"{SECOND}a_models_episode_of_a_stale_run_that_ended_ok_is_played"]),
+    ("what ended ok is refused though it is set aside", [(RUNNER, "not in done.files) and not self.aside(e):", "not in done.files):")],
+     [*WHOLE, f"{SECOND}an_arm_whose_answers_repeat_is_played_anew_in_place_of_such_a_run"]),
+    # 5: a file that is gone without a word
+    ("a file that is gone counts as never made, though the run's own files show a played day", [(RUNNER, " or not folder.is_dir() or self.shows(run, name)", " or not folder.is_dir()")],
+     [f"{GONE_DAYS}[llm-A-api_calls]", f"{GONE_DAYS}[planned-a trajectory]"]),
+    ("a run that made no call has lost its call log", [(RUNNER, '.get("api_calls", 0) > 0', '.get("api_calls", 0) >= 0')], [f"{NO_SIGN}[a model, api_calls 0]", f"{SECOND}an_ended_run_whose_result_shows_no_call_is_no_attempt"]),
+    ("a run without a result.json has lost its call log", [(RUNNER, 'return (folder / "result.json").is_file() and', 'return not (folder / "result.json").is_file() or')],
+     [f"{NO_SIGN}[a model, no result.json]"]),
+    ("a run without a trajectory has lost its file of the days", [(RUNNER, 'Path(name).with_suffix(".npz").name).exists()', 'Path(name).with_suffix(".npz").name).name')],
+     [f"{NO_SIGN}[no model]"]),
+    # 6: the days on file that were not played from it
+    ("not_played is always 0", [(RUNNER, '"not_played": found[2]}', '"not_played": 0}')], [f"{DAYS_LEFT}[lost]", f"{DAYS_LEFT}[lost from day 3]", f"{CALLS_LEFT}[lost]"]),
+    ("not_played counts the days from file too", [(RUNNER, "left = held.keys() - range(len(what))", "left = held.keys()")], [f"{DAYS_LEFT}[plain]", f"{CALLS_LEFT}[plain]", *RETRY]),
+    ("an episode without a day from file has no entry", [(RUNNER, ENDS, ENDS.replace("if what or left", "if what"))],
+     [f"{DAYS_LEFT}[lost]", f"{CALLS_LEFT}[lost]", f"{CALLS}transport_fallbacks_from_the_first_day_on_are_all_asked_anew"]),
+    ("the days of a file that the note calls lost are not counted", [(RUNNER, "answered(file.read_bytes(), model) if file.is_file()", "answered(file.read_bytes(), model) if data is not None")],
+     [f"{DAYS_LEFT}[lost]", f"{CALLS_LEFT}[lost]"]),
+    ("a call that had not ended counts as an answer on file", [(RUNNER, 'if not model or d["counted_as"]:', "if True:")], [f"{NEW}[a call that ended between its two tries]"]),
+    ("a line that cannot be read ends the count with an error", [(RUNNER, "contextlib.suppress(ValueError, KeyError, TypeError)", "contextlib.nullcontext()")], each(LACKS, None)),
 ]
 
 
